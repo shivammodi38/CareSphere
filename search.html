@@ -177,7 +177,7 @@
                   </div>
                   <span class="badge badge-neutral" style="background:var(--surface-white);">Demo Map Preview</span>
                 </div>
-                <div id="map-pins-grid" class="grid-3"></div>
+                <div id="map-pins-grid" style="width:100%;"></div>
               </div>
 
               <div id="results-list" class="flex-col" style="gap:14px;"></div>
@@ -240,8 +240,10 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
@@ -307,6 +309,29 @@
       }
 
       function renderResults() {
+        const cityObj = getActiveCityObject();
+        const qText = searchInput.value.trim();
+
+        if (getDataMode() === "real" && hasGoogleApiKey()) {
+          resultsCount.textContent = "Searching Google Places in " + cityObj.name + "...";
+          searchGooglePlaces(currentTab, qText, cityObj, function (res) {
+            if (res.ok) {
+              renderProviderList(res.providers, true);
+            } else {
+              loadActiveCityProviders(function (localReal) {
+                renderProviderList(localReal, false);
+              });
+            }
+          });
+          return;
+        }
+
+        loadActiveCityProviders(function (cityProviders) {
+          renderProviderList(cityProviders, false);
+        });
+      }
+
+      function renderProviderList(cityProviders, fromGoogleApi) {
         const distEl = document.querySelector(".filter-dist:checked");
         const maxDist = distEl && distEl.value !== "all" ? parseFloat(distEl.value) : 999;
         const ratingEl = document.querySelector(".filter-rating:checked");
@@ -316,28 +341,27 @@
         const loc = locSelect.value;
         const q = searchInput.value.trim().toLowerCase();
 
-        const cityProviders = getProvidersForSelectedCity();
         const activeCity = getActiveCityName();
-        updateTabButtons(cityProviders);
+        updateTabButtons(fromGoogleApi ? null : cityProviders);
         const filtered = [];
         for (let i = 0; i < cityProviders.length; i++) {
           const p = cityProviders[i];
-          if (p.category !== currentTab) continue;
-          if (loc !== "all" && p.areaKey !== loc) continue;
+          if (!fromGoogleApi && p.category !== currentTab) continue;
+          if (!fromGoogleApi && loc !== "all" && p.areaKey !== loc) continue;
           if (p.distanceKm > maxDist) continue;
-          if (p.rating < minRating) continue;
+          if (minRating > 0 && (p.rating === null || p.rating < minRating)) continue;
           if (verifiedOnly && !p.verified) continue;
           if (todayOnly && !p.availableToday) continue;
 
           const searchable = (p.name + " " + p.subtitle + " " + p.locality + " " + p.treatmentTypes.join(" ")).toLowerCase();
-          if (q && searchable.indexOf(q) === -1) continue;
+          if (!fromGoogleApi && q && searchable.indexOf(q) === -1) continue;
           filtered.push(p);
         }
 
         const sortBy = sortSelect.value;
         filtered.sort(function (a, b) {
-          if (sortBy === "rating") return b.rating - a.rating;
-          if (sortBy === "price") return a.price - b.price;
+          if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
+          if (sortBy === "price") return (a.price || 99999) - (b.price || 99999);
           return a.distanceKm - b.distanceKm;
         });
 
@@ -347,10 +371,10 @@
 
         if (cityProviders.length === 0) {
           emptyState.innerHTML =
-            '<h3 class="headline-sm">No sample healthcare listings for ' + activeCity + ' yet</h3>' +
-            '<p class="body-md mt-sm">Fictional demonstration listings are currently available for Pune, Patna, Delhi, Mumbai, Bengaluru, Hyderabad, Kolkata, Chennai, Lucknow, Ranchi, Jaipur, and Ahmedabad.</p>' +
+            '<h3 class="headline-sm">No healthcare listings found for ' + activeCity + '</h3>' +
+            '<p class="body-md mt-sm">Paste your Google Maps API key in <code>js/config.js</code> for live India-wide search, or switch to a supported city / Demo Data.</p>' +
             '<div class="flex-row mt-md" style="justify-content:center;">' +
-              '<button type="button" id="switch-pune-btn" class="btn btn-primary">Switch to Pune (Demo Data)</button>' +
+              '<button type="button" id="switch-pune-btn" class="btn btn-primary">Switch to Pune</button>' +
               '<button type="button" id="change-loc-empty-btn" class="btn btn-outline">Change Location</button>' +
             '</div>';
           emptyState.classList.remove("hidden");
@@ -385,6 +409,8 @@
           const p = filtered[i];
           const inCompare = compareList.indexOf(p.id) !== -1;
           const isSaved = savedList.indexOf(p.id) !== -1;
+          const ratingDisplay = p.ratingLabel || (p.rating ? p.rating + " ★ (" + p.reviewCount + " reviews)" : "Information unavailable");
+          const dirUrl = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(p.lat, p.lng, p.placeId || p.id, p.name) : "#";
 
           const card = document.createElement("article");
           card.className = "provider-card";
@@ -393,32 +419,29 @@
               '<img src="' + p.image + '" alt="' + p.name + '" class="provider-card-img">' +
               '<div class="flex-col" style="gap:4px;">' +
                 '<div class="flex-row" style="gap:6px;">' +
-                  '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + p.verificationLabel + '</span>' +
-                  '<span class="label-sm tabular-nums">' + p.rating + ' ★ (' + p.reviewCount + ' reviews)</span>' +
+                  '<span class="badge ' + (p.verified ? "badge-success" : "badge-info") + '">' + p.verificationLabel + '</span>' +
+                  '<span class="label-sm tabular-nums">' + ratingDisplay + '</span>' +
                 '</div>' +
                 '<h3 class="title-lg">' + p.name + '</h3>' +
                 '<p class="body-sm">' + p.subtitle + '</p>' +
-                '<p class="body-sm" style="color:var(--text-main);">' + p.locality + ' · ' + p.distanceKm + ' km (straight-line) · ' + p.priceLabel + ' · Wait: ' + p.waitLabel + '</p>' +
+                '<p class="body-sm" style="color:var(--text-main);">' + p.locality + ' · ' + p.distanceKm + ' km (straight-line) · Fee: ' + p.priceLabel + ' · Wait: ' + p.waitLabel + '</p>' +
               '</div>' +
             '</div>' +
             '<div class="provider-card-actions">' +
               '<button type="button" data-save-id="' + p.id + '" class="btn btn-outline btn-sm save-prov-btn" aria-label="Save provider">' +
                 '<span class="material-symbols-outlined" style="font-size:18px;color:' + (isSaved ? "var(--primary)" : "var(--text-muted)") + ';">' + (isSaved ? "bookmark" : "bookmark_border") + '</span>' +
               '</button>' +
+              '<a href="' + dirUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Directions</a>' +
               '<button type="button" data-cmp-id="' + p.id + '" class="btn ' + (inCompare ? "btn-soft" : "btn-outline") + ' btn-sm cmp-prov-btn">' + (inCompare ? "In Compare" : "Add to Compare") + '</button>' +
               '<a href="' + p.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
             '</div>';
           resultsList.appendChild(card);
+        }
 
-          const pin = document.createElement("a");
-          pin.href = p.detailPage;
-          pin.className = "card card-hover";
-          pin.style.boxShadow = "none";
-          pin.innerHTML =
-            '<span class="label-sm" style="color:var(--primary);">' + p.distanceKm + ' km · ' + p.rating + ' ★</span>' +
-            '<p class="title-md mt-sm">' + p.name + '</p>' +
-            '<p class="body-sm">' + p.locality + '</p>';
-          mapPinsGrid.appendChild(pin);
+        const cityObj = getActiveCityObject();
+        const mapPanelEl = document.getElementById("map-view-panel");
+        if (typeof renderInteractiveMap === "function" && mapPanelEl && !mapPanelEl.classList.contains("hidden")) {
+          renderInteractiveMap("map-pins-grid", cityObj.lat, cityObj.lng, filtered);
         }
 
         const cmpBtns = document.querySelectorAll(".cmp-prov-btn");
@@ -496,6 +519,7 @@
         resultsList.classList.add("hidden");
         mapBtn.style.background = "var(--surface-white)";
         listBtn.style.background = "transparent";
+        renderResults();
       });
 
       const sheet = document.getElementById("mobile-filter-sheet");
@@ -524,6 +548,7 @@
         populateLocalitiesDropdown();
         renderResults();
       });
+      window.addEventListener("caresphere:modechange", renderResults);
       renderResults();
     });
   </script>

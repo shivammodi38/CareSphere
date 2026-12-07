@@ -229,7 +229,9 @@
               </div>
 
               <button type="button" id="request-appt-btn" class="btn btn-primary btn-full">Request Appointment</button>
+              <a id="doc-directions-btn" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-full hidden">Get Directions</a>
               <a href="compare.html" class="btn btn-outline btn-full">Compare with Other Doctors</a>
+              <div id="doc-map-box" class="hidden" style="height:200px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border-light);"></div>
             </div>
           </aside>
         </div>
@@ -271,82 +273,172 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const params = new URLSearchParams(window.location.search);
-      const cityDocs = getProvidersForSelectedCity().filter(function (p) { return p.category === "doctors"; });
-      const fallbackId = cityDocs.length > 0 ? cityDocs[0].id : "pune-doc-1";
-      const doc = getProviderById(params.get("id") || fallbackId);
+      const idParam = params.get("id");
+      const srcParam = params.get("src");
 
-      document.getElementById("doc-breadcrumb-name").textContent = doc.name;
-      document.getElementById("doc-img").src = doc.image;
-      document.getElementById("doc-img").alt = doc.name;
-      document.getElementById("doc-name").textContent = doc.name;
-      document.getElementById("doc-spec").textContent = doc.specialization;
-      document.getElementById("doc-sub").textContent = doc.subtitle;
-      document.getElementById("doc-loc").textContent = doc.locality + " · " + doc.distanceKm + " km (straight-line)";
-      document.getElementById("doc-phone").textContent = doc.phone;
-      document.getElementById("doc-rating-text").textContent = doc.rating + " ★ (" + doc.reviewCount + " patient reviews)";
-      document.getElementById("doc-big-rating").textContent = doc.rating.toFixed(1);
-      document.getElementById("doc-reg").textContent = doc.regNumber;
-      document.getElementById("doc-source").textContent = doc.regSource;
-      document.getElementById("doc-fee").textContent = "₹" + doc.price;
-      document.getElementById("doc-mob-fee").textContent = "₹" + doc.price;
-      document.getElementById("doc-hours").textContent = doc.hours;
-      document.getElementById("doc-ver-text").textContent = doc.verificationLabel;
-      document.getElementById("doc-ver-pill").textContent = doc.verified ? "Verified" : "Pending";
+      function renderDoctor(doc) {
+        if (!doc) return;
+        document.getElementById("doc-breadcrumb-name").textContent = doc.name;
+        document.getElementById("doc-img").src = doc.image || getCategoryDefaultImage("doctors");
+        document.getElementById("doc-img").alt = doc.name;
+        document.getElementById("doc-name").textContent = doc.name;
+        document.getElementById("doc-spec").textContent = doc.specialization || "Clinic / Doctor";
+        document.getElementById("doc-sub").textContent = doc.subtitle || doc.address || "Information unavailable";
+        document.getElementById("doc-loc").textContent = (doc.locality || doc.address || "Information unavailable") + (doc.distanceKm !== null && doc.distanceKm !== undefined ? " · " + doc.distanceKm + " km (straight-line)" : "");
+        document.getElementById("doc-phone").textContent = doc.phone || "Information unavailable";
 
-      const servicesEl = document.getElementById("doc-services");
-      for (let i = 0; i < doc.treatmentTypes.length; i++) {
-        const span = document.createElement("span");
-        span.className = "badge badge-neutral";
-        span.textContent = doc.treatmentTypes[i];
-        servicesEl.appendChild(span);
-      }
+        if (doc.rating !== null && doc.rating !== undefined) {
+          document.getElementById("doc-rating-text").textContent = doc.rating + " ★ (" + (doc.reviewCount || 0) + " reviews)";
+          document.getElementById("doc-big-rating").textContent = Number(doc.rating).toFixed(1);
+        } else {
+          document.getElementById("doc-rating-text").textContent = "Information unavailable";
+          document.getElementById("doc-big-rating").textContent = "N/A";
+        }
 
-      const cmpBtn = document.getElementById("doc-compare-btn");
-      function refreshCmpBtn() {
-        const inList = getCompareList().indexOf(doc.id) !== -1;
-        cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
-        cmpBtn.className = inList ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
-      }
-      cmpBtn.addEventListener("click", function () {
-        const res = toggleCompareItem(doc.id);
-        if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
-        if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
+        document.getElementById("doc-reg").textContent = doc.regNumber || "Information unavailable";
+        document.getElementById("doc-source").textContent = doc.regSource || doc.sourceLabel || "Information unavailable";
+        const feeText = (doc.price !== null && doc.price !== undefined) ? "₹" + doc.price : "Information unavailable";
+        document.getElementById("doc-fee").textContent = feeText;
+        document.getElementById("doc-mob-fee").textContent = feeText;
+        document.getElementById("doc-hours").textContent = doc.hours || "Information unavailable";
+        document.getElementById("doc-ver-text").textContent = doc.verificationLabel || "Public Listing";
+        document.getElementById("doc-ver-pill").textContent = doc.verified ? "Verified" : "Unverified";
+
+        const dirBtn = document.getElementById("doc-directions-btn");
+        if (dirBtn && doc.lat && doc.lng && typeof buildDirectionsUrl === "function") {
+          dirBtn.href = buildDirectionsUrl(doc.lat, doc.lng, doc.placeId || doc.id, doc.name);
+          dirBtn.classList.remove("hidden");
+        }
+
+        const mapBox = document.getElementById("doc-map-box");
+        if (mapBox && doc.lat && doc.lng && typeof renderInteractiveMap === "function") {
+          mapBox.classList.remove("hidden");
+          renderInteractiveMap("doc-map-box", doc.lat, doc.lng, [doc]);
+        }
+
+        const servicesEl = document.getElementById("doc-services");
+        servicesEl.innerHTML = "";
+        const treatments = (doc.treatmentTypes && doc.treatmentTypes.length) ? doc.treatmentTypes : [];
+        if (treatments.length === 0) {
+          const span = document.createElement("span");
+          span.className = "badge badge-neutral";
+          span.textContent = "Information unavailable";
+          servicesEl.appendChild(span);
+        } else {
+          for (let i = 0; i < treatments.length; i++) {
+            const span = document.createElement("span");
+            span.className = "badge badge-neutral";
+            span.textContent = treatments[i];
+            servicesEl.appendChild(span);
+          }
+        }
+
+        if (doc.reviews && doc.reviews.length > 0) {
+          const reviewsWrap = document.querySelector(".card .flex-col[style*='gap:12px']");
+          if (reviewsWrap) {
+            reviewsWrap.innerHTML = "";
+            for (let i = 0; i < doc.reviews.length; i++) {
+              const rv = doc.reviews[i];
+              const art = document.createElement("article");
+              art.className = "card";
+              art.style.cssText = "box-shadow:none;background:var(--surface);";
+              art.innerHTML =
+                '<div class="flex-between">' +
+                  '<span class="title-md">' + (rv.author || "Patient") + '</span>' +
+                  '<span class="label-sm tabular-nums" style="color:var(--text-muted);">' + (rv.rating || "-") + ' ★ · ' + (rv.time || "") + '</span>' +
+                '</div>' +
+                '<p class="body-md mt-sm">' + (rv.text || "") + '</p>';
+              reviewsWrap.appendChild(art);
+            }
+          }
+        } else if (doc.isRealData) {
+          const reviewsWrap = document.querySelector(".card .flex-col[style*='gap:12px']");
+          if (reviewsWrap) {
+            reviewsWrap.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">Reviews unavailable for this listing.</p>';
+          }
+        }
+
+        const cmpBtn = document.getElementById("doc-compare-btn");
+        function refreshCmpBtn() {
+          const inList = getCompareList().indexOf(doc.id) !== -1;
+          cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
+          cmpBtn.className = inList ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+        }
+        cmpBtn.onclick = function () {
+          const res = toggleCompareItem(doc.id);
+          if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
+          if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
+          refreshCmpBtn();
+          updateFloatingCompareBar();
+        };
         refreshCmpBtn();
-        updateFloatingCompareBar();
-      });
-      refreshCmpBtn();
 
-      const saveBtn = document.getElementById("doc-save-btn");
-      function refreshSaveBtn() {
-        const saved = getSavedProviders().indexOf(doc.id) !== -1;
-        saveBtn.textContent = saved ? "Saved" : "Save Provider";
-        saveBtn.className = saved ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
-      }
-      saveBtn.addEventListener("click", function () {
-        toggleSavedProvider(doc.id);
+        const saveBtn = document.getElementById("doc-save-btn");
+        function refreshSaveBtn() {
+          const saved = getSavedProviders().indexOf(doc.id) !== -1;
+          saveBtn.textContent = saved ? "Saved" : "Save Provider";
+          saveBtn.className = saved ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+        }
+        saveBtn.onclick = function () {
+          toggleSavedProvider(doc.id);
+          refreshSaveBtn();
+        };
         refreshSaveBtn();
-      });
-      refreshSaveBtn();
 
-      document.getElementById("request-appt-btn").addEventListener("click", function () {
-        openAppointmentModal(doc.name, doc.specialization + " · " + doc.locality, "₹" + doc.price);
-      });
-      document.getElementById("mobile-appt-btn").addEventListener("click", function () {
-        openAppointmentModal(doc.name, doc.specialization + " · " + doc.locality, "₹" + doc.price);
-      });
-      document.getElementById("open-review-btn").addEventListener("click", function () {
-        openReviewModal(doc.name, doc.specialization + " · " + doc.locality);
-      });
-      document.getElementById("open-report-btn").addEventListener("click", function () {
-        openReportModal(doc.name + " · " + doc.locality);
-      });
+        document.getElementById("request-appt-btn").onclick = function () {
+          openAppointmentModal(doc.name, (doc.specialization || "Clinic") + " · " + (doc.locality || ""), feeText);
+        };
+        document.getElementById("mobile-appt-btn").onclick = function () {
+          openAppointmentModal(doc.name, (doc.specialization || "Clinic") + " · " + (doc.locality || ""), feeText);
+        };
+        document.getElementById("open-review-btn").onclick = function () {
+          openReviewModal(doc.name, (doc.specialization || "Clinic") + " · " + (doc.locality || ""));
+        };
+        document.getElementById("open-report-btn").onclick = function () {
+          openReportModal(doc.name + " · " + (doc.locality || ""));
+        };
+      }
+
+      function initDoctorPage() {
+        if (idParam && (srcParam === "google" || (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && idParam.indexOf("ChIJ") === 0)) && typeof fetchGooglePlaceDetails === "function") {
+          fetchGooglePlaceDetails(idParam, "doctors", function (mapped) {
+            if (mapped) {
+              renderDoctor(mapped);
+            } else {
+              loadActiveCityProviders(function (list) {
+                const docs = list.filter(function (p) { return p.category === "doctors"; });
+                renderDoctor(docs[0] || getProviderById("pune-doc-1"));
+              });
+            }
+          });
+          return;
+        }
+        loadActiveCityProviders(function (list) {
+          let found = null;
+          if (idParam) {
+            for (let i = 0; i < list.length; i++) {
+              if (list[i].id === idParam) { found = list[i]; break; }
+            }
+          }
+          if (!found) {
+            const docs = list.filter(function (p) { return p.category === "doctors"; });
+            found = idParam ? getProviderById(idParam) : (docs[0] || getProviderById("pune-doc-1"));
+          }
+          renderDoctor(found);
+        });
+      }
+
+      window.addEventListener("caresphere:modechange", initDoctorPage);
+      initDoctorPage();
     });
   </script>
 </body>

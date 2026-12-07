@@ -186,8 +186,14 @@
               </div>
 
               <div id="panel-location" class="diag-panel card-mint hidden">
-                <h2 id="diag-map-title" class="title-lg">Paud Road, Kothrud, Pune 411038</h2>
-                <p class="body-sm mt-sm">Opposite MIT College Gate · Demonstration map preview.</p>
+                <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
+                  <div>
+                    <h2 id="diag-map-title" class="title-lg">Location</h2>
+                    <p id="diag-coords-text" class="body-sm mt-sm">Map preview</p>
+                  </div>
+                  <a id="diag-directions-btn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm hidden">Get Directions</a>
+                </div>
+                <div id="diag-map-canvas" class="mt-md" style="height:280px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border-light);background:var(--surface-white);"></div>
               </div>
             </div>
           </div>
@@ -240,25 +246,106 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const params = new URLSearchParams(window.location.search);
-      const cityDiags = getProvidersForSelectedCity().filter(function (p) { return p.category === "diagnostics"; });
-      const fallbackId = cityDiags.length > 0 ? cityDiags[0].id : "pune-diag-1";
-      const diag = getProviderById(params.get("id") || fallbackId);
+      const idParam = params.get("id");
+      const srcParam = params.get("src");
+      let activeDiag = null;
 
-      document.getElementById("diag-breadcrumb-name").textContent = diag.name;
-      document.getElementById("diag-name").textContent = diag.name;
-      document.getElementById("diag-mob-name").textContent = diag.name;
-      document.getElementById("diag-rating").textContent = diag.rating + " ★ (" + diag.reviewCount + " reviews)";
-      document.getElementById("diag-reg").textContent = "NABL Sample Ref: " + diag.regNumber;
-      document.getElementById("diag-meta").textContent = diag.locality + " · " + diag.distanceKm + " km (straight-line) · " + diag.phone;
-      document.getElementById("diag-hours").textContent = diag.hours;
-      document.getElementById("diag-map-title").textContent = diag.locality;
+      function renderDiagnostic(diag) {
+        if (!diag) return;
+        activeDiag = diag;
+        document.getElementById("diag-breadcrumb-name").textContent = diag.name;
+        document.getElementById("diag-name").textContent = diag.name;
+        document.getElementById("diag-mob-name").textContent = diag.name;
+        document.getElementById("diag-rating").textContent = (diag.rating !== null && diag.rating !== undefined)
+          ? diag.rating + " ★ (" + (diag.reviewCount || 0) + " reviews)"
+          : "Information unavailable";
+        document.getElementById("diag-reg").textContent = diag.regNumber
+          ? "Reg / Ref: " + diag.regNumber
+          : "Accreditation: Information unavailable";
+        document.getElementById("diag-meta").textContent =
+          (diag.locality || diag.address || "Information unavailable") +
+          (diag.distanceKm !== null && diag.distanceKm !== undefined ? " · " + diag.distanceKm + " km (straight-line)" : "") +
+          " · " + (diag.phone || "Phone unavailable");
+        document.getElementById("diag-hours").textContent = diag.hours || "Information unavailable";
+        document.getElementById("diag-map-title").textContent = diag.address || diag.locality || "Information unavailable";
+
+        const coordsEl = document.getElementById("diag-coords-text");
+        if (coordsEl) {
+          coordsEl.textContent = (diag.lat && diag.lng)
+            ? Number(diag.lat).toFixed(4) + "° N, " + Number(diag.lng).toFixed(4) + "° E"
+            : "Coordinates unavailable";
+        }
+
+        const dirBtn = document.getElementById("diag-directions-btn");
+        if (dirBtn && diag.lat && diag.lng && typeof buildDirectionsUrl === "function") {
+          dirBtn.href = buildDirectionsUrl(diag.lat, diag.lng, diag.placeId || diag.id, diag.name);
+          dirBtn.classList.remove("hidden");
+        }
+
+        const testsPanel = document.getElementById("panel-tests");
+        if (testsPanel && diag.isRealData) {
+          testsPanel.innerHTML = '<div class="card-cream"><p class="body-md">Test pricing and packages: Information unavailable for this diagnostic centre.</p></div>';
+        }
+
+        const reviewsPanel = document.getElementById("panel-reviews");
+        if (reviewsPanel) {
+          if (diag.reviews && diag.reviews.length > 0) {
+            reviewsPanel.innerHTML = "";
+            for (let i = 0; i < diag.reviews.length; i++) {
+              const rv = diag.reviews[i];
+              const art = document.createElement("article");
+              art.className = "card mb-md";
+              art.innerHTML =
+                '<div class="flex-between mb-md">' +
+                  '<span class="title-md">' + (rv.author || "Patient") + '</span>' +
+                  '<span class="label-sm tabular-nums" style="color:var(--text-muted);">' + (rv.rating || "-") + ' ★ · ' + (rv.time || "") + '</span>' +
+                '</div>' +
+                '<p class="body-md">' + (rv.text || "") + '</p>';
+              reviewsPanel.appendChild(art);
+            }
+          } else if (diag.isRealData) {
+            reviewsPanel.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">Reviews unavailable for this listing.</p>';
+          }
+        }
+
+        const cmpBtn = document.getElementById("diag-compare-btn");
+        function refreshCmp() {
+          const inList = getCompareList().indexOf(diag.id) !== -1;
+          cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
+          cmpBtn.className = inList ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+        }
+        cmpBtn.onclick = function () {
+          const res = toggleCompareItem(diag.id);
+          if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
+          if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
+          refreshCmp();
+          updateFloatingCompareBar();
+        };
+        refreshCmp();
+
+        const selInput = document.getElementById("selected-test-input");
+        document.getElementById("diag-book-btn").onclick = function () {
+          openAppointmentModal(diag.name + " (" + selInput.value + ")", diag.locality || diag.address || "", diag.priceLabel || "Information unavailable");
+        };
+        document.getElementById("mobile-diag-btn").onclick = function () {
+          openAppointmentModal(diag.name + " (" + selInput.value + ")", diag.locality || diag.address || "", diag.priceLabel || "Information unavailable");
+        };
+        document.getElementById("diag-review-btn").onclick = function () {
+          openReviewModal(diag.name, diag.locality || diag.address || "");
+        };
+        document.getElementById("diag-report-btn").onclick = function () {
+          openReportModal(diag.name + " · " + (diag.locality || diag.address || ""));
+        };
+      }
 
       const tabs = document.querySelectorAll(".diag-tab");
       const panels = document.querySelectorAll(".diag-panel");
@@ -272,6 +359,9 @@
           }
           for (let k = 0; k < panels.length; k++) {
             panels[k].classList.toggle("hidden", panels[k].id !== "panel-" + target);
+          }
+          if (target === "location" && activeDiag && activeDiag.lat && activeDiag.lng && typeof renderInteractiveMap === "function") {
+            renderInteractiveMap("diag-map-canvas", activeDiag.lat, activeDiag.lng, [activeDiag]);
           }
         });
       }
@@ -300,46 +390,50 @@
           filterTests();
         });
       }
-      testSearch.addEventListener("input", filterTests);
+      if (testSearch) testSearch.addEventListener("input", filterTests);
 
       const selInput = document.getElementById("selected-test-input");
       const bookTestBtns = document.querySelectorAll(".book-test-btn");
       for (let i = 0; i < bookTestBtns.length; i++) {
         bookTestBtns[i].addEventListener("click", function () {
           const card = this.closest(".test-card");
-          if (card) {
+          if (card && selInput) {
             selInput.value = card.querySelector("h3").textContent;
           }
         });
       }
 
-      const cmpBtn = document.getElementById("diag-compare-btn");
-      function refreshCmp() {
-        const inList = getCompareList().indexOf(diag.id) !== -1;
-        cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
-        cmpBtn.className = inList ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+      function initDiagnosticPage() {
+        if (idParam && (srcParam === "google" || (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && idParam.indexOf("ChIJ") === 0)) && typeof fetchGooglePlaceDetails === "function") {
+          fetchGooglePlaceDetails(idParam, "diagnostics", function (mapped) {
+            if (mapped) {
+              renderDiagnostic(mapped);
+            } else {
+              loadActiveCityProviders(function (list) {
+                const diags = list.filter(function (p) { return p.category === "diagnostics"; });
+                renderDiagnostic(diags[0] || getProviderById("pune-diag-1"));
+              });
+            }
+          });
+          return;
+        }
+        loadActiveCityProviders(function (list) {
+          let found = null;
+          if (idParam) {
+            for (let i = 0; i < list.length; i++) {
+              if (list[i].id === idParam) { found = list[i]; break; }
+            }
+          }
+          if (!found) {
+            const diags = list.filter(function (p) { return p.category === "diagnostics"; });
+            found = idParam ? getProviderById(idParam) : (diags[0] || getProviderById("pune-diag-1"));
+          }
+          renderDiagnostic(found);
+        });
       }
-      cmpBtn.addEventListener("click", function () {
-        const res = toggleCompareItem(diag.id);
-        if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
-        if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
-        refreshCmp();
-        updateFloatingCompareBar();
-      });
-      refreshCmp();
 
-      document.getElementById("diag-book-btn").addEventListener("click", function () {
-        openAppointmentModal(diag.name + " (" + selInput.value + ")", diag.locality, diag.priceLabel);
-      });
-      document.getElementById("mobile-diag-btn").addEventListener("click", function () {
-        openAppointmentModal(diag.name + " (" + selInput.value + ")", diag.locality, diag.priceLabel);
-      });
-      document.getElementById("diag-review-btn").addEventListener("click", function () {
-        openReviewModal(diag.name, diag.locality);
-      });
-      document.getElementById("diag-report-btn").addEventListener("click", function () {
-        openReportModal(diag.name + " · " + diag.locality);
-      });
+      window.addEventListener("caresphere:modechange", initDiagnosticPage);
+      initDiagnosticPage();
     });
   </script>
 </body>

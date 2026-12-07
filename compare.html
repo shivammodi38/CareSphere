@@ -182,8 +182,10 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
@@ -205,63 +207,95 @@
       const whyBanner = document.getElementById("cmp-why-banner");
 
       let selectedIds = getCompareList();
+      let activeCityProviders = [];
+
+      function findProviderInScope(id) {
+        for (let i = 0; i < activeCityProviders.length; i++) {
+          if (activeCityProviders[i].id === id) return activeCityProviders[i];
+        }
+        return getProviderById(id);
+      }
+
       if (selectedIds.length > 0) {
-        catSelect.value = getProviderById(selectedIds[0]).category;
+        const first = findProviderInScope(selectedIds[0]);
+        if (first && first.category) {
+          catSelect.value = first.category;
+        }
       }
 
       function populateAddDropdown() {
         const cat = catSelect.value;
         const q = searchInput.value.trim().toLowerCase();
-        const cityProviders = getProvidersForSelectedCity();
         addSelect.innerHTML = "";
-        for (let i = 0; i < cityProviders.length; i++) {
-          const p = cityProviders[i];
+        for (let i = 0; i < activeCityProviders.length; i++) {
+          const p = activeCityProviders[i];
           if (p.category !== cat) continue;
-          if (q && p.name.toLowerCase().indexOf(q) === -1 && p.locality.toLowerCase().indexOf(q) === -1) continue;
+          const loc = p.locality || "";
+          if (q && p.name.toLowerCase().indexOf(q) === -1 && loc.toLowerCase().indexOf(q) === -1) continue;
           const opt = document.createElement("option");
           opt.value = p.id;
-          opt.textContent = p.name + " (" + p.distanceKm + " km · ₹" + p.price + ")";
+          const priceText = (p.price !== null && p.price !== undefined) ? " · ₹" + p.price : "";
+          opt.textContent = p.name + " (" + p.distanceKm + " km" + priceText + ")";
           addSelect.appendChild(opt);
         }
       }
 
       function scoreProvider(p, priority, budget) {
-        let score = 0;
+        const dist = (p.distanceKm !== null && p.distanceKm !== undefined) ? p.distanceKm : 50;
+        const rating = (p.rating !== null && p.rating !== undefined) ? p.rating : 0;
+        const price = (p.price !== null && p.price !== undefined) ? p.price : 9999;
+        const wait = (p.waitMinutes !== null && p.waitMinutes !== undefined) ? p.waitMinutes : 60;
         if (priority === "distance") {
-          score = 100 - p.distanceKm * 10;
-        } else if (priority === "budget") {
-          score = 1000 - p.price;
-        } else if (priority === "rating") {
-          score = p.rating * 20;
-        } else if (priority === "wait") {
-          score = 100 - p.waitMinutes;
-        } else {
-          score = p.rating * 15 - p.distanceKm * 5 - (p.waitMinutes * 0.4);
-          if (p.price <= budget) score += 20;
-          if (p.verified) score += 10;
+          return 100 - dist * 10;
         }
+        if (priority === "budget") {
+          return 10000 - price;
+        }
+        if (priority === "rating") {
+          return rating * 20;
+        }
+        if (priority === "wait") {
+          return 100 - wait;
+        }
+        let score = rating * 15 - dist * 5 - (wait * 0.4);
+        if (p.price !== null && p.price !== undefined && p.price <= budget) score += 20;
+        if (p.verified) score += 10;
         return score;
+      }
+
+      function ensureCityDefaults() {
+        const cat = catSelect.value;
+        const cityIds = activeCityProviders.map(function (x) { return x.id; });
+        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
+        if (selectedIds.length === 0 && activeCityProviders.length > 0) {
+          for (let i = 0; i < activeCityProviders.length; i++) {
+            if (activeCityProviders[i].category === cat && selectedIds.length < 2) {
+              selectedIds.push(activeCityProviders[i].id);
+            }
+          }
+          writeStorageData("caresphere_compare", selectedIds);
+        }
       }
 
       function renderComparison() {
         populateAddDropdown();
-        const cityProviders = getProvidersForSelectedCity();
         const activeCity = getActiveCityName();
-        const cityIds = cityProviders.map(function (x) { return x.id; });
+        const cityIds = activeCityProviders.map(function (x) { return x.id; });
         const items = [];
         for (let i = 0; i < selectedIds.length; i++) {
           if (cityIds.indexOf(selectedIds[i]) !== -1) {
-            items.push(getProviderById(selectedIds[i]));
+            const found = findProviderInScope(selectedIds[i]);
+            if (found) items.push(found);
           }
         }
 
-        if (cityProviders.length === 0) {
+        if (activeCityProviders.length === 0) {
           cardsGrid.innerHTML = "";
           emptyBox.innerHTML =
-            '<h2 class="headline-sm">No sample comparison data for ' + activeCity + ' yet</h2>' +
-            '<p class="body-md mt-sm">Healthcare provider comparison listings are currently available for Pune in this prototype.</p>' +
+            '<h2 class="headline-sm">No comparison listings found for ' + activeCity + '</h2>' +
+            '<p class="body-md mt-sm">Select another city or configure your Google Maps API key in js/config.js for live discovery.</p>' +
             '<div class="flex-row mt-md" style="justify-content:center;">' +
-              '<button type="button" id="cmp-switch-pune" class="btn btn-primary">Switch to Pune (Demo Data)</button>' +
+              '<button type="button" id="cmp-switch-pune" class="btn btn-primary">Switch to Pune</button>' +
               '<button type="button" id="cmp-change-loc" class="btn btn-outline">Change Location</button>' +
             '</div>';
           emptyBox.classList.remove("hidden");
@@ -283,18 +317,24 @@
           const card = document.createElement("article");
           card.className = "card flex-col";
           card.style.justifyContent = "space-between";
+          const dirLink = (p.lat && p.lng && typeof buildDirectionsUrl === "function")
+            ? '<a href="' + buildDirectionsUrl(p.lat, p.lng, p.placeId || p.id, p.name) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Get Directions</a>'
+            : '';
           card.innerHTML =
             '<div class="flex-col" style="gap:8px;">' +
               '<div class="flex-between">' +
-                '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + p.verificationLabel + '</span>' +
+                '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + (p.verificationLabel || "Public Listing") + '</span>' +
                 '<button type="button" data-remove="' + p.id + '" class="label-sm" style="color:var(--error);">Remove</button>' +
               '</div>' +
               '<h3 class="title-lg">' + p.name + '</h3>' +
-              '<p class="body-sm">' + p.subtitle + '</p>' +
-              '<p class="body-sm">' + p.locality + ' · <strong>' + p.distanceKm + ' km (straight-line)</strong></p>' +
-              '<p class="title-md tabular-nums">' + p.priceLabel + '</p>' +
+              '<p class="body-sm">' + (p.subtitle || p.categoryLabel) + '</p>' +
+              '<p class="body-sm">' + (p.locality || activeCity) + ' · <strong>' + p.distanceKm + ' km (straight-line)</strong></p>' +
+              '<p class="title-md tabular-nums">' + (p.priceLabel || "Information unavailable") + '</p>' +
             '</div>' +
-            '<a href="' + p.detailPage + '" class="btn btn-outline btn-sm mt-md">View Profile</a>';
+            '<div class="flex-row mt-md" style="gap:8px;">' +
+              '<a href="' + p.detailPage + '" class="btn btn-outline btn-sm">View Profile</a>' +
+              dirLink +
+            '</div>';
           cardsGrid.appendChild(card);
         }
 
@@ -304,27 +344,7 @@
             const id = this.getAttribute("data-remove");
             selectedIds = selectedIds.filter(function (x) { return x !== id; });
             writeStorageData("caresphere_compare", selectedIds);
-            function ensureCityDefaults() {
-        const cityProviders = getProvidersForSelectedCity();
-        const cityIds = cityProviders.map(function (x) { return x.id; });
-        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
-        if (selectedIds.length === 0 && cityProviders.length > 0) {
-          const cat = catSelect.value;
-          for (let i = 0; i < cityProviders.length; i++) {
-            if (cityProviders[i].category === cat && selectedIds.length < 2) {
-              selectedIds.push(cityProviders[i].id);
-            }
-          }
-          writeStorageData("caresphere_compare", selectedIds);
-        }
-      }
-
-      window.addEventListener("caresphere:citychange", function () {
-        ensureCityDefaults();
-        renderComparison();
-      });
-      ensureCityDefaults();
-      renderComparison();
+            renderComparison();
           });
         }
 
@@ -360,15 +380,32 @@
         detailTable.innerHTML =
           headerHtml +
           "<tbody>" +
-          makeRow("Category", function (p) { return p.categoryLabel; }) +
-          makeRow("Fee / Base Price", function (p) { return '<span class="tabular-nums">' + p.priceLabel + '</span>'; }) +
-          makeRow("Distance", function (p) { return '<span class="tabular-nums">' + p.distanceKm + ' km straight-line (' + p.locality + ')</span>'; }) +
-          makeRow("Patient Rating", function (p) { return '<span class="tabular-nums">' + p.rating + ' ★ (' + p.reviewCount + ' reviews)</span>'; }) +
-          makeRow("Reported Wait Time", function (p) { return p.category === "stores" ? "Counter service (~" + p.waitMinutes + " mins)" : p.waitLabel; }) +
-          makeRow("Credentials / License", function (p) { return p.verificationLabel + " (" + p.regNumber + ")"; }) +
-          makeRow("Services / Treatments", function (p) { return p.treatmentTypes.join(", "); }) +
-          makeRow("Facilities", function (p) { return p.facilities.join(", "); }) +
-          makeRow("Hours", function (p) { return p.hours; }) +
+          makeRow("Category", function (p) { return p.categoryLabel || "Healthcare"; }) +
+          makeRow("Fee / Base Price", function (p) { return '<span class="tabular-nums">' + (p.priceLabel || "Information unavailable") + '</span>'; }) +
+          makeRow("Distance", function (p) { return '<span class="tabular-nums">' + p.distanceKm + ' km straight-line (' + (p.locality || activeCity) + ')</span>'; }) +
+          makeRow("Patient Rating", function (p) {
+            if (p.rating !== null && p.rating !== undefined) {
+              return '<span class="tabular-nums">' + p.rating + ' ★ (' + (p.reviewCount || 0) + ' reviews)</span>';
+            }
+            return "Information unavailable";
+          }) +
+          makeRow("Reported Wait Time", function (p) {
+            if (p.waitMinutes !== null && p.waitMinutes !== undefined) {
+              return p.category === "stores" ? "Counter service (~" + p.waitMinutes + " mins)" : p.waitLabel;
+            }
+            return "Information unavailable";
+          }) +
+          makeRow("Credentials / License", function (p) {
+            const reg = p.regNumber ? " (" + p.regNumber + ")" : "";
+            return (p.verificationLabel || "Public Listing") + reg;
+          }) +
+          makeRow("Services / Treatments", function (p) {
+            return (p.treatmentTypes && p.treatmentTypes.length) ? p.treatmentTypes.join(", ") : "Information unavailable";
+          }) +
+          makeRow("Facilities", function (p) {
+            return (p.facilities && p.facilities.length) ? p.facilities.join(", ") : "Information unavailable";
+          }) +
+          makeRow("Hours", function (p) { return p.hours || "Information unavailable"; }) +
           "</tbody>";
 
         const priority = prioritySelect.value;
@@ -385,54 +422,69 @@
             bestMatch = items[i];
           }
           if (items[i].distanceKm < nearest.distanceKm) nearest = items[i];
-          if (items[i].price < affordable.price) affordable = items[i];
-          if (items[i].rating > highestRated.rating) highestRated = items[i];
-          if (items[i].waitMinutes < shortestWait.waitMinutes) shortestWait = items[i];
+          const pPrice = (items[i].price !== null && items[i].price !== undefined) ? items[i].price : 999999;
+          const aPrice = (affordable.price !== null && affordable.price !== undefined) ? affordable.price : 999999;
+          if (pPrice < aPrice) affordable = items[i];
+          const pRate = (items[i].rating !== null && items[i].rating !== undefined) ? items[i].rating : -1;
+          const hRate = (highestRated.rating !== null && highestRated.rating !== undefined) ? highestRated.rating : -1;
+          if (pRate > hRate) highestRated = items[i];
+          const pWait = (items[i].waitMinutes !== null && items[i].waitMinutes !== undefined) ? items[i].waitMinutes : 999999;
+          const sWait = (shortestWait.waitMinutes !== null && shortestWait.waitMinutes !== undefined) ? shortestWait.waitMinutes : 999999;
+          if (pWait < sWait) shortestWait = items[i];
         }
 
         const waitApplicable = items[0].category !== "stores";
+        const affordableText = (affordable.price !== null && affordable.price !== undefined) ? affordable.name + " (₹" + affordable.price + ")" : "Information unavailable";
+        const ratedText = (highestRated.rating !== null && highestRated.rating !== undefined) ? highestRated.name + " (" + highestRated.rating + " ★)" : "Information unavailable";
+        const waitText = waitApplicable
+          ? ((shortestWait.waitMinutes !== null && shortestWait.waitMinutes !== undefined) ? shortestWait.name + " (" + shortestWait.waitLabel + ")" : "Information unavailable")
+          : "N/A for retail stores";
+
         summaryGrid.innerHTML =
           '<div class="card-mint" style="padding:14px;"><span class="label-sm">Best Preference Match</span><p class="title-md mt-sm">' + bestMatch.name + '</p></div>' +
           '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Nearest Matching</span><p class="title-md mt-sm">' + nearest.name + ' (' + nearest.distanceKm + ' km)</p></div>' +
-          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Most Affordable</span><p class="title-md mt-sm">' + affordable.name + ' (₹' + affordable.price + ')</p></div>' +
-          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Highest Patient-Rated</span><p class="title-md mt-sm">' + highestRated.name + ' (' + highestRated.rating + ' ★)</p></div>' +
-          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Shortest Wait Time</span><p class="title-md mt-sm">' + (waitApplicable ? shortestWait.name + ' (' + shortestWait.waitLabel + ')' : 'N/A for retail stores') + '</p></div>';
+          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Most Affordable</span><p class="title-md mt-sm">' + affordableText + '</p></div>' +
+          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Highest Patient-Rated</span><p class="title-md mt-sm">' + ratedText + '</p></div>' +
+          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Shortest Wait Time</span><p class="title-md mt-sm">' + waitText + '</p></div>';
 
+        const bestRatingText = (bestMatch.rating !== null && bestMatch.rating !== undefined) ? bestMatch.rating + " ★ rating" : "rating unavailable";
+        const bestPriceText = bestMatch.priceLabel || "fee information unavailable";
         whyBanner.innerHTML =
           '<h3 class="title-md">Why ' + bestMatch.name + ' leads your selected priority</h3>' +
-          '<p class="body-sm mt-sm">Based on your current priority ("' + prioritySelect.options[prioritySelect.selectedIndex].text + '") and target fee of ₹' + budget + ', ' + bestMatch.name + ' offers ' + bestMatch.priceLabel + ', ' + bestMatch.distanceKm + ' km distance, and ' + bestMatch.rating + ' ★ rating. This is a preference summary only, not medical advice.</p>';
+          '<p class="body-sm mt-sm">Based on your current priority ("' + prioritySelect.options[prioritySelect.selectedIndex].text + '") and target fee of ₹' + budget + ', ' + bestMatch.name + ' offers ' + bestPriceText + ', ' + bestMatch.distanceKm + ' km distance, and ' + bestRatingText + '. This is a preference summary only, not medical advice.</p>';
+      }
+
+      function refreshComparisonData() {
+        const mode = typeof getDataMode === "function" ? getDataMode() : "real";
+        const cityObj = getActiveCityObject();
+        const cat = catSelect.value;
+        if (mode === "real" && typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && typeof searchGooglePlaces === "function") {
+          searchGooglePlaces(cat, "", cityObj, function (res) {
+            if (res && res.ok && res.providers) {
+              activeCityProviders = res.providers;
+              ensureCityDefaults();
+              renderComparison();
+              return;
+            }
+            loadActiveCityProviders(function (list) {
+              activeCityProviders = list;
+              ensureCityDefaults();
+              renderComparison();
+            });
+          });
+        } else {
+          loadActiveCityProviders(function (list) {
+            activeCityProviders = list;
+            ensureCityDefaults();
+            renderComparison();
+          });
+        }
       }
 
       catSelect.addEventListener("change", function () {
-        const newCat = catSelect.value;
         selectedIds = [];
-        for (let i = 0; i < CARE_PROVIDERS.length; i++) {
-          if (CARE_PROVIDERS[i].category === newCat && selectedIds.length < 2) {
-            selectedIds.push(CARE_PROVIDERS[i].id);
-          }
-        }
         writeStorageData("caresphere_compare", selectedIds);
-        function ensureCityDefaults() {
-        const cityProviders = getProvidersForSelectedCity();
-        const cityIds = cityProviders.map(function (x) { return x.id; });
-        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
-        if (selectedIds.length === 0 && cityProviders.length > 0) {
-          const cat = catSelect.value;
-          for (let i = 0; i < cityProviders.length; i++) {
-            if (cityProviders[i].category === cat && selectedIds.length < 2) {
-              selectedIds.push(cityProviders[i].id);
-            }
-          }
-          writeStorageData("caresphere_compare", selectedIds);
-        }
-      }
-
-      window.addEventListener("caresphere:citychange", function () {
-        ensureCityDefaults();
-        renderComparison();
-      });
-      ensureCityDefaults();
-      renderComparison();
+        refreshComparisonData();
       });
 
       searchInput.addEventListener("input", populateAddDropdown);
@@ -450,27 +502,7 @@
         }
         selectedIds.push(val);
         writeStorageData("caresphere_compare", selectedIds);
-        function ensureCityDefaults() {
-        const cityProviders = getProvidersForSelectedCity();
-        const cityIds = cityProviders.map(function (x) { return x.id; });
-        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
-        if (selectedIds.length === 0 && cityProviders.length > 0) {
-          const cat = catSelect.value;
-          for (let i = 0; i < cityProviders.length; i++) {
-            if (cityProviders[i].category === cat && selectedIds.length < 2) {
-              selectedIds.push(cityProviders[i].id);
-            }
-          }
-          writeStorageData("caresphere_compare", selectedIds);
-        }
-      }
-
-      window.addEventListener("caresphere:citychange", function () {
-        ensureCityDefaults();
         renderComparison();
-      });
-      ensureCityDefaults();
-      renderComparison();
       });
 
       prioritySelect.addEventListener("change", renderComparison);
@@ -479,50 +511,13 @@
       clearBtn.addEventListener("click", function () {
         selectedIds = [];
         writeStorageData("caresphere_compare", selectedIds);
-        function ensureCityDefaults() {
-        const cityProviders = getProvidersForSelectedCity();
-        const cityIds = cityProviders.map(function (x) { return x.id; });
-        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
-        if (selectedIds.length === 0 && cityProviders.length > 0) {
-          const cat = catSelect.value;
-          for (let i = 0; i < cityProviders.length; i++) {
-            if (cityProviders[i].category === cat && selectedIds.length < 2) {
-              selectedIds.push(cityProviders[i].id);
-            }
-          }
-          writeStorageData("caresphere_compare", selectedIds);
-        }
-      }
-
-      window.addEventListener("caresphere:citychange", function () {
-        ensureCityDefaults();
         renderComparison();
       });
-      ensureCityDefaults();
-      renderComparison();
-      });
 
-      function ensureCityDefaults() {
-        const cityProviders = getProvidersForSelectedCity();
-        const cityIds = cityProviders.map(function (x) { return x.id; });
-        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
-        if (selectedIds.length === 0 && cityProviders.length > 0) {
-          const cat = catSelect.value;
-          for (let i = 0; i < cityProviders.length; i++) {
-            if (cityProviders[i].category === cat && selectedIds.length < 2) {
-              selectedIds.push(cityProviders[i].id);
-            }
-          }
-          writeStorageData("caresphere_compare", selectedIds);
-        }
-      }
+      window.addEventListener("caresphere:citychange", refreshComparisonData);
+      window.addEventListener("caresphere:modechange", refreshComparisonData);
 
-      window.addEventListener("caresphere:citychange", function () {
-        ensureCityDefaults();
-        renderComparison();
-      });
-      ensureCityDefaults();
-      renderComparison();
+      refreshComparisonData();
     });
   </script>
 </body>

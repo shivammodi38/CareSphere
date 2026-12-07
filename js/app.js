@@ -108,9 +108,32 @@ function updateFloatingCompareBar() {
     '<a href="compare.html" class="btn btn-soft btn-sm" style="min-height:34px;padding:4px 14px;">Compare Now →</a>';
 }
 
+function initDataModeSelector() {
+  const actions = document.querySelector(".header-actions");
+  if (!actions || typeof getDataMode !== "function") return;
+  const mode = getDataMode();
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "data-mode-btn";
+  btn.className = "btn btn-outline btn-sm";
+  btn.style.minHeight = "36px";
+  btn.style.padding = "4px 12px";
+  btn.style.fontSize = "12px";
+  btn.title = "Switch between live Google Places API and Demonstration Data";
+  btn.textContent = mode === "demo" ? "Mode: Demo Data" : "Mode: Live Places";
+  btn.addEventListener("click", function () {
+    const next = getDataMode() === "demo" ? "real" : "demo";
+    setDataMode(next);
+    btn.textContent = next === "demo" ? "Mode: Demo Data" : "Mode: Live Places";
+    window.dispatchEvent(new CustomEvent("caresphere:modechange", { detail: next }));
+  });
+  actions.insertBefore(btn, actions.firstChild);
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   initMobileMenu();
   initCitySelector();
+  initDataModeSelector();
   initDemoAuthHeader();
   updateFloatingCompareBar();
 });

@@ -207,12 +207,14 @@
         </div>
 
         <div id="panel-location" class="hosp-panel card-mint hidden">
-          <h2 id="hosp-address-title" class="title-lg">Karve Road, Kothrud, Pune 411038</h2>
-          <p class="body-md mt-sm mb-md">200m from Ideal Colony Metro Station · Demonstration map preview.</p>
-          <div class="card flex-between" style="box-shadow:none;">
-            <span class="label-md">Pune Map Pin (18.5074° N, 73.8077° E)</span>
-            <span class="badge badge-success">Demo Map</span>
+          <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
+            <div>
+              <h2 id="hosp-address-title" class="title-lg">Location</h2>
+              <p id="hosp-coords-text" class="body-md mt-sm mb-md">Map preview</p>
+            </div>
+            <a id="hosp-directions-btn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm hidden">Get Directions</a>
           </div>
+          <div id="hosp-map-canvas" style="height:280px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border-light);background:var(--surface-white);"></div>
         </div>
       </section>
     </main>
@@ -244,33 +246,115 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const params = new URLSearchParams(window.location.search);
-      const cityHosps = getProvidersForSelectedCity().filter(function (p) { return p.category === "hospitals"; });
-      const fallbackId = cityHosps.length > 0 ? cityHosps[0].id : "pune-hosp-1";
-      const hosp = getProviderById(params.get("id") || fallbackId);
+      const idParam = params.get("id");
+      const srcParam = params.get("src");
+      let activeHosp = null;
 
-      document.getElementById("hosp-breadcrumb-name").textContent = hosp.name;
-      document.getElementById("hosp-name").textContent = hosp.name;
-      document.getElementById("hosp-main-img").src = hosp.image;
-      document.getElementById("hosp-rating").textContent = hosp.rating + " ★ (" + hosp.reviewCount + " patient reviews)";
-      document.getElementById("hosp-wait").textContent = "Reported wait: " + hosp.waitLabel + " · Updated 1 hr ago";
-      document.getElementById("hosp-meta").textContent = hosp.locality + " · " + hosp.distanceKm + " km (straight-line) · " + hosp.hours + " · " + hosp.phone;
-      document.getElementById("hosp-address-title").textContent = hosp.locality;
+      function renderHospital(hosp) {
+        if (!hosp) return;
+        activeHosp = hosp;
+        document.getElementById("hosp-breadcrumb-name").textContent = hosp.name;
+        document.getElementById("hosp-name").textContent = hosp.name;
+        document.getElementById("hosp-main-img").src = hosp.image || getCategoryDefaultImage("hospitals");
+        document.getElementById("hosp-rating").textContent = (hosp.rating !== null && hosp.rating !== undefined)
+          ? hosp.rating + " ★ (" + (hosp.reviewCount || 0) + " reviews)"
+          : "Information unavailable";
+        document.getElementById("hosp-wait").textContent = (hosp.waitLabel)
+          ? "Reported wait: " + hosp.waitLabel
+          : "Wait time: Information unavailable";
+        document.getElementById("hosp-meta").textContent =
+          (hosp.locality || hosp.address || "Information unavailable") +
+          (hosp.distanceKm !== null && hosp.distanceKm !== undefined ? " · " + hosp.distanceKm + " km (straight-line)" : "") +
+          " · " + (hosp.hours || "Hours unavailable") +
+          " · " + (hosp.phone || "Phone unavailable");
+        document.getElementById("hosp-address-title").textContent = hosp.address || hosp.locality || "Information unavailable";
 
-      const deptsEl = document.getElementById("hosp-depts");
-      for (let i = 0; i < hosp.treatmentTypes.length; i++) {
-        const span = document.createElement("span");
-        span.className = "badge badge-neutral";
-        span.style.background = "var(--surface-white)";
-        span.style.border = "1px solid var(--border-light)";
-        span.textContent = hosp.treatmentTypes[i];
-        deptsEl.appendChild(span);
+        const coordsEl = document.getElementById("hosp-coords-text");
+        if (coordsEl) {
+          coordsEl.textContent = (hosp.lat && hosp.lng)
+            ? Number(hosp.lat).toFixed(4) + "° N, " + Number(hosp.lng).toFixed(4) + "° E"
+            : "Coordinates unavailable";
+        }
+
+        const dirBtn = document.getElementById("hosp-directions-btn");
+        if (dirBtn && hosp.lat && hosp.lng && typeof buildDirectionsUrl === "function") {
+          dirBtn.href = buildDirectionsUrl(hosp.lat, hosp.lng, hosp.placeId || hosp.id, hosp.name);
+          dirBtn.classList.remove("hidden");
+        }
+
+        const deptsEl = document.getElementById("hosp-depts");
+        deptsEl.innerHTML = "";
+        const depts = (hosp.treatmentTypes && hosp.treatmentTypes.length) ? hosp.treatmentTypes : [];
+        if (depts.length === 0) {
+          const span = document.createElement("span");
+          span.className = "badge badge-neutral";
+          span.textContent = "Information unavailable";
+          deptsEl.appendChild(span);
+        } else {
+          for (let i = 0; i < depts.length; i++) {
+            const span = document.createElement("span");
+            span.className = "badge badge-neutral";
+            span.style.background = "var(--surface-white)";
+            span.style.border = "1px solid var(--border-light)";
+            span.textContent = depts[i];
+            deptsEl.appendChild(span);
+          }
+        }
+
+        const reviewsPanel = document.getElementById("panel-reviews");
+        if (reviewsPanel) {
+          if (hosp.reviews && hosp.reviews.length > 0) {
+            reviewsPanel.innerHTML = "";
+            for (let i = 0; i < hosp.reviews.length; i++) {
+              const rv = hosp.reviews[i];
+              const art = document.createElement("article");
+              art.className = "card";
+              art.innerHTML =
+                '<div class="flex-between mb-md">' +
+                  '<span class="title-md">' + (rv.author || "Patient") + '</span>' +
+                  '<span class="label-sm tabular-nums" style="color:var(--text-muted);">' + (rv.rating || "-") + ' ★ · ' + (rv.time || "") + '</span>' +
+                '</div>' +
+                '<p class="body-md">' + (rv.text || "") + '</p>';
+              reviewsPanel.appendChild(art);
+            }
+          } else if (hosp.isRealData) {
+            reviewsPanel.innerHTML = '<article class="card"><p class="body-sm" style="color:var(--text-muted);">Reviews unavailable for this listing.</p></article>';
+          }
+        }
+
+        const cmpBtn = document.getElementById("hosp-compare-btn");
+        function refreshCmp() {
+          const inList = getCompareList().indexOf(hosp.id) !== -1;
+          cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
+          cmpBtn.className = inList ? "btn btn-soft" : "btn btn-outline";
+        }
+        cmpBtn.onclick = function () {
+          const res = toggleCompareItem(hosp.id);
+          if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
+          if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
+          refreshCmp();
+          updateFloatingCompareBar();
+        };
+        refreshCmp();
+
+        document.getElementById("hosp-appt-btn").onclick = function () {
+          openAppointmentModal(hosp.name, hosp.locality || hosp.address || "", hosp.priceLabel || "Information unavailable");
+        };
+        document.getElementById("hosp-review-btn").onclick = function () {
+          openReviewModal(hosp.name, (hosp.subtitle || "Hospital") + " · " + (hosp.locality || ""));
+        };
+        document.getElementById("hosp-report-btn").onclick = function () {
+          openReportModal(hosp.name + " · " + (hosp.locality || ""));
+        };
       }
 
       const tabs = document.querySelectorAll(".hosp-tab");
@@ -286,33 +370,43 @@
           for (let k = 0; k < panels.length; k++) {
             panels[k].classList.toggle("hidden", panels[k].id !== "panel-" + target);
           }
+          if (target === "location" && activeHosp && activeHosp.lat && activeHosp.lng && typeof renderInteractiveMap === "function") {
+            renderInteractiveMap("hosp-map-canvas", activeHosp.lat, activeHosp.lng, [activeHosp]);
+          }
         });
       }
 
-      const cmpBtn = document.getElementById("hosp-compare-btn");
-      function refreshCmp() {
-        const inList = getCompareList().indexOf(hosp.id) !== -1;
-        cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
-        cmpBtn.className = inList ? "btn btn-soft" : "btn btn-outline";
+      function initHospitalPage() {
+        if (idParam && (srcParam === "google" || (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && idParam.indexOf("ChIJ") === 0)) && typeof fetchGooglePlaceDetails === "function") {
+          fetchGooglePlaceDetails(idParam, "hospitals", function (mapped) {
+            if (mapped) {
+              renderHospital(mapped);
+            } else {
+              loadActiveCityProviders(function (list) {
+                const hosps = list.filter(function (p) { return p.category === "hospitals"; });
+                renderHospital(hosps[0] || getProviderById("pune-hosp-1"));
+              });
+            }
+          });
+          return;
+        }
+        loadActiveCityProviders(function (list) {
+          let found = null;
+          if (idParam) {
+            for (let i = 0; i < list.length; i++) {
+              if (list[i].id === idParam) { found = list[i]; break; }
+            }
+          }
+          if (!found) {
+            const hosps = list.filter(function (p) { return p.category === "hospitals"; });
+            found = idParam ? getProviderById(idParam) : (hosps[0] || getProviderById("pune-hosp-1"));
+          }
+          renderHospital(found);
+        });
       }
-      cmpBtn.addEventListener("click", function () {
-        const res = toggleCompareItem(hosp.id);
-        if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
-        if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
-        refreshCmp();
-        updateFloatingCompareBar();
-      });
-      refreshCmp();
 
-      document.getElementById("hosp-appt-btn").addEventListener("click", function () {
-        openAppointmentModal(hosp.name, hosp.locality, hosp.priceLabel);
-      });
-      document.getElementById("hosp-review-btn").addEventListener("click", function () {
-        openReviewModal(hosp.name, hosp.subtitle + " · " + hosp.locality);
-      });
-      document.getElementById("hosp-report-btn").addEventListener("click", function () {
-        openReportModal(hosp.name + " · " + hosp.locality);
-      });
+      window.addEventListener("caresphere:modechange", initHospitalPage);
+      initHospitalPage();
     });
   </script>
 </body>

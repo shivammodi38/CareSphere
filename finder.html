@@ -247,8 +247,10 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
@@ -282,6 +284,33 @@
         const category = document.getElementById("pf-category").value;
         const treatment = document.getElementById("pf-treatment").value;
         const spec = document.getElementById("pf-spec").value;
+        const cityObj = getActiveCityObject();
+
+        if (getDataMode() === "real" && hasGoogleApiKey()) {
+          const qPhrase = [treatment, spec].filter(Boolean).join(" ");
+          countHeading.textContent = "Searching Google Places in " + cityObj.name + "...";
+          searchGooglePlaces(category, qPhrase, cityObj, function (res) {
+            if (res.ok && res.providers.length > 0) {
+              runFinderMatching(res.providers, true);
+            } else {
+              loadActiveCityProviders(function (localRows) {
+                runFinderMatching(localRows, false);
+              });
+            }
+          });
+          return;
+        }
+
+        loadActiveCityProviders(function (cityProviders) {
+          runFinderMatching(cityProviders, false);
+        });
+      }
+
+      function runFinderMatching(cityProviders, fromGoogleApi) {
+        const urgency = urgencySelect.value;
+        const category = document.getElementById("pf-category").value;
+        const treatment = document.getElementById("pf-treatment").value;
+        const spec = document.getElementById("pf-spec").value;
         const location = document.getElementById("pf-location").value;
         const budgetRaw = document.getElementById("pf-budget").value;
         const budget = budgetRaw ? parseFloat(budgetRaw) : null;
@@ -300,25 +329,26 @@
           reqFacilities.push(facChecks[i].value);
         }
 
-        const cityProviders = getProvidersForSelectedCity();
         const activeCity = getActiveCityName();
         const matches = [];
         for (let i = 0; i < cityProviders.length; i++) {
           const p = cityProviders[i];
-          if (category !== "all" && p.category !== category) continue;
-          if (location !== "all" && p.areaKey !== location) continue;
+          if (!fromGoogleApi && category !== "all" && p.category !== category) continue;
+          if (!fromGoogleApi && location !== "all" && p.areaKey !== location) continue;
           if (maxDist !== null && p.distanceKm > maxDist) continue;
-          if (budget !== null && p.price > budget) continue;
-          if (urgency === "today" && !p.availableToday) continue;
+          if (budget !== null && p.price !== null && p.price > budget) continue;
+          if (urgency === "today" && !p.isRealData && !p.availableToday) continue;
 
-          let hasAllFacilities = true;
-          for (let f = 0; f < reqFacilities.length; f++) {
-            if (p.facilities.indexOf(reqFacilities[f]) === -1) {
-              hasAllFacilities = false;
-              break;
+          if (!p.isRealData && reqFacilities.length > 0) {
+            let hasAllFacilities = true;
+            for (let f = 0; f < reqFacilities.length; f++) {
+              if (p.facilities.indexOf(reqFacilities[f]) === -1) {
+                hasAllFacilities = false;
+                break;
+              }
             }
+            if (!hasAllFacilities) continue;
           }
-          if (!hasAllFacilities) continue;
 
           let score = 0;
           const reasons = [];
@@ -345,12 +375,12 @@
             }
           }
 
-          if (budget !== null) {
+          if (budget !== null && p.price !== null) {
             score += 15;
             reasons.push("Within your ₹" + budget + " budget (" + p.priceLabel + ")");
           }
 
-          if (reqFacilities.length > 0) {
+          if (!p.isRealData && reqFacilities.length > 0) {
             score += 15;
             reasons.push("Includes " + reqFacilities.join(", "));
           }
@@ -365,7 +395,7 @@
             reasons.push(p.verificationLabel);
           }
 
-          score += Math.round(p.rating * 2);
+          score += Math.round((p.rating || 3) * 2);
           score -= Math.round(p.distanceKm);
 
           matches.push({ provider: p, score: score, reasons: reasons });
@@ -425,11 +455,13 @@
         }
 
         const bp = bestItem.provider;
+        const bpRating = bp.ratingLabel || (bp.rating ? bp.rating + " ★" : "Information unavailable");
+        const bpDir = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(bp.lat, bp.lng, bp.placeId || bp.id, bp.name) : "#";
         bestSlot.innerHTML =
           '<div class="card-mint" style="padding:22px;">' +
             '<div class="flex-between mb-md">' +
               '<span class="badge badge-primary">Best Preference Match</span>' +
-              '<span class="label-sm tabular-nums">' + bp.distanceKm + ' km (straight-line) · ' + bp.rating + ' ★</span>' +
+              '<span class="label-sm tabular-nums">' + bp.distanceKm + ' km (straight-line) · ' + bpRating + '</span>' +
             '</div>' +
             '<div class="flex-between" style="align-items:flex-start;">' +
               '<div>' +
@@ -438,6 +470,7 @@
                 '<p class="body-sm mt-sm"><strong>Why this matches:</strong> ' + bestItem.reasons.join(" · ") + '</p>' +
               '</div>' +
               '<div class="flex-row">' +
+                '<a href="' + bpDir + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Directions</a>' +
                 '<a href="' + bp.detailPage + '" class="btn btn-primary btn-sm">View Details</a>' +
                 '<button type="button" data-compare-id="' + bp.id + '" class="btn btn-outline btn-sm finder-cmp-btn">Add to Compare</button>' +
               '</div>' +
@@ -449,6 +482,8 @@
           const item = matches[i];
           const p = item.provider;
           const inCompare = compareList.indexOf(p.id) !== -1;
+          const pRating = p.ratingLabel || (p.rating ? p.rating + " ★ (" + p.reviewCount + ")" : "Information unavailable");
+          const pDir = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(p.lat, p.lng, p.placeId || p.id, p.name) : "#";
           const card = document.createElement("article");
           card.className = "provider-card";
           card.innerHTML =
@@ -456,17 +491,18 @@
               '<img src="' + p.image + '" alt="' + p.name + '" class="provider-card-img">' +
               '<div class="flex-col" style="gap:4px;">' +
                 '<div class="flex-row" style="gap:6px;">' +
-                  '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + p.verificationLabel + '</span>' +
+                  '<span class="badge ' + (p.verified ? "badge-success" : "badge-info") + '">' + p.verificationLabel + '</span>' +
                   '<span class="badge badge-neutral">' + p.categoryLabel + '</span>' +
-                  '<span class="label-sm tabular-nums">' + p.rating + ' ★ (' + p.reviewCount + ')</span>' +
+                  '<span class="label-sm tabular-nums">' + pRating + '</span>' +
                 '</div>' +
                 '<h3 class="title-lg">' + p.name + '</h3>' +
                 '<p class="body-sm">' + p.subtitle + '</p>' +
-                '<p class="body-sm" style="color:var(--text-main);">' + p.locality + ' · ' + p.distanceKm + ' km (straight-line) · ' + p.priceLabel + ' · Wait: ' + p.waitLabel + '</p>' +
+                '<p class="body-sm" style="color:var(--text-main);">' + p.locality + ' · ' + p.distanceKm + ' km (straight-line) · Fee: ' + p.priceLabel + ' · Wait: ' + p.waitLabel + '</p>' +
                 '<p class="body-sm" style="color:var(--primary);"><strong>Match reason:</strong> ' + item.reasons.slice(0, 3).join(" · ") + '</p>' +
               '</div>' +
             '</div>' +
             '<div class="provider-card-actions">' +
+              '<a href="' + pDir + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Directions</a>' +
               '<button type="button" data-compare-id="' + p.id + '" class="btn ' + (inCompare ? "btn-soft" : "btn-outline") + ' btn-sm finder-cmp-btn">' + (inCompare ? "In Compare" : "Add to Compare") + '</button>' +
               '<a href="' + p.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
             '</div>';
@@ -504,6 +540,7 @@
         populateFinderLocalities();
         scoreAndFilterProviders();
       });
+      window.addEventListener("caresphere:modechange", scoreAndFilterProviders);
       populateFinderLocalities();
       scoreAndFilterProviders();
           });
@@ -529,6 +566,7 @@
         populateFinderLocalities();
         scoreAndFilterProviders();
       });
+      window.addEventListener("caresphere:modechange", scoreAndFilterProviders);
       populateFinderLocalities();
       scoreAndFilterProviders();
       });
@@ -555,6 +593,7 @@
         populateFinderLocalities();
         scoreAndFilterProviders();
       });
+      window.addEventListener("caresphere:modechange", scoreAndFilterProviders);
       populateFinderLocalities();
       scoreAndFilterProviders();
       }
@@ -579,6 +618,7 @@
         populateFinderLocalities();
         scoreAndFilterProviders();
       });
+      window.addEventListener("caresphere:modechange", scoreAndFilterProviders);
       populateFinderLocalities();
       scoreAndFilterProviders();
     });

@@ -569,8 +569,10 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
@@ -610,9 +612,6 @@
       function syncHomepageCity() {
         const cityObj = getActiveCityObject();
         const city = cityObj.name;
-        const cityProviders = getProvidersForSelectedCity();
-        const docs = cityProviders.filter(function (p) { return p.category === "doctors"; }).slice(0, 3);
-        const hosps = cityProviders.filter(function (p) { return p.category === "hospitals"; }).slice(0, 2);
 
         if (locationSelect) {
           locationSelect.innerHTML = '<option value="all">All ' + city + '</option>';
@@ -625,6 +624,31 @@
           }
         }
 
+        if (getDataMode() === "real" && hasGoogleApiKey()) {
+          searchGooglePlaces("doctors", "", cityObj, function (docRes) {
+            searchGooglePlaces("hospitals", "", cityObj, function (hospRes) {
+              const combined = (docRes.providers || []).concat(hospRes.providers || []);
+              if (combined.length > 0) {
+                renderHomepageProviders(combined, city);
+              } else {
+                loadActiveCityProviders(function (localRows) {
+                  renderHomepageProviders(localRows, city);
+                });
+              }
+            });
+          });
+          return;
+        }
+
+        loadActiveCityProviders(function (cityProviders) {
+          renderHomepageProviders(cityProviders, city);
+        });
+      }
+
+      function renderHomepageProviders(cityProviders, city) {
+        const docs = cityProviders.filter(function (p) { return p.category === "doctors"; }).slice(0, 3);
+        const hosps = cityProviders.filter(function (p) { return p.category === "hospitals"; }).slice(0, 2);
+
         const docSub = document.getElementById("home-doctors-sub");
         const docGrid = document.getElementById("home-doctors-grid");
         const docEmpty = document.getElementById("home-doctors-empty");
@@ -632,7 +656,9 @@
         const hospGrid = document.getElementById("home-hospitals-grid");
 
         if (docSub) {
-          docSub.textContent = "Fictional demo practitioners in " + city + " with clear verification labels.";
+          docSub.textContent = getDataMode() === "real"
+            ? "Clinics and practitioners in " + city + " from public map listings."
+            : "Fictional demo practitioners in " + city + " with clear verification labels.";
         }
         if (docEmptyTitle) {
           docEmptyTitle.textContent = "No sample healthcare listings for " + city + " yet";
@@ -656,8 +682,8 @@
                   '<img src="' + d.image + '" alt="' + d.name + '" class="doctor-thumb">' +
                   '<div style="flex:1;min-width:0;">' +
                     '<div class="flex-between" style="gap:4px;">' +
-                      '<span class="badge ' + (d.verified ? "badge-success" : "badge-warning") + '">' + d.verificationLabel + '</span>' +
-                      '<span class="label-sm tabular-nums">' + d.rating + ' ★ (' + d.reviewCount + ')</span>' +
+                      '<span class="badge ' + (d.verified ? "badge-success" : "badge-info") + '">' + d.verificationLabel + '</span>' +
+                      '<span class="label-sm tabular-nums">' + (d.ratingLabel || (d.rating ? d.rating + ' ★ (' + d.reviewCount + ')' : 'Information unavailable')) + '</span>' +
                     '</div>' +
                     '<h3 class="title-lg mt-sm">' + d.name + '</h3>' +
                     '<p class="body-sm">' + d.subtitle + '</p>' +
@@ -666,7 +692,7 @@
                 '<p class="body-md">' + d.locality + ' (' + d.distanceKm + ' km straight-line)</p>' +
               '</div>' +
               '<div class="flex-between pt-md border-top">' +
-                '<div><span class="label-sm" style="color:var(--text-muted);display:block;">Consultation</span><span class="title-md tabular-nums">₹' + d.price + '</span></div>' +
+                '<div><span class="label-sm" style="color:var(--text-muted);display:block;">Consultation</span><span class="title-md tabular-nums">' + (d.price ? '₹' + d.price : 'Information unavailable') + '</span></div>' +
                 '<a href="' + d.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
               '</div>';
             docGrid.appendChild(card);
@@ -685,11 +711,11 @@
                 '<div class="hospital-card-body">' +
                   '<div class="flex-between">' +
                     '<div><h3 class="headline-sm">' + h.name + '</h3><p class="body-sm">' + h.locality + ' · ' + h.distanceKm + ' km (straight-line)</p></div>' +
-                    '<span class="badge badge-success tabular-nums">' + h.rating + ' ★ (' + h.reviewCount + ')</span>' +
+                    '<span class="badge badge-success tabular-nums">' + (h.ratingLabel || (h.rating ? h.rating + ' ★ (' + h.reviewCount + ')' : 'Information unavailable')) + '</span>' +
                   '</div>' +
                   '<div class="flex-row">' +
-                    '<span class="badge badge-info tabular-nums"><span class="material-symbols-outlined" style="font-size:14px;">schedule</span>Est. wait: ' + h.waitLabel + '</span>' +
-                    '<span class="badge badge-neutral">Fictional Demo</span>' +
+                    '<span class="badge badge-info tabular-nums"><span class="material-symbols-outlined" style="font-size:14px;">schedule</span>Est. wait: ' + (h.waitLabel || 'Information unavailable') + '</span>' +
+                    '<span class="badge badge-neutral">' + (h.isRealData ? 'Real Listing' : 'Demo Data') + '</span>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -711,6 +737,7 @@
       }
 
       window.addEventListener("caresphere:citychange", syncHomepageCity);
+      window.addEventListener("caresphere:modechange", syncHomepageCity);
       syncHomepageCity();
     });
   </script>

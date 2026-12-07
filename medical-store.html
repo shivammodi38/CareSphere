@@ -191,8 +191,14 @@
         </div>
 
         <div id="panel-location" class="store-panel card-mint hidden">
-          <h2 id="store-map-title" class="title-lg">Paud Road, Kothrud, Pune</h2>
-          <p class="body-md mt-sm">100m from Ideal Colony Metro Station · Demonstration map preview.</p>
+          <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
+            <div>
+              <h2 id="store-map-title" class="title-lg">Location</h2>
+              <p id="store-coords-text" class="body-md mt-sm">Map preview</p>
+            </div>
+            <a id="store-directions-btn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm hidden">Get Directions</a>
+          </div>
+          <div id="store-map-canvas" class="mt-md" style="height:280px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border-light);background:var(--surface-white);"></div>
         </div>
       </section>
     </main>
@@ -223,26 +229,103 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const params = new URLSearchParams(window.location.search);
-      const cityStores = getProvidersForSelectedCity().filter(function (p) { return p.category === "stores"; });
-      const fallbackId = cityStores.length > 0 ? cityStores[0].id : "pune-store-1";
-      const store = getProviderById(params.get("id") || fallbackId);
+      const idParam = params.get("id");
+      const srcParam = params.get("src");
+      let activeStore = null;
 
-      document.getElementById("store-breadcrumb-name").textContent = store.name;
-      document.getElementById("store-name").textContent = store.name;
-      document.getElementById("store-loc").textContent = store.locality;
-      document.getElementById("store-map-title").textContent = store.locality;
-      document.getElementById("store-dist").textContent = store.distanceKm + " km (straight-line)";
-      document.getElementById("store-rating").textContent = store.rating + " ★ (" + store.reviewCount + " customer reviews)";
-      document.getElementById("store-hours").textContent = store.hours;
-      document.getElementById("store-phone").textContent = store.phone;
-      document.getElementById("store-reg").textContent = store.regNumber;
+      function renderStore(store) {
+        if (!store) return;
+        activeStore = store;
+        document.getElementById("store-breadcrumb-name").textContent = store.name;
+        document.getElementById("store-name").textContent = store.name;
+        document.getElementById("store-loc").textContent = store.locality || store.address || "Information unavailable";
+        document.getElementById("store-map-title").textContent = store.address || store.locality || "Information unavailable";
+        document.getElementById("store-dist").textContent = (store.distanceKm !== null && store.distanceKm !== undefined)
+          ? store.distanceKm + " km (straight-line)"
+          : "Information unavailable";
+        document.getElementById("store-rating").textContent = (store.rating !== null && store.rating !== undefined)
+          ? store.rating + " ★ (" + (store.reviewCount || 0) + " reviews)"
+          : "Information unavailable";
+        document.getElementById("store-hours").textContent = store.hours || "Information unavailable";
+        document.getElementById("store-phone").textContent = store.phone || "Information unavailable";
+        document.getElementById("store-reg").textContent = store.regNumber || "Information unavailable";
+
+        const coordsEl = document.getElementById("store-coords-text");
+        if (coordsEl) {
+          coordsEl.textContent = (store.lat && store.lng)
+            ? Number(store.lat).toFixed(4) + "° N, " + Number(store.lng).toFixed(4) + "° E"
+            : "Coordinates unavailable";
+        }
+
+        const dirBtn = document.getElementById("store-directions-btn");
+        if (dirBtn && store.lat && store.lng && typeof buildDirectionsUrl === "function") {
+          dirBtn.href = buildDirectionsUrl(store.lat, store.lng, store.placeId || store.id, store.name);
+          dirBtn.classList.remove("hidden");
+        }
+
+        const medPanel = document.getElementById("panel-medicines");
+        if (medPanel && store.isRealData) {
+          const tableWrap = medPanel.querySelector(".table-wrap");
+          const emptyMsg = document.getElementById("med-empty-msg");
+          if (tableWrap) tableWrap.classList.add("hidden");
+          if (emptyMsg) {
+            emptyMsg.textContent = "Live medicine stock and pricing: Information unavailable for this pharmacy.";
+            emptyMsg.classList.remove("hidden");
+          }
+        }
+
+        const reviewsPanel = document.getElementById("panel-reviews");
+        if (reviewsPanel) {
+          if (store.reviews && store.reviews.length > 0) {
+            reviewsPanel.innerHTML = "";
+            for (let i = 0; i < store.reviews.length; i++) {
+              const rv = store.reviews[i];
+              const art = document.createElement("article");
+              art.className = "card";
+              art.innerHTML =
+                '<div class="flex-between mb-md">' +
+                  '<span class="title-md">' + (rv.author || "Customer") + '</span>' +
+                  '<span class="label-sm tabular-nums" style="color:var(--text-muted);">' + (rv.rating || "-") + ' ★ · ' + (rv.time || "") + '</span>' +
+                '</div>' +
+                '<p class="body-md">' + (rv.text || "") + '</p>';
+              reviewsPanel.appendChild(art);
+            }
+          } else if (store.isRealData) {
+            reviewsPanel.innerHTML = '<article class="card"><p class="body-sm" style="color:var(--text-muted);">Reviews unavailable for this listing.</p></article>';
+          }
+        }
+
+        const cmpBtn = document.getElementById("store-compare-btn");
+        function refreshCmp() {
+          const inList = getCompareList().indexOf(store.id) !== -1;
+          cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
+          cmpBtn.className = inList ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+        }
+        cmpBtn.onclick = function () {
+          const res = toggleCompareItem(store.id);
+          if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
+          if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
+          refreshCmp();
+          updateFloatingCompareBar();
+        };
+        refreshCmp();
+
+        document.getElementById("store-review-btn").onclick = function () {
+          openReviewModal(store.name, store.locality || store.address || "");
+        };
+        document.getElementById("store-report-btn").onclick = function () {
+          openReportModal(store.name + " · " + (store.locality || store.address || ""));
+        };
+      }
 
       const tabs = document.querySelectorAll(".store-tab");
       const panels = document.querySelectorAll(".store-panel");
@@ -257,6 +340,9 @@
           for (let k = 0; k < panels.length; k++) {
             panels[k].classList.toggle("hidden", panels[k].id !== "panel-" + target);
           }
+          if (target === "location" && activeStore && activeStore.lat && activeStore.lng && typeof renderInteractiveMap === "function") {
+            renderInteractiveMap("store-map-canvas", activeStore.lat, activeStore.lng, [activeStore]);
+          }
         });
       }
 
@@ -264,6 +350,7 @@
       const rows = document.querySelectorAll(".med-row");
       const emptyMsg = document.getElementById("med-empty-msg");
       search.addEventListener("input", function () {
+        if (activeStore && activeStore.isRealData) return;
         const q = search.value.trim().toLowerCase();
         let visible = 0;
         for (let i = 0; i < rows.length; i++) {
@@ -275,27 +362,37 @@
         emptyMsg.classList.toggle("hidden", visible > 0);
       });
 
-      const cmpBtn = document.getElementById("store-compare-btn");
-      function refreshCmp() {
-        const inList = getCompareList().indexOf(store.id) !== -1;
-        cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
-        cmpBtn.className = inList ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+      function initStorePage() {
+        if (idParam && (srcParam === "google" || (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && idParam.indexOf("ChIJ") === 0)) && typeof fetchGooglePlaceDetails === "function") {
+          fetchGooglePlaceDetails(idParam, "stores", function (mapped) {
+            if (mapped) {
+              renderStore(mapped);
+            } else {
+              loadActiveCityProviders(function (list) {
+                const stores = list.filter(function (p) { return p.category === "stores"; });
+                renderStore(stores[0] || getProviderById("pune-store-1"));
+              });
+            }
+          });
+          return;
+        }
+        loadActiveCityProviders(function (list) {
+          let found = null;
+          if (idParam) {
+            for (let i = 0; i < list.length; i++) {
+              if (list[i].id === idParam) { found = list[i]; break; }
+            }
+          }
+          if (!found) {
+            const stores = list.filter(function (p) { return p.category === "stores"; });
+            found = idParam ? getProviderById(idParam) : (stores[0] || getProviderById("pune-store-1"));
+          }
+          renderStore(found);
+        });
       }
-      cmpBtn.addEventListener("click", function () {
-        const res = toggleCompareItem(store.id);
-        if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
-        if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
-        refreshCmp();
-        updateFloatingCompareBar();
-      });
-      refreshCmp();
 
-      document.getElementById("store-review-btn").addEventListener("click", function () {
-        openReviewModal(store.name, store.locality);
-      });
-      document.getElementById("store-report-btn").addEventListener("click", function () {
-        openReportModal(store.name + " · " + store.locality);
-      });
+      window.addEventListener("caresphere:modechange", initStorePage);
+      initStorePage();
     });
   </script>
 </body>

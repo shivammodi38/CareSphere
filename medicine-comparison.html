@@ -190,8 +190,10 @@
     </footer>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/app.js"></script>
   <script>
@@ -211,6 +213,61 @@
 
       searchInput.value = currentMed;
 
+      function getMaxDistance() {
+        if (distSel.value === "custom") {
+          const cv = parseFloat(customInput.value);
+          if (cv > 0) return cv;
+        } else if (distSel.value !== "any") {
+          return parseFloat(distSel.value);
+        }
+        return 999;
+      }
+
+      function renderRealPharmacies(pharmacies) {
+        const activeCity = getActiveCityName();
+        const maxDist = getMaxDistance();
+        const rows = [];
+        for (let i = 0; i < pharmacies.length; i++) {
+          const p = pharmacies[i];
+          if (p.category !== "stores") continue;
+          if ((p.distanceKm || 0) > maxDist) continue;
+          rows.push(p);
+        }
+        rows.sort(function (a, b) {
+          return (a.distanceKm || 0) - (b.distanceKm || 0);
+        });
+
+        tbody.innerHTML = "";
+        if (rows.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="6" style="text-align:center;padding:32px;">' +
+              '<p class="title-md">No pharmacies found in ' + activeCity + ' within selected filters</p>' +
+              '<p class="body-sm mt-sm">Switch to Demo Data for sample medicine pricing or select another city.</p>' +
+            '</td></tr>';
+          return;
+        }
+
+        const noticeTr = document.createElement("tr");
+        noticeTr.innerHTML = '<td colspan="6" style="background:var(--surface-cream);padding:12px 16px;" class="body-sm">Showing real pharmacies in ' + activeCity + '. Live medicine stock and retail pricing are unavailable from public map listings.</td>';
+        tbody.appendChild(noticeTr);
+
+        for (let i = 0; i < rows.length; i++) {
+          const p = rows[i];
+          const tr = document.createElement("tr");
+          const dirBtn = (p.lat && p.lng && typeof buildDirectionsUrl === "function")
+            ? ' <a href="' + buildDirectionsUrl(p.lat, p.lng, p.placeId || p.id, p.name) + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Get Directions</a>'
+            : '';
+          tr.innerHTML =
+            '<td><span class="title-md">' + p.name + '</span></td>' +
+            '<td class="body-sm tabular-nums">' + (p.locality || p.address || activeCity) + ' · ' + p.distanceKm + ' km (straight-line)</td>' +
+            '<td class="body-sm">Information unavailable</td>' +
+            '<td><span class="badge badge-neutral">Information unavailable</span></td>' +
+            '<td class="body-sm">Information unavailable</td>' +
+            '<td style="text-align:right;white-space:nowrap;"><a href="' + p.detailPage + '" class="btn btn-outline btn-sm">View Store</a>' + dirBtn + '</td>';
+          tbody.appendChild(tr);
+        }
+      }
+
       function renderMedicineTable() {
         const med = MEDICINE_CATALOG[currentMed] || MEDICINE_CATALOG["Metformin 500mg"];
         document.getElementById("med-info-name").textContent = currentMed;
@@ -224,15 +281,26 @@
           sugBtns[i].classList.toggle("active", sugBtns[i].getAttribute("data-med") === currentMed);
         }
 
-        const av = availSel.value;
-        let maxDist = 999;
-        if (distSel.value === "custom") {
-          const cv = parseFloat(customInput.value);
-          if (cv > 0) maxDist = cv;
-        } else if (distSel.value !== "any") {
-          maxDist = parseFloat(distSel.value);
+        const mode = typeof getDataMode === "function" ? getDataMode() : "real";
+        const cityObj = getActiveCityObject();
+
+        if (mode === "real") {
+          if (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && typeof searchGooglePlaces === "function") {
+            searchGooglePlaces("stores", "", cityObj, function (res) {
+              if (res && res.ok && res.providers) {
+                renderRealPharmacies(res.providers);
+                return;
+              }
+              loadActiveCityProviders(renderRealPharmacies);
+            });
+          } else {
+            loadActiveCityProviders(renderRealPharmacies);
+          }
+          return;
         }
 
+        const av = availSel.value;
+        const maxDist = getMaxDistance();
         const cityStores = getMedicineStoresForSelectedCity(currentMed);
         const activeCity = getActiveCityName();
         const rows = [];
@@ -258,7 +326,7 @@
           tbody.innerHTML =
             '<tr><td colspan="6" style="text-align:center;padding:32px;">' +
               '<p class="title-md">No sample pharmacy price data for ' + activeCity + ' yet</p>' +
-              '<p class="body-sm mt-sm">Local medicine price comparison is currently populated for Pune stores in this prototype.</p>' +
+              '<p class="body-sm mt-sm">Select Pune or another city with demonstration pharmacy data, or switch to Live Places mode.</p>' +
               '<div class="flex-row mt-md" style="justify-content:center;">' +
                 '<button type="button" id="med-switch-pune" class="btn btn-primary btn-sm">Switch to Pune (Demo Data)</button>' +
                 '<button type="button" id="med-change-loc" class="btn btn-outline btn-sm">Change Location</button>' +
@@ -303,8 +371,7 @@
         sugBtns[i].addEventListener("click", function () {
           currentMed = this.getAttribute("data-med");
           searchInput.value = currentMed;
-          window.addEventListener("caresphere:citychange", renderMedicineTable);
-      renderMedicineTable();
+          renderMedicineTable();
         });
       }
 
@@ -315,14 +382,12 @@
         else if (q.indexOf("atorvastatin") !== -1) currentMed = "Atorvastatin 10mg";
         else currentMed = "Metformin 500mg";
         searchInput.value = currentMed;
-        window.addEventListener("caresphere:citychange", renderMedicineTable);
-      renderMedicineTable();
+        renderMedicineTable();
       });
 
       distSel.addEventListener("change", function () {
         customWrap.classList.toggle("hidden", distSel.value !== "custom");
-        window.addEventListener("caresphere:citychange", renderMedicineTable);
-      renderMedicineTable();
+        renderMedicineTable();
       });
       availSel.addEventListener("change", renderMedicineTable);
       sortSel.addEventListener("change", renderMedicineTable);
@@ -333,11 +398,11 @@
         distSel.value = "any";
         sortSel.value = "distance";
         customWrap.classList.add("hidden");
-        window.addEventListener("caresphere:citychange", renderMedicineTable);
-      renderMedicineTable();
+        renderMedicineTable();
       });
 
       window.addEventListener("caresphere:citychange", renderMedicineTable);
+      window.addEventListener("caresphere:modechange", renderMedicineTable);
       renderMedicineTable();
     });
   </script>

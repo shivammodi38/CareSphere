@@ -21838,12 +21838,138 @@ function getProviderDistanceKm(provider, cityObj) {
   return provider.distanceKm;
 }
 
+const REAL_CITY_CACHE = {};
+
+function getDataMode() {
+  try {
+    const m = localStorage.getItem("caresphere_data_mode");
+    return m === "demo" ? "demo" : "real";
+  } catch (e) {
+    return "real";
+  }
+}
+
+function setDataMode(mode) {
+  try {
+    localStorage.setItem("caresphere_data_mode", mode === "demo" ? "demo" : "real");
+  } catch (e) {
+    return;
+  }
+}
+
+function getCategoryDefaultImage(cat) {
+  if (cat === "doctors") return "https://lh3.googleusercontent.com/aida/ALJJyrBzYao7FxtJYmgPAlveuW2RG-Ez_3ku3Apzu7k4hVHHhq6OO3nk34kFeBfUA7T37tguZ0Y-JquOjmRYj8XyI39qILlIsQI8St9_WLArf6qEUrwLU7AOVGHqkParrjJY4xNN_7R6AxFMJYucBaf09_4uekbI2jMkGVHCMZFqsaV-Ad-24ZEJ6xezL5KwmkvxILy5HJ3OQSHyceOwowQQk5_lHmmArDmXDDSKdEyrPLZDCCKXlBsgGS7f";
+  if (cat === "hospitals") return "images/hero-care.png";
+  if (cat === "stores") return "https://lh3.googleusercontent.com/aida/ALJJyrCJPAqlifmAOrsJHwADrvp0fchHUBtW5Xfv7qExxaLRn4V1BVkXq_jDugqXRMMKjOxKIKIV3w6x4kN8dDuxPZL4KjGJU5OkwiQKvZ11D-i0ut6emoLC0lTjQrXqGu3nSesHWE_ThV1MjV-UIeAJE79D3U8M2JNDzRB1jv7MZxh9sW3A4WOw4iugfGwJWVP27hyk7r3Guioy2EUzdwByhq3AwF--XW7Qkuo3Njfulf0t1pp1Jora3zqA";
+  return "https://lh3.googleusercontent.com/aida/ALJJyrDXUpCq9udKaric8taBdXINXv9HsuVIlDrI3Rf2eynpB7B-qmZwnGhShdHNsjNKCPU2KImo0a2xJO3stqpP7RPMaRN6-E7zYVW8VLTzTN8X5-lOSZvHyDQXRT61Qj94fPy4hWSwhY6z9z0f3ZMtunq7LE_oRkMNoz6myTIjNZtqDGgzruVzuY_l47oDsSqETRtcKaUbAGAfqQtCsi7t2f2ckVU4x7KDrAEtExstiIXEcbYoa3si6WB1";
+}
+
+function getDetailPageForCategory(cat, id) {
+  if (cat === "doctors") return "doctor.html?id=" + encodeURIComponent(id);
+  if (cat === "hospitals") return "hospital.html?id=" + encodeURIComponent(id);
+  if (cat === "stores") return "medical-store.html?id=" + encodeURIComponent(id);
+  return "diagnostic.html?id=" + encodeURIComponent(id);
+}
+
+function normalizeRealRecord(raw, cityObj) {
+  const dist = getProviderDistanceKm(raw, cityObj);
+  return {
+    id: raw.id,
+    city: raw.city,
+    isRealData: true,
+    isFictionalDemo: false,
+    category: raw.category,
+    categoryLabel: raw.categoryLabel,
+    name: raw.name,
+    subtitle: raw.categoryLabel + " · " + raw.source,
+    specialization: raw.categoryLabel,
+    treatmentTypes: [raw.categoryLabel],
+    locality: raw.locality || raw.city,
+    areaKey: (raw.locality || raw.city).toLowerCase().replace(/\s+/g, "-"),
+    lat: raw.lat,
+    lng: raw.lng,
+    distanceKm: dist,
+    price: null,
+    priceLabel: "Information unavailable",
+    rating: null,
+    reviewCount: 0,
+    ratingLabel: "Information unavailable",
+    waitMinutes: null,
+    waitLabel: "Information unavailable",
+    verified: false,
+    verificationLabel: raw.verificationLabel || "OpenStreetMap Record (ODbL)",
+    regNumber: "Information unavailable",
+    regSource: raw.source,
+    availableToday: false,
+    facilities: [],
+    hours: raw.hours || "Information unavailable",
+    phone: raw.phone || "Information unavailable",
+    website: raw.website || "Information unavailable",
+    detailPage: getDetailPageForCategory(raw.category, raw.id),
+    image: getCategoryDefaultImage(raw.category)
+  };
+}
+
+function loadActiveCityProviders(callback) {
+  const cityObj = getActiveCityObject();
+  if (getDataMode() === "demo") {
+    callback(getDemoProvidersForCity(cityObj));
+    return;
+  }
+  if (REAL_CITY_CACHE[cityObj.name]) {
+    const cached = REAL_CITY_CACHE[cityObj.name].map(function (r) {
+      return Object.assign({}, r, { distanceKm: getProviderDistanceKm(r, cityObj) });
+    });
+    callback(cached);
+    return;
+  }
+  const slug = cityObj.name.toLowerCase().replace(/\s+/g, "-").replace(/[()]/g, "");
+  fetch("data/cities/" + slug + ".json")
+    .then(function (resp) {
+      if (!resp.ok) return [];
+      return resp.json();
+    })
+    .then(function (rows) {
+      const normalized = [];
+      for (let i = 0; i < rows.length; i++) {
+        normalized.push(normalizeRealRecord(rows[i], cityObj));
+      }
+      REAL_CITY_CACHE[cityObj.name] = normalized;
+      callback(normalized);
+    })
+    .catch(function () {
+      REAL_CITY_CACHE[cityObj.name] = [];
+      callback([]);
+    });
+}
+
+function getDemoProvidersForCity(cityObj) {
+  const activeCity = cityObj.name.toLowerCase();
+  const list = [];
+  for (let i = 0; i < CARE_PROVIDERS.length; i++) {
+    if (CARE_PROVIDERS[i].city.toLowerCase() === activeCity) {
+      const copy = Object.assign({}, CARE_PROVIDERS[i]);
+      copy.distanceKm = getProviderDistanceKm(copy, cityObj);
+      copy.ratingLabel = copy.rating + " ★ (" + copy.reviewCount + ")";
+      list.push(copy);
+    }
+  }
+  return list;
+}
+
 function getProviderById(id) {
   const cityObj = getActiveCityObject();
+  const realList = REAL_CITY_CACHE[cityObj.name] || [];
+  for (let i = 0; i < realList.length; i++) {
+    if (realList[i].id === id) {
+      return Object.assign({}, realList[i], { distanceKm: getProviderDistanceKm(realList[i], cityObj) });
+    }
+  }
   for (let i = 0; i < CARE_PROVIDERS.length; i++) {
     if (CARE_PROVIDERS[i].id === id) {
       const copy = Object.assign({}, CARE_PROVIDERS[i]);
       copy.distanceKm = getProviderDistanceKm(copy, cityObj);
+      copy.ratingLabel = copy.rating + " ★ (" + copy.reviewCount + ")";
       return copy;
     }
   }
@@ -21853,16 +21979,10 @@ function getProviderById(id) {
 
 function getProvidersForSelectedCity() {
   const cityObj = getActiveCityObject();
-  const activeCity = cityObj.name.toLowerCase();
-  const list = [];
-  for (let i = 0; i < CARE_PROVIDERS.length; i++) {
-    if (CARE_PROVIDERS[i].city.toLowerCase() === activeCity) {
-      const copy = Object.assign({}, CARE_PROVIDERS[i]);
-      copy.distanceKm = getProviderDistanceKm(copy, cityObj);
-      list.push(copy);
-    }
+  if (getDataMode() === "real") {
+    return REAL_CITY_CACHE[cityObj.name] || [];
   }
-  return list;
+  return getDemoProvidersForCity(cityObj);
 }
 
 function getMedicineStoresForSelectedCity(medName) {
