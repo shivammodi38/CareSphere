@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — CareSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="auth-layout">
+    <header class="auth-mobile-header">
+      <div class="auth-mobile-top">
+        <a href="index.html" class="brand-link">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+              <path d="M12 8v6M9 11h6"></path>
+            </svg>
+          </span>
+          <span class="title-lg">CareSphere</span>
+        </a>
+        <a href="index.html" class="label-md flex-row" style="gap:4px;">
+          <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">arrow_back</span>
+          <span>Back to Home</span>
+        </a>
+      </div>
+
+      <div class="auth-mobile-hero">
+        <div style="padding-bottom:16px;max-width:205px;">
+          <p class="title-lg">Join CareSphere.</p>
+          <p class="body-sm mt-sm">Explore trusted care and share your experiences.</p>
+        </div>
+        <div class="auth-mobile-portrait">
+          <div class="auth-mobile-arch" aria-hidden="true"></div>
+          <img src="images/doctor-portrait.png" alt="Standing Indian doctor smiling warmly in a white medical coat with a stethoscope">
+        </div>
+      </div>
+    </header>
+
+    <section aria-label="CareSphere editorial visual" class="auth-visual-panel">
+      <div class="flex-between">
+        <a href="index.html" class="brand-link">
+          <span class="brand-icon" style="width:40px;height:40px;" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+              <path d="M12 8v6M9 11h6"></path>
+            </svg>
+          </span>
+          <span class="title-lg">CareSphere</span>
+        </a>
+        <a href="index.html" class="btn btn-ghost btn-sm">
+          <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">arrow_back</span>
+          <span>Back to Home</span>
+        </a>
+      </div>
+
+      <div style="padding-top:24px;">
+        <div style="max-width:440px;">
+          <h1 class="headline-lg">Better care begins with connection.</h1>
+          <p class="body-md mt-sm">Save favourite providers, track appointment requests, and share helpful reviews. We never ask for Aadhaar or medical records.</p>
+        </div>
+        <div class="auth-arch-stage">
+          <div class="auth-arch-back" aria-hidden="true"></div>
+          <div class="auth-arch-front">
+            <div class="auth-arch-fill" aria-hidden="true"></div>
+            <img src="images/doctor-portrait.png" alt="Standing Indian doctor smiling warmly in a white medical coat with a stethoscope">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="auth-form-panel">
+      <div class="auth-form-box">
+        <div class="mb-lg">
+          <h2 class="headline-md">Create your account</h2>
+          <p class="body-md">Quick demonstration registration with basic contact details only.</p>
+        </div>
+
+        <div id="signup-alert" class="alert-banner hidden" role="status" aria-live="polite"></div>
+
+        <form id="signup-form" class="form-stack" novalidate>
+          <div class="form-group">
+            <label for="su-name" class="form-label">Full name</label>
+            <input id="su-name" type="text" placeholder="e.g. Aarav Kulkarni" class="input-field">
+            <span id="su-name-err" class="field-error hidden">Full name is required.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="su-email" class="form-label">Email address</label>
+            <input id="su-email" type="email" placeholder="you@example.in" class="input-field">
+            <span id="su-email-err" class="field-error hidden">Please enter a valid email address.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="su-phone" class="form-label">Phone number</label>
+            <div class="phone-group">
+              <span class="phone-prefix">+91</span>
+              <input id="su-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="9800000000" class="input-field">
+            </div>
+            <span id="su-phone-err" class="field-error hidden">Enter a valid 10-digit Indian mobile number.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="su-pw" class="form-label">Password</label>
+            <div class="input-icon-wrap">
+              <input id="su-pw" type="password" placeholder="Create a password" class="input-field input-with-right">
+              <button type="button" id="su-toggle-pw" aria-label="Show password" class="pw-toggle-btn">
+                <span id="su-pw-eye" class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <div class="pw-strength-row">
+              <div class="pw-strength-track">
+                <div id="pw-strength-bar" class="pw-strength-bar"></div>
+              </div>
+              <span id="pw-strength-label" class="label-sm" style="color:var(--text-muted);">Strength: Fair</span>
+            </div>
+            <span id="su-pw-err" class="field-error hidden">Use at least 8 characters for a strong password.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="su-cpw" class="form-label">Confirm password</label>
+            <input id="su-cpw" type="password" placeholder="Re-enter your password" class="input-field">
+            <span id="su-cpw-err" class="field-error hidden">Passwords do not match.</span>
+          </div>
+
+          <label class="check-row">
+            <input id="su-terms" type="checkbox">
+            <span>I agree to the CareSphere Terms of Use and Privacy Policy (Demo).</span>
+          </label>
+
+          <button type="submit" class="btn btn-primary btn-rect btn-full">Create Account</button>
+        </form>
+
+        <div id="signup-success-cta" class="hidden mt-md">
+          <a href="profile.html" class="btn btn-soft btn-rect btn-full">Go to User Dashboard →</a>
+        </div>
+
+        <div class="mt-lg pt-md border-top flex-col" style="gap:8px;">
+          <p class="body-sm">
+            Already have an account?
+            <a href="login.html" class="label-md" style="color:var(--primary);margin-left:4px;">Sign In</a>
+          </p>
+          <a href="index.html" class="label-md flex-row" style="gap:4px;">
+            <span>Continue browsing as a guest</span>
+            <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+
+      <footer class="flex-between mt-lg" style="width:100%;max-width:400px;margin-left:auto;margin-right:auto;">
+        <span class="label-sm" style="color:var(--text-muted);">CareSphere Access · Simulated registration for demonstration</span>
+        <a href="login.html" class="label-sm" style="color:var(--primary);">Sign In</a>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const pw = document.getElementById("su-pw");
+      const bar = document.getElementById("pw-strength-bar");
+      const lbl = document.getElementById("pw-strength-label");
+      const toggle = document.getElementById("su-toggle-pw");
+      const eye = document.getElementById("su-pw-eye");
+
+      toggle.addEventListener("click", function () {
+        const isPw = pw.type === "password";
+        pw.type = isPw ? "text" : "password";
+        eye.textContent = isPw ? "visibility_off" : "visibility";
+        toggle.setAttribute("aria-label", isPw ? "Hide password" : "Show password");
+      });
+
+      pw.addEventListener("input", function () {
+        const v = pw.value;
+        if (v.length >= 10) {
+          bar.style.width = "100%";
+          bar.style.backgroundColor = "var(--success)";
+          lbl.textContent = "Strength: Strong";
+        } else if (v.length >= 6) {
+          bar.style.width = "66%";
+          bar.style.backgroundColor = "var(--warning)";
+          lbl.textContent = "Strength: Fair";
+        } else {
+          bar.style.width = "33%";
+          bar.style.backgroundColor = "var(--error)";
+          lbl.textContent = "Strength: Weak";
+        }
+      });
+
+      const form = document.getElementById("signup-form");
+      const alertBox = document.getElementById("signup-alert");
+      const cta = document.getElementById("signup-success-cta");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const name = document.getElementById("su-name").value.trim();
+        const email = document.getElementById("su-email").value.trim();
+        const phone = document.getElementById("su-phone").value.trim();
+        const p1 = pw.value;
+        const p2 = document.getElementById("su-cpw").value;
+        const terms = document.getElementById("su-terms").checked;
+        let ok = true;
+
+        document.getElementById("su-name-err").classList.toggle("hidden", !!name);
+        if (!name) ok = false;
+
+        const emOk = email && email.indexOf("@") !== -1;
+        document.getElementById("su-email-err").classList.toggle("hidden", emOk);
+        if (!emOk) ok = false;
+
+        const phOk = /^\d{10}$/.test(phone);
+        document.getElementById("su-phone-err").classList.toggle("hidden", phOk);
+        if (!phOk) ok = false;
+
+        const pwOk = p1.length >= 8;
+        document.getElementById("su-pw-err").classList.toggle("hidden", pwOk);
+        if (!pwOk) ok = false;
+
+        const cpwOk = p1 === p2 && p2.length > 0;
+        document.getElementById("su-cpw-err").classList.toggle("hidden", cpwOk);
+        if (!cpwOk) ok = false;
+
+        if (!ok || !terms) {
+          alertBox.className = "alert-banner alert-error";
+          alertBox.textContent = !terms ? "Please accept the Terms of Use and Privacy Policy." : "Please correct the highlighted fields.";
+          cta.classList.add("hidden");
+          return;
+        }
+
+        setDemoSession({ name: name, email: email, city: "Pune, Maharashtra" });
+        alertBox.className = "alert-banner alert-success";
+        alertBox.textContent = "Demonstration registration complete for " + name + "!";
+        cta.classList.remove("hidden");
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — CareSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside id="admin-sidebar" class="dash-sidebar admin-sidebar">
+      <div>
+        <a href="index.html" class="brand-link">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+              <path d="M12 8v6M9 11h6"></path>
+            </svg>
+          </span>
+          <div>
+            <span class="title-lg" style="display:block;">CareSphere</span>
+            <span class="label-sm" style="color:var(--text-muted);display:block;">Administration</span>
+          </div>
+        </a>
+
+        <nav aria-label="Admin sections" class="dash-nav-list">
+          <button type="button" data-tab="overview" class="dash-nav-btn active">
+            <span class="flex-row"><span class="material-symbols-outlined">dashboard</span><span>Overview</span></span>
+          </button>
+          <button type="button" data-tab="users" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">group</span><span>Users</span></span>
+          </button>
+          <button type="button" data-tab="hospitals" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">local_hospital</span><span>Hospitals</span></span>
+          </button>
+          <button type="button" data-tab="doctors" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">stethoscope</span><span>Doctors</span></span>
+          </button>
+          <button type="button" data-tab="stores" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">local_pharmacy</span><span>Medical Stores</span></span>
+          </button>
+          <button type="button" data-tab="diagnostics" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">biotech</span><span>Diagnostic Centres</span></span>
+          </button>
+          <button type="button" data-tab="verification" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">verified_user</span><span>Verification</span></span>
+            <span class="badge badge-warning">4</span>
+          </button>
+          <button type="button" data-tab="reviews" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">rate_review</span><span>Reviews</span></span>
+            <span class="badge badge-success">3</span>
+          </button>
+          <button type="button" data-tab="reports" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">flag</span><span>Reports</span></span>
+            <span class="badge badge-peach">3</span>
+          </button>
+          <button type="button" data-tab="appointments" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">calendar_today</span><span>Appointments</span></span>
+          </button>
+          <button type="button" data-tab="medicines" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">medication</span><span>Medicine Records</span></span>
+          </button>
+          <button type="button" data-tab="activity" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">history</span><span>Activity History</span></span>
+          </button>
+          <button type="button" data-tab="settings" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">settings</span><span>Settings</span></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-md border-top flex-col" style="gap:8px;">
+        <div>
+          <p class="label-lg">Meera Deshpande</p>
+          <p class="body-sm">Pune Governance Lead</p>
+        </div>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm" style="justify-content:flex-start;">
+          <span class="material-symbols-outlined">logout</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <div class="flex-row">
+          <button type="button" id="mobile-sidebar-btn" aria-label="Open navigation menu" class="mobile-menu-btn">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <span class="title-lg">CareSphere Admin</span>
+        </div>
+        <a href="index.html" class="label-md" style="color:var(--primary);text-decoration:underline;">View Public Site →</a>
+      </header>
+
+      <main class="dash-content">
+        <div class="alert-banner alert-info flex-between">
+          <span>CareSphere Administration · All records, verification statuses, and moderation actions shown here use demonstration data.</span>
+        </div>
+
+        <section id="tab-overview" class="admin-panel flex-col" style="gap:24px;">
+          <div class="flex-between">
+            <div>
+              <h1 class="headline-lg">Good morning, Meera</h1>
+              <p class="body-md">Here is today's summary across Pune healthcare listings, credential checks, and community reports.</p>
+            </div>
+            <button type="button" id="open-add-provider" class="btn btn-primary">
+              <span class="material-symbols-outlined">add</span>
+              <span>Add Provider</span>
+            </button>
+          </div>
+
+          <div class="grid-3">
+            <article class="card">
+              <span class="label-md" style="color:var(--text-muted);">Total registered users</span>
+              <p class="headline-lg tabular-nums mt-sm">1,428</p>
+              <span class="body-sm" style="color:var(--success);">+34 this week (sample data)</span>
+            </article>
+            <article class="card">
+              <span class="label-md" style="color:var(--text-muted);">Total healthcare listings</span>
+              <p class="headline-lg tabular-nums mt-sm">186</p>
+              <span class="body-sm">Doctors, hospitals, labs &amp; stores</span>
+            </article>
+            <article class="card-cream">
+              <span class="label-md" style="color:var(--text-muted);">Credential verification requests</span>
+              <p class="headline-lg tabular-nums mt-sm">4</p>
+              <button type="button" data-jump="verification" class="label-sm mt-sm" style="text-decoration:underline;">Review queue →</button>
+            </article>
+            <article class="card-peach">
+              <span class="label-md" style="color:var(--text-muted);">Pending reports</span>
+              <p class="headline-lg tabular-nums mt-sm">3</p>
+              <button type="button" data-jump="reports" class="label-sm mt-sm" style="text-decoration:underline;">Open reports →</button>
+            </article>
+            <article class="card">
+              <span class="label-md" style="color:var(--text-muted);">Appointment requests</span>
+              <p class="headline-lg tabular-nums mt-sm">19</p>
+              <span class="body-sm">Simulated patient requests</span>
+            </article>
+            <article class="card-mint">
+              <span class="label-md" style="color:var(--text-muted);">Reviews awaiting moderation</span>
+              <p class="headline-lg tabular-nums mt-sm">3</p>
+              <button type="button" data-jump="reviews" class="label-sm mt-sm" style="text-decoration:underline;">Moderate reviews →</button>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <section class="card flex-col">
+              <h2 class="title-lg">Priority administrative tasks</h2>
+              <div class="flex-between pt-md border-top">
+                <div><p class="label-lg">Verify Dr. Kavita Joshi's MMC registration</p><p class="body-sm">Pending Review · Submitted 2 days ago</p></div>
+                <button type="button" data-jump="verification" class="btn btn-soft btn-sm">Review</button>
+              </div>
+              <div class="flex-between pt-md border-top">
+                <div><p class="label-lg">Inspect concern REP-2025-104 (Clinic timings)</p><p class="body-sm">Reported for Kothrud Care Clinic</p></div>
+                <button type="button" data-jump="reports" class="btn btn-outline btn-sm">Inspect</button>
+              </div>
+              <div class="flex-between pt-md border-top">
+                <div><p class="label-lg">Moderate 3 newly submitted patient reviews</p><p class="body-sm">Sahyadri Hospital &amp; Dr. Rohan Kulkarni</p></div>
+                <button type="button" data-jump="reviews" class="btn btn-outline btn-sm">Open</button>
+              </div>
+            </section>
+
+            <section class="card flex-col">
+              <h2 class="title-lg">Recent activity</h2>
+              <ul class="flex-col body-sm" style="gap:10px;">
+                <li>• Approved review for <strong>Dr. Ananya Deshmukh</strong> (18 mins ago)</li>
+                <li>• Updated medicine stock timestamp for <strong>Arogya Seva Medicals</strong> (1 hr ago)</li>
+                <li>• Marked <strong>Dr. Vikram Nair</strong> as Additional Info Required (Yesterday)</li>
+              </ul>
+            </section>
+          </div>
+        </section>
+
+        <section id="tab-listings" class="admin-panel hidden flex-col" style="gap:16px;">
+          <div class="flex-between">
+            <div>
+              <h1 id="listings-title" class="headline-md">Healthcare Listings</h1>
+              <p class="body-sm">Search, update status, or remove demonstration provider listings.</p>
+            </div>
+            <button type="button" id="listings-add-btn" class="btn btn-primary btn-sm">Add Provider</button>
+          </div>
+
+          <div class="flex-row">
+            <input id="listing-search" type="search" placeholder="Search provider name or Pune locality..." class="input-field" style="flex:1;">
+            <select id="listing-status-filter" aria-label="Filter by status" class="select-field" style="width:auto;">
+              <option value="all">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Pending Review">Pending Review</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Provider</th><th>Category</th><th>Locality</th><th>Status</th><th style="text-align:right;">Actions</th></tr>
+              </thead>
+              <tbody id="listings-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-verification" class="admin-panel hidden flex-col" style="gap:16px;">
+          <div>
+            <h1 class="headline-md">Credential Verification</h1>
+            <p class="body-sm">Review fictional demonstration credentials. Statuses below are simulated for prototype evaluation only.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Doctor Name</th><th>Qualifications</th><th>Registration No.</th><th>Source</th><th>Last Check</th><th>Status</th><th style="text-align:right;">Action</th></tr>
+              </thead>
+              <tbody id="verification-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-reviews" class="admin-panel hidden flex-col" style="gap:16px;">
+          <div>
+            <h1 class="headline-md">Review Moderation</h1>
+            <p class="body-sm">Approve or hide patient-submitted feedback to maintain respectful, helpful provider profiles.</p>
+          </div>
+          <div id="admin-reviews-list" class="flex-col" style="gap:12px;"></div>
+        </section>
+
+        <section id="tab-reports" class="admin-panel hidden flex-col" style="gap:16px;">
+          <div>
+            <h1 class="headline-md">Reported Concerns</h1>
+            <p class="body-sm">Unreviewed reports are never treated as proof of wrongdoing. Document each review decision clearly.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Reference</th><th>Reported Provider</th><th>Category</th><th>Submitted</th><th>Status</th><th style="text-align:right;">Action</th></tr>
+              </thead>
+              <tbody id="reports-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-appointments" class="admin-panel hidden flex-col" style="gap:16px;">
+          <h1 class="headline-md">Appointment Requests</h1>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Reference</th><th>Provider</th><th>Requested Date &amp; Time</th><th>Patient (Simulated)</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="tabular-nums">APT-2025-401</td><td>Dr. Ananya Deshmukh · Kothrud</td><td class="tabular-nums">12 Dec 2025 · 4:30 PM</td><td>Aarav Kulkarni</td><td><span class="badge badge-success">Simulated Request</span></td></tr>
+                <tr><td class="tabular-nums">APT-2025-402</td><td>Sahyadri Hospital · Kothrud</td><td class="tabular-nums">13 Dec 2025 · 10:00 AM</td><td>Priya Patwardhan</td><td><span class="badge badge-warning">Pending Callback</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-medicines" class="admin-panel hidden flex-col" style="gap:16px;">
+          <h1 class="headline-md">Medicine Records</h1>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Medicine</th><th>Active Ingredient</th><th>Pack Size</th><th>Store</th><th>Price</th><th>Availability</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Metformin 500mg</strong></td><td>Metformin Hydrochloride</td><td>Strip of 15</td><td>Arogya Seva Medicals</td><td class="tabular-nums">₹28.50</td><td><span class="badge badge-success">In stock</span></td></tr>
+                <tr><td><strong>Dolo 650</strong></td><td>Paracetamol</td><td>Strip of 15</td><td>Kothrud Jan Aushadhi</td><td class="tabular-nums">₹30.00</td><td><span class="badge badge-success">In stock</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-users" class="admin-panel hidden flex-col" style="gap:16px;">
+          <h1 class="headline-md">Registered Users</h1>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Locality</th><th>Contributions</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Aarav Kulkarni</strong></td><td>aarav.kulkarni@example.in</td><td>Kothrud, Pune</td><td class="tabular-nums">2 reviews · 1 report</td></tr>
+                <tr><td><strong>Priya Patwardhan</strong></td><td>priya.p@example.in</td><td>Shivajinagar, Pune</td><td class="tabular-nums">4 reviews · 0 reports</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-activity" class="admin-panel hidden flex-col" style="gap:16px;">
+          <h1 class="headline-md">Activity History</h1>
+          <div class="card flex-col body-sm">
+            <p>• Approved patient review REV-902 for Dr. Ananya Deshmukh (18 mins ago)</p>
+            <p>• Updated medicine stock timestamp for Arogya Seva Medicals (1 hr ago)</p>
+            <p>• Requested additional documents for Dr. Vikram Nair (Yesterday)</p>
+          </div>
+        </section>
+
+        <section id="tab-settings" class="admin-panel hidden flex-col" style="gap:16px;max-width:600px;">
+          <h1 class="headline-md">Prototype Settings</h1>
+          <div class="card flex-col">
+            <label class="flex-between body-md"><span>Show simulation watermarks on public cards</span><input type="checkbox" checked></label>
+            <label class="flex-between body-md"><span>Require moderator note before closing reports</span><input type="checkbox" checked></label>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="review-drawer" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-box">
+      <div class="flex-col">
+        <div class="flex-between">
+          <h2 id="drawer-title" class="title-lg">Review Details</h2>
+          <button type="button" id="close-drawer" class="close-circle" aria-label="Close drawer"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div id="drawer-body" class="flex-col body-sm mt-md"></div>
+        <label class="form-group mt-md">
+          <span class="form-label">Update Status</span>
+          <select id="drawer-status" class="select-field"></select>
+        </label>
+        <label class="form-group mt-md">
+          <span class="form-label">Administrative Decision Note</span>
+          <textarea id="drawer-note" class="textarea-field" placeholder="Document your review decision..."></textarea>
+        </label>
+      </div>
+      <div class="flex-row pt-md border-top" style="justify-content:flex-end;">
+        <button type="button" id="cancel-drawer" class="btn btn-outline">Cancel</button>
+        <button type="button" id="save-drawer" class="btn btn-primary">Save Decision</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-provider-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="add-provider-title">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 id="add-provider-title" class="title-lg">Add Healthcare Provider</h2>
+        <button type="button" id="close-add-provider" class="close-circle" aria-label="Close modal"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <form id="add-provider-form" class="modal-body">
+        <label class="form-group"><span class="form-label">Provider Name</span><input id="new-provider-name" type="text" required placeholder="e.g. Dr. Sneha Kulkarni" class="input-field"></label>
+        <label class="form-group">
+          <span class="form-label">Category</span>
+          <select id="new-provider-cat" class="select-field">
+            <option>Doctor</option><option>Hospital</option><option>Medical Store</option><option>Diagnostic Centre</option>
+          </select>
+        </label>
+        <label class="form-group"><span class="form-label">Pune Locality</span><input id="new-provider-loc" type="text" required placeholder="e.g. Kothrud, Pune" class="input-field"></label>
+        <button type="submit" class="btn btn-primary btn-full">Add Demonstration Listing</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      let listings = [
+        { id: 1, name: "Dr. Ananya Deshmukh", cat: "Doctor", loc: "Kothrud, Pune", status: "Active" },
+        { id: 2, name: "Sahyadri Community Hospital", cat: "Hospital", loc: "Kothrud, Pune", status: "Active" },
+        { id: 3, name: "Dr. Rohan Kulkarni", cat: "Doctor", loc: "Erandwane, Pune", status: "Active" },
+        { id: 4, name: "Arogya Seva Medicals", cat: "Medical Store", loc: "Kothrud, Pune", status: "Active" },
+        { id: 5, name: "Sankalp Diagnostics", cat: "Diagnostic Centre", loc: "Kothrud, Pune", status: "Pending Review" }
+      ];
+
+      const verifications = [
+        { id: "v1", name: "Dr. Ananya Deshmukh", qual: "MBBS, MD", reg: "MMC-2015-08421", src: "Maharashtra Medical Council", date: "02 Dec 2025", status: "Verified — demo only" },
+        { id: "v2", name: "Dr. Kavita Joshi", qual: "MBBS, DGO", reg: "MMC-2019-11820", src: "Applicant Upload", date: "01 Dec 2025", status: "Pending Review" },
+        { id: "v3", name: "Dr. Vikram Nair", qual: "MBBS, MS", reg: "MMC-2014-08911", src: "Clinic Submission", date: "28 Nov 2025", status: "Additional Info Required" }
+      ];
+
+      const reports = [
+        { id: "REP-2025-104", provider: "Kothrud Care Clinic", cat: "Incorrect listing information", date: "01 Dec 2025", info: "Sunday evening hours changed from 7 PM to 5 PM.", status: "Pending Review" },
+        { id: "REP-2025-103", provider: "Arogya Seva Medicals", cat: "Pricing or availability", date: "30 Nov 2025", info: "Reported strip price differs by ₹12.", status: "Under Review" }
+      ];
+
+      const reviews = [
+        { id: "REV-904", provider: "Sahyadri Community Hospital", rating: "4 ★", date: "01 Dec 2025", text: "Clean general ward and helpful nursing staff.", status: "Pending Moderation" },
+        { id: "REV-903", provider: "Dr. Rohan Kulkarni", rating: "5 ★", date: "30 Nov 2025", text: "Explained ECG report calmly without rushing.", status: "Pending Moderation" }
+      ];
+
+      const navBtns = document.querySelectorAll(".dash-nav-btn");
+      const panels = document.querySelectorAll(".admin-panel");
+      const sidebar = document.getElementById("admin-sidebar");
+      const mobileBtn = document.getElementById("mobile-sidebar-btn");
+
+      mobileBtn.addEventListener("click", function () {
+        sidebar.classList.toggle("mobile-open");
+      });
+
+      function switchTab(tab) {
+        for (let i = 0; i < navBtns.length; i++) {
+          navBtns[i].classList.toggle("active", navBtns[i].getAttribute("data-tab") === tab);
+        }
+        for (let j = 0; j < panels.length; j++) {
+          panels[j].classList.add("hidden");
+        }
+        const listingTabs = ["hospitals", "doctors", "stores", "diagnostics"];
+        if (listingTabs.indexOf(tab) !== -1) {
+          document.getElementById("tab-listings").classList.remove("hidden");
+          const titleMap = { hospitals: "Hospitals", doctors: "Doctors", stores: "Medical Stores", diagnostics: "Diagnostic Centres" };
+          document.getElementById("listings-title").textContent = titleMap[tab] + " Management";
+          renderListings(tab);
+        } else {
+          const target = document.getElementById("tab-" + tab);
+          if (target) target.classList.remove("hidden");
+        }
+        sidebar.classList.remove("mobile-open");
+      }
+
+      for (let i = 0; i < navBtns.length; i++) {
+        navBtns[i].addEventListener("click", function () {
+          switchTab(this.getAttribute("data-tab"));
+        });
+      }
+
+      const jumpBtns = document.querySelectorAll("[data-jump]");
+      for (let i = 0; i < jumpBtns.length; i++) {
+        jumpBtns[i].addEventListener("click", function () {
+          switchTab(this.getAttribute("data-jump"));
+        });
+      }
+
+      let currentListingTab = "hospitals";
+      function renderListings(tab) {
+        if (tab) currentListingTab = tab;
+        const catMap = { hospitals: "Hospital", doctors: "Doctor", stores: "Medical Store", diagnostics: "Diagnostic Centre" };
+        const catFilter = catMap[currentListingTab] || "all";
+        const q = document.getElementById("listing-search").value.toLowerCase();
+        const st = document.getElementById("listing-status-filter").value;
+        const tbody = document.getElementById("listings-tbody");
+        tbody.innerHTML = "";
+
+        for (let i = 0; i < listings.length; i++) {
+          const item = listings[i];
+          if (catFilter !== "all" && item.cat !== catFilter) continue;
+          if (st !== "all" && item.status !== st) continue;
+          if (q && item.name.toLowerCase().indexOf(q) === -1 && item.loc.toLowerCase().indexOf(q) === -1) continue;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><strong>' + item.name + '</strong></td>' +
+            '<td>' + item.cat + '</td>' +
+            '<td>' + item.loc + '</td>' +
+            '<td><span class="badge badge-success">' + item.status + '</span></td>' +
+            '<td style="text-align:right;"><button type="button" data-remove-id="' + item.id + '" class="label-sm" style="color:var(--error);">Remove</button></td>';
+          tbody.appendChild(tr);
+        }
+
+        const remBtns = tbody.querySelectorAll("[data-remove-id]");
+        for (let i = 0; i < remBtns.length; i++) {
+          remBtns[i].addEventListener("click", function () {
+            const id = Number(this.getAttribute("data-remove-id"));
+            listings = listings.filter(function (x) { return x.id !== id; });
+            renderListings();
+          });
+        }
+      }
+
+      document.getElementById("listing-search").addEventListener("input", function () { renderListings(); });
+      document.getElementById("listing-status-filter").addEventListener("change", function () { renderListings(); });
+
+      const drawer = document.getElementById("review-drawer");
+      let onSaveDrawer = null;
+
+      function openDrawer(title, bodyHtml, options, currentVal, onSave) {
+        document.getElementById("drawer-title").textContent = title;
+        document.getElementById("drawer-body").innerHTML = bodyHtml;
+        const sel = document.getElementById("drawer-status");
+        sel.innerHTML = "";
+        for (let i = 0; i < options.length; i++) {
+          const opt = document.createElement("option");
+          opt.textContent = options[i];
+          if (options[i] === currentVal) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        onSaveDrawer = onSave;
+        drawer.classList.remove("hidden");
+      }
+
+      document.getElementById("close-drawer").addEventListener("click", function () { drawer.classList.add("hidden"); });
+      document.getElementById("cancel-drawer").addEventListener("click", function () { drawer.classList.add("hidden"); });
+      document.getElementById("save-drawer").addEventListener("click", function () {
+        if (onSaveDrawer) onSaveDrawer(document.getElementById("drawer-status").value);
+        drawer.classList.add("hidden");
+      });
+
+      function renderVerifications() {
+        const tbody = document.getElementById("verification-tbody");
+        tbody.innerHTML = "";
+        for (let i = 0; i < verifications.length; i++) {
+          const v = verifications[i];
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><strong>' + v.name + '</strong></td>' +
+            '<td>' + v.qual + '</td>' +
+            '<td class="tabular-nums">' + v.reg + '</td>' +
+            '<td>' + v.src + '</td>' +
+            '<td class="tabular-nums">' + v.date + '</td>' +
+            '<td><span class="badge badge-warning">' + v.status + '</span></td>' +
+            '<td style="text-align:right;"><button type="button" data-ver-idx="' + i + '" class="btn btn-outline btn-sm">Review Details</button></td>';
+          tbody.appendChild(tr);
+        }
+
+        const btns = tbody.querySelectorAll("[data-ver-idx]");
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].addEventListener("click", function () {
+            const item = verifications[Number(this.getAttribute("data-ver-idx"))];
+            openDrawer("Credential Verification · " + item.name,
+              "<p><strong>Qualifications:</strong> " + item.qual + "</p><p><strong>Registration No.:</strong> " + item.reg + "</p>",
+              ["Verified — demo only", "Pending Review", "Additional Info Required", "Unverified"],
+              item.status,
+              function (newStatus) { item.status = newStatus; renderVerifications(); }
+            );
+          });
+        }
+      }
+
+      function renderReports() {
+        const tbody = document.getElementById("reports-tbody");
+        tbody.innerHTML = "";
+        for (let i = 0; i < reports.length; i++) {
+          const r = reports[i];
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td class="tabular-nums"><strong>' + r.id + '</strong></td>' +
+            '<td>' + r.provider + '</td>' +
+            '<td>' + r.cat + '</td>' +
+            '<td class="tabular-nums">' + r.date + '</td>' +
+            '<td><span class="badge badge-peach">' + r.status + '</span></td>' +
+            '<td style="text-align:right;"><button type="button" data-rep-idx="' + i + '" class="btn btn-outline btn-sm">Review Report</button></td>';
+          tbody.appendChild(tr);
+        }
+
+        const btns = tbody.querySelectorAll("[data-rep-idx]");
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].addEventListener("click", function () {
+            const item = reports[Number(this.getAttribute("data-rep-idx"))];
+            openDrawer("Report " + item.id,
+              "<p><strong>Provider:</strong> " + item.provider + "</p><p><strong>Details:</strong> " + item.info + "</p>",
+              ["Pending Review", "Under Review", "Resolved — Listing Updated", "Closed"],
+              item.status,
+              function (newStatus) { item.status = newStatus; renderReports(); }
+            );
+          });
+        }
+      }
+
+      function renderAdminReviews() {
+        const container = document.getElementById("admin-reviews-list");
+        container.innerHTML = "";
+        for (let i = 0; i < reviews.length; i++) {
+          const rv = reviews[i];
+          const card = document.createElement("article");
+          card.className = "card flex-between";
+          card.innerHTML =
+            '<div>' +
+              '<div class="flex-row"><span class="title-md">' + rv.provider + '</span><span class="label-sm" style="color:var(--primary);">' + rv.rating + '</span></div>' +
+              '<p class="body-md mt-sm">' + rv.text + '</p>' +
+              '<span class="badge badge-success mt-sm">' + rv.status + '</span>' +
+            '</div>' +
+            '<div class="flex-row">' +
+              '<button type="button" data-app-idx="' + i + '" class="btn btn-primary btn-sm">Approve</button>' +
+              '<button type="button" data-hide-idx="' + i + '" class="btn btn-outline btn-sm">Hide</button>' +
+            '</div>';
+          container.appendChild(card);
+        }
+
+        const appBtns = container.querySelectorAll("[data-app-idx]");
+        for (let i = 0; i < appBtns.length; i++) {
+          appBtns[i].addEventListener("click", function () {
+            reviews[Number(this.getAttribute("data-app-idx"))].status = "Approved";
+            renderAdminReviews();
+          });
+        }
+        const hideBtns = container.querySelectorAll("[data-hide-idx]");
+        for (let i = 0; i < hideBtns.length; i++) {
+          hideBtns[i].addEventListener("click", function () {
+            reviews[Number(this.getAttribute("data-hide-idx"))].status = "Hidden";
+            renderAdminReviews();
+          });
+        }
+      }
+
+      const addModal = document.getElementById("add-provider-modal");
+      document.getElementById("open-add-provider").addEventListener("click", function () { addModal.classList.remove("hidden"); });
+      document.getElementById("listings-add-btn").addEventListener("click", function () { addModal.classList.remove("hidden"); });
+      document.getElementById("close-add-provider").addEventListener("click", function () { addModal.classList.add("hidden"); });
+      document.getElementById("add-provider-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        listings.unshift({
+          id: Date.now(),
+          name: document.getElementById("new-provider-name").value.trim(),
+          cat: document.getElementById("new-provider-cat").value,
+          loc: document.getElementById("new-provider-loc").value.trim(),
+          status: "Pending Review"
+        });
+        addModal.classList.add("hidden");
+        this.reset();
+        switchTab("hospitals");
+      });
+
+      renderVerifications();
+      renderReports();
+      renderAdminReviews();
+    });
+  </script>
+</body>
+</html>

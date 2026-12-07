@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard — CareSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside aria-label="Account navigation" class="dash-sidebar">
+      <div>
+        <a href="index.html" class="brand-link">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+              <path d="M12 8v6M9 11h6"></path>
+            </svg>
+          </span>
+          <span class="title-lg">CareSphere</span>
+        </a>
+
+        <nav class="dash-nav-list">
+          <button type="button" data-sec="overview" class="dash-nav-btn active">
+            <span class="flex-row"><span class="material-symbols-outlined">dashboard</span><span>Overview</span></span>
+          </button>
+          <button type="button" data-sec="appointments" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">calendar_today</span><span>My Appointments</span></span>
+          </button>
+          <button type="button" data-sec="saved" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">bookmark</span><span>Saved Providers</span></span>
+          </button>
+          <button type="button" data-sec="reviews" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">rate_review</span><span>My Reviews</span></span>
+          </button>
+          <button type="button" data-sec="reports" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">flag</span><span>My Reports</span></span>
+          </button>
+          <button type="button" data-sec="profile" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">person</span><span>My Profile</span></span>
+          </button>
+          <button type="button" data-sec="settings" class="dash-nav-btn">
+            <span class="flex-row"><span class="material-symbols-outlined">settings</span><span>Account Settings</span></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex-col pt-md border-top" style="gap:8px;">
+        <a href="search.html" class="btn btn-outline btn-sm">Browse Healthcare</a>
+        <a href="index.html" id="dash-logout-btn" class="btn btn-ghost btn-sm" style="color:var(--error);">Logout</a>
+      </div>
+    </aside>
+
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <div class="flex-row">
+          <a href="index.html" class="title-lg">CareSphere</a>
+          <span class="badge badge-warning">Prototype Account · Simulated Data</span>
+        </div>
+
+        <div class="flex-row">
+          <div class="flex-row">
+            <span id="user-initials" class="brand-icon" style="font-size:13px;font-weight:600;">AK</span>
+            <div>
+              <p id="user-top-name" class="label-lg">Aarav Kulkarni</p>
+              <p id="user-top-city" class="label-sm" style="color:var(--text-muted);">Pune, MH</p>
+            </div>
+          </div>
+
+          <select id="mobile-sec-select" aria-label="Dashboard section" class="select-field mobile-menu-btn" style="width:auto;min-height:38px;border-radius:var(--radius-full);padding:4px 12px;">
+            <option value="overview">Overview</option>
+            <option value="appointments">My Appointments</option>
+            <option value="saved">Saved Providers</option>
+            <option value="reviews">My Reviews</option>
+            <option value="reports">My Reports</option>
+            <option value="profile">My Profile</option>
+            <option value="settings">Account Settings</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="dash-content">
+        <section id="sec-overview" class="dash-sec flex-col" style="gap:24px;">
+          <div class="flex-between">
+            <div>
+              <h1 id="welcome-heading" class="headline-lg">Welcome back, Aarav</h1>
+              <p class="body-md">Here is a summary of your demonstration requests, saved providers, reviews, and reports.</p>
+            </div>
+            <div class="flex-row">
+              <a href="finder.html" class="btn btn-soft btn-sm">Care Finder</a>
+              <a href="search.html" class="btn btn-primary btn-sm">Browse Healthcare</a>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card-mint">
+              <span class="label-md" style="color:var(--text-muted);">Appointment Requests</span>
+              <p id="stat-appts" class="headline-lg tabular-nums mt-sm">2</p>
+              <span class="body-sm">Simulated requests</span>
+            </div>
+            <div class="card-cream">
+              <span class="label-md" style="color:var(--text-muted);">Submitted Reviews</span>
+              <p id="stat-reviews" class="headline-lg tabular-nums mt-sm">2</p>
+              <span class="body-sm">Doctor &amp; hospital feedback</span>
+            </div>
+            <div class="card-sky">
+              <span class="label-md" style="color:var(--text-muted);">Saved Providers</span>
+              <p id="stat-saved" class="headline-lg tabular-nums mt-sm">2</p>
+              <span class="body-sm">Bookmarked in Pune</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card flex-col">
+              <div class="flex-between">
+                <h2 class="title-lg">Upcoming Demonstration Request</h2>
+                <span class="badge badge-success">Simulated</span>
+              </div>
+              <div id="overview-upcoming"></div>
+            </div>
+
+            <div class="card flex-col">
+              <h2 class="title-lg">Quick Actions</h2>
+              <div class="flex-col" style="gap:8px;">
+                <a href="compare.html" class="btn btn-outline btn-sm">Compare Saved Providers</a>
+                <a href="medicine-comparison.html" class="btn btn-outline btn-sm">Check Local Medicine Prices</a>
+                <a href="finder.html" class="btn btn-outline btn-sm">Run Personalized Care Finder</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-appointments" class="dash-sec hidden flex-col" style="gap:16px;">
+          <div>
+            <h1 class="headline-md">My Appointment Requests</h1>
+            <p class="body-sm">All entries below are demonstration requests, not live confirmed medical bookings.</p>
+          </div>
+          <div id="appt-list" class="flex-col" style="gap:12px;"></div>
+        </section>
+
+        <section id="sec-saved" class="dash-sec hidden flex-col" style="gap:16px;">
+          <div class="flex-between">
+            <div>
+              <h1 class="headline-md">Saved Providers</h1>
+              <p class="body-sm">Providers you bookmarked across Pune.</p>
+            </div>
+            <a href="search.html" class="btn btn-primary btn-sm">Find More</a>
+          </div>
+          <div id="saved-list" class="flex-col" style="gap:12px;"></div>
+        </section>
+
+        <section id="sec-reviews" class="dash-sec hidden flex-col" style="gap:16px;">
+          <h1 class="headline-md">My Reviews</h1>
+          <div id="reviews-list" class="flex-col" style="gap:12px;"></div>
+        </section>
+
+        <section id="sec-reports" class="dash-sec hidden flex-col" style="gap:16px;">
+          <div>
+            <h1 class="headline-md">My Submitted Reports</h1>
+            <p class="body-sm">Submitted concerns are reviewed by moderators and are not presented as proof of wrongdoing.</p>
+          </div>
+          <div id="reports-list" class="flex-col" style="gap:12px;"></div>
+        </section>
+
+        <section id="sec-profile" class="dash-sec hidden flex-col" style="gap:16px;">
+          <h1 class="headline-md">My Profile</h1>
+          <div class="card" style="max-width:640px;">
+            <div class="grid-2">
+              <label class="form-group">
+                <span class="form-label">Display Name</span>
+                <input id="prof-name" type="text" value="Aarav Kulkarni" class="input-field">
+              </label>
+              <label class="form-group">
+                <span class="form-label">Preferred City</span>
+                <input id="prof-city" type="text" value="Pune, Maharashtra" class="input-field">
+              </label>
+              <label class="form-group">
+                <span class="form-label">Email Address</span>
+                <input id="prof-email" type="email" value="aarav.kulkarni@example.in" class="input-field">
+              </label>
+            </div>
+            <button type="button" id="save-profile-btn" class="btn btn-primary mt-md">Save Display Preferences</button>
+            <p id="profile-saved-msg" class="body-sm hidden mt-sm" style="color:var(--primary);">Display preferences updated for this prototype session.</p>
+          </div>
+        </section>
+
+        <section id="sec-settings" class="dash-sec hidden flex-col" style="gap:16px;max-width:640px;">
+          <h1 class="headline-md">Account Settings</h1>
+          <div class="card flex-col">
+            <h2 class="title-md">Notifications &amp; Privacy</h2>
+            <label class="flex-between body-md">
+              <span>Appointment status updates (Demo)</span>
+              <input type="checkbox" checked>
+            </label>
+            <label class="flex-between body-md">
+              <span>Show my first name on public reviews</span>
+              <input type="checkbox" checked>
+            </label>
+          </div>
+
+          <div class="card alert-error flex-between" style="margin-bottom:0;">
+            <div>
+              <h2 class="title-md">Clear Prototype Session</h2>
+              <p class="body-sm" style="color:var(--error-text);">Resets your simulated demo data in LocalStorage.</p>
+            </div>
+            <button type="button" id="delete-acct-btn" class="btn btn-danger btn-sm">Reset Session</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const navBtns = document.querySelectorAll(".dash-nav-btn");
+      const secs = document.querySelectorAll(".dash-sec");
+      const mobSel = document.getElementById("mobile-sec-select");
+
+      function showSec(id) {
+        for (let i = 0; i < secs.length; i++) {
+          secs[i].classList.toggle("hidden", secs[i].id !== "sec-" + id);
+        }
+        for (let j = 0; j < navBtns.length; j++) {
+          navBtns[j].classList.toggle("active", navBtns[j].getAttribute("data-sec") === id);
+        }
+        if (mobSel) mobSel.value = id;
+      }
+
+      for (let i = 0; i < navBtns.length; i++) {
+        navBtns[i].addEventListener("click", function () {
+          showSec(this.getAttribute("data-sec"));
+        });
+      }
+      mobSel.addEventListener("change", function () {
+        showSec(mobSel.value);
+      });
+
+      const hash = window.location.hash.replace("#", "");
+      if (["overview", "appointments", "saved", "reviews", "reports", "profile", "settings"].indexOf(hash) !== -1) {
+        showSec(hash);
+      }
+
+      const savedCity = getSavedCityObject();
+      document.getElementById("user-top-city").textContent = savedCity.name + ", " + savedCity.code;
+      document.getElementById("prof-city").value = savedCity.name + ", " + savedCity.state;
+
+      const session = getDemoSession();
+      if (session && session.name) {
+        document.getElementById("user-top-name").textContent = session.name;
+        document.getElementById("welcome-heading").textContent = "Welcome back, " + session.name.split(" ")[0];
+        document.getElementById("prof-name").value = session.name;
+        if (session.email) document.getElementById("prof-email").value = session.email;
+        if (session.city) {
+          document.getElementById("user-top-city").textContent = session.city;
+          document.getElementById("prof-city").value = session.city;
+        }
+      }
+
+      function renderUserDashData() {
+        const appts = getDemoAppointments();
+        const saved = getSavedProviders();
+        const reviews = getDemoReviews();
+        const reports = getDemoReports();
+
+        document.getElementById("stat-appts").textContent = appts.length;
+        document.getElementById("stat-reviews").textContent = reviews.length;
+        document.getElementById("stat-saved").textContent = saved.length;
+
+        const upBox = document.getElementById("overview-upcoming");
+        if (appts.length > 0) {
+          upBox.innerHTML =
+            '<p class="title-md">' + appts[0].providerName + '</p>' +
+            '<p class="body-sm">' + appts[0].location + ' · ' + appts[0].ref + '</p>' +
+            '<p class="label-md mt-sm" style="color:var(--primary);">' + appts[0].dateSlot + '</p>';
+        } else {
+          upBox.innerHTML = '<p class="body-sm">No demonstration appointment requests yet.</p>';
+        }
+
+        const apptList = document.getElementById("appt-list");
+        apptList.innerHTML = "";
+        for (let i = 0; i < appts.length; i++) {
+          const a = appts[i];
+          const card = document.createElement("article");
+          card.className = "card flex-between";
+          card.innerHTML =
+            '<div>' +
+              '<div class="flex-row"><h3 class="title-md">' + a.providerName + '</h3><span class="badge badge-success">' + a.status + '</span></div>' +
+              '<p class="body-sm mt-sm">' + a.location + ' · ' + a.dateSlot + ' · ' + a.ref + '</p>' +
+            '</div>' +
+            '<div class="flex-row">' +
+              '<a href="' + a.link + '" class="btn btn-outline btn-sm">View Details</a>' +
+              '<button type="button" data-cancel-idx="' + i + '" class="btn btn-ghost btn-sm" style="color:var(--error);">Cancel</button>' +
+            '</div>';
+          apptList.appendChild(card);
+        }
+
+        const cancelBtns = apptList.querySelectorAll("[data-cancel-idx]");
+        for (let i = 0; i < cancelBtns.length; i++) {
+          cancelBtns[i].addEventListener("click", function () {
+            const idx = Number(this.getAttribute("data-cancel-idx"));
+            appts.splice(idx, 1);
+            writeStorageData("caresphere_appointments", appts);
+            renderUserDashData();
+          });
+        }
+
+        const savedList = document.getElementById("saved-list");
+        savedList.innerHTML = "";
+        if (saved.length === 0) {
+          savedList.innerHTML = '<div class="card-cream">No saved providers yet. Browse Search Results to bookmark providers.</div>';
+        } else {
+          for (let i = 0; i < saved.length; i++) {
+            const p = getProviderById(saved[i]);
+            const card = document.createElement("article");
+            card.className = "card flex-between";
+            card.innerHTML =
+              '<div><h3 class="title-md">' + p.name + '</h3><p class="body-sm">' + p.subtitle + ' · ' + p.locality + '</p></div>' +
+              '<div class="flex-row">' +
+                '<a href="' + p.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
+                '<button type="button" data-unsave="' + p.id + '" class="btn btn-outline btn-sm">Remove</button>' +
+              '</div>';
+            savedList.appendChild(card);
+          }
+          const unsaveBtns = savedList.querySelectorAll("[data-unsave]");
+          for (let i = 0; i < unsaveBtns.length; i++) {
+            unsaveBtns[i].addEventListener("click", function () {
+              toggleSavedProvider(this.getAttribute("data-unsave"));
+              renderUserDashData();
+            });
+          }
+        }
+
+        const revList = document.getElementById("reviews-list");
+        revList.innerHTML = "";
+        for (let i = 0; i < reviews.length; i++) {
+          const r = reviews[i];
+          const card = document.createElement("article");
+          card.className = "card flex-col";
+          card.innerHTML =
+            '<div class="flex-between"><h3 class="title-md">' + r.providerName + '</h3><span class="badge badge-success">Published · ' + r.rating + '</span></div>' +
+            '<p class="body-md">"' + r.text + '"</p>' +
+            '<div class="flex-between pt-md border-top"><span class="body-sm">Submitted ' + r.date + '</span><a href="' + r.link + '" class="label-md" style="color:var(--primary);">View Provider</a></div>';
+          revList.appendChild(card);
+        }
+
+        const repList = document.getElementById("reports-list");
+        repList.innerHTML = "";
+        for (let i = 0; i < reports.length; i++) {
+          const rp = reports[i];
+          const card = document.createElement("article");
+          card.className = "card flex-col";
+          card.innerHTML =
+            '<div class="flex-between"><div><span class="label-sm" style="color:var(--text-muted);">' + rp.ref + ' · Submitted ' + rp.date + '</span><h3 class="title-md">' + rp.title + '</h3></div><span class="badge badge-info">' + rp.status + '</span></div>' +
+            '<div class="timeline-grid">' +
+              '<div class="timeline-step done">1. Submitted</div>' +
+              '<div class="timeline-step current">2. Under Review</div>' +
+              '<div class="timeline-step">3. Resolved</div>' +
+              '<div class="timeline-step">4. Closed</div>' +
+            '</div>';
+          repList.appendChild(card);
+        }
+      }
+
+      document.getElementById("save-profile-btn").addEventListener("click", function () {
+        const name = document.getElementById("prof-name").value.trim() || "Aarav Kulkarni";
+        const city = document.getElementById("prof-city").value.trim() || "Pune, Maharashtra";
+        const email = document.getElementById("prof-email").value.trim() || "aarav.kulkarni@example.in";
+        setDemoSession({ name: name, city: city, email: email });
+        document.getElementById("user-top-name").textContent = name;
+        document.getElementById("user-top-city").textContent = city;
+        document.getElementById("welcome-heading").textContent = "Welcome back, " + name.split(" ")[0];
+        document.getElementById("profile-saved-msg").classList.remove("hidden");
+      });
+
+      document.getElementById("dash-logout-btn").addEventListener("click", function () {
+        clearDemoSession();
+      });
+
+      document.getElementById("delete-acct-btn").addEventListener("click", function () {
+        localStorage.clear();
+        window.location.href = "index.html";
+      });
+
+      renderUserDashData();
+    });
+  </script>
+</body>
+</html>

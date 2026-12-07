@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Details — CareSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="index.html" class="brand-link">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+                  <path d="M12 8v6M9 11h6"></path>
+                </svg>
+              </span>
+              <span class="title-lg">CareSphere</span>
+            </a>
+            <div class="location-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <select id="nav-location" aria-label="Select city" class="location-select">
+                <option value="pune">Pune, MH</option>
+                <option value="bengaluru">Bengaluru, KA</option>
+                <option value="mumbai">Mumbai, MH</option>
+                <option value="delhi">New Delhi, DL</option>
+              </select>
+            </div>
+          </div>
+
+          <nav aria-label="Primary navigation" class="nav-links">
+            <a href="search.html?type=doctors" class="nav-link active">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="nav-link">Hospitals</a>
+            <a href="finder.html" class="nav-link">Care Finder</a>
+            <a href="compare.html" class="nav-link">Compare Care</a>
+            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+          </nav>
+
+          <div class="header-actions">
+            <div id="header-auth-area" class="header-auth-links">
+              <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+              <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+            <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="mobile-menu-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+          <a href="search.html?type=doctors" class="mobile-nav-link active">Find Doctors</a>
+          <a href="search.html?type=hospitals" class="mobile-nav-link">Hospitals</a>
+          <a href="finder.html" class="mobile-nav-link">Personalized Care Finder</a>
+          <a href="compare.html" class="mobile-nav-link">Healthcare Comparison</a>
+          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content" style="padding-bottom:80px;">
+      <div class="container mt-lg">
+        <nav aria-label="Breadcrumb" class="breadcrumb mb-lg">
+          <a href="index.html">Home</a>
+          <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+          <a href="search.html?type=doctors">Doctors</a>
+          <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+          <span id="doc-breadcrumb-name" style="color:var(--text-main);font-weight:600;">Dr. Ananya Deshmukh</span>
+        </nav>
+
+        <div class="detail-layout">
+          <div class="flex-col" style="gap:24px;">
+            <div class="card">
+              <div class="flex-row" style="align-items:flex-start;gap:20px;">
+                <img id="doc-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBzYao7FxtJYmgPAlveuW2RG-Ez_3ku3Apzu7k4hVHHhq6OO3nk34kFeBfUA7T37tguZ0Y-JquOjmRYj8XyI39qILlIsQI8St9_WLArf6qEUrwLU7AOVGHqkParrjJY4xNN_7R6AxFMJYucBaf09_4uekbI2jMkGVHCMZFqsaV-Ad-24ZEJ6xezL5KwmkvxILy5HJ3OQSHyceOwowQQk5_lHmmArDmXDDSKdEyrPLZDCCKXlBsgGS7f" alt="Doctor portrait" style="width:130px;height:130px;border-radius:var(--radius-lg);object-fit:cover;border:1px solid var(--border-light);flex-shrink:0;">
+                <div class="flex-col" style="flex:1;gap:8px;">
+                  <div class="flex-row" style="gap:8px;">
+                    <span id="doc-ver-badge" class="badge badge-success">
+                      <span class="material-symbols-outlined" style="font-size:14px;">verified</span>
+                      <span id="doc-ver-text">Verified Credential</span>
+                    </span>
+                    <span id="doc-rating-text" class="label-md tabular-nums">4.8 ★ (142 patient reviews)</span>
+                  </div>
+                  <h1 id="doc-name" class="headline-lg">Dr. Ananya Deshmukh</h1>
+                  <p id="doc-spec" class="title-md" style="color:var(--primary);">General Physician</p>
+                  <p id="doc-sub" class="body-md">General Physician · MBBS, MD · 11 yrs exp</p>
+
+                  <div class="flex-col pt-md border-top" style="gap:6px;">
+                    <div class="flex-row body-sm" style="color:var(--text-main);">
+                      <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">location_on</span>
+                      <span id="doc-loc">Kothrud, Pune · 1.4 km away</span>
+                    </div>
+                    <div class="flex-row body-sm" style="color:var(--text-main);">
+                      <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">call</span>
+                      <span id="doc-phone" class="tabular-nums">+91 20 2543 8810 (Demo)</span>
+                    </div>
+                  </div>
+
+                  <div class="flex-row mt-sm">
+                    <button type="button" id="doc-compare-btn" class="btn btn-outline btn-sm">Add to Compare</button>
+                    <button type="button" id="doc-save-btn" class="btn btn-outline btn-sm">Save Provider</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <section aria-labelledby="verification-heading" class="card-mint">
+              <div class="flex-between mb-md">
+                <div class="flex-row">
+                  <span class="icon-circle" style="width:40px;height:40px;background:var(--surface-white);color:var(--primary);">
+                    <span class="material-symbols-outlined">verified_user</span>
+                  </span>
+                  <div>
+                    <h2 id="verification-heading" class="title-lg">Credential Verification</h2>
+                    <p class="body-sm">Simulated registry check for demonstration</p>
+                  </div>
+                </div>
+                <span id="doc-ver-pill" class="badge badge-primary">Verified</span>
+              </div>
+              <div class="grid-3 card" style="padding:14px;box-shadow:none;">
+                <div>
+                  <span class="label-sm" style="color:var(--text-muted);display:block;">Registration Number</span>
+                  <span id="doc-reg" class="title-md tabular-nums">MMC-2015-08421</span>
+                </div>
+                <div>
+                  <span class="label-sm" style="color:var(--text-muted);display:block;">Verification Source</span>
+                  <span id="doc-source" class="body-sm">Maharashtra Medical Council</span>
+                </div>
+                <div>
+                  <span class="label-sm" style="color:var(--text-muted);display:block;">Last Checked Date</span>
+                  <span class="body-sm tabular-nums">14 Oct 2025 (Demo)</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card flex-col">
+              <h2 class="headline-sm">About &amp; Services</h2>
+              <p class="body-md">
+                Focuses on preventive primary care, calm unhurried consultations, and clear explanations of prescribed medicines in Pune.
+              </p>
+              <div class="grid-2 pt-md border-top">
+                <div>
+                  <h3 class="title-md mb-md">Education &amp; Qualifications</h3>
+                  <ul class="flex-col body-sm" style="gap:6px;">
+                    <li>• MD — B.J. Medical College, Pune</li>
+                    <li>• MBBS — Seth G.S. Medical College, Mumbai</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 class="title-md mb-md">Available Services</h3>
+                  <div id="doc-services" class="flex-row" style="gap:6px;"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card flex-col" style="gap:16px;">
+              <div class="flex-between">
+                <div>
+                  <h2 class="headline-sm">Patient Reviews</h2>
+                  <p class="body-sm">Based on sample patient experiences</p>
+                </div>
+                <div class="flex-row">
+                  <button type="button" id="open-review-btn" class="btn btn-primary btn-sm">Write a Review</button>
+                  <button type="button" id="open-report-btn" class="btn btn-outline btn-sm">Report a Concern</button>
+                </div>
+              </div>
+
+              <div class="card-cream grid-2" style="align-items:center;box-shadow:none;">
+                <div>
+                  <span id="doc-big-rating" class="headline-lg tabular-nums">4.8</span>
+                  <p class="label-md" style="color:var(--text-muted);">out of 5.0 stars</p>
+                </div>
+                <div class="flex-col" style="gap:6px;">
+                  <div class="flex-row body-sm" style="flex-wrap:nowrap;">
+                    <span style="width:32px;">5 ★</span>
+                    <div class="rating-track"><div class="rating-fill" style="width:78%;"></div></div>
+                    <span class="tabular-nums" style="width:36px;text-align:right;">78%</span>
+                  </div>
+                  <div class="flex-row body-sm" style="flex-wrap:nowrap;">
+                    <span style="width:32px;">4 ★</span>
+                    <div class="rating-track"><div class="rating-fill" style="width:16%;"></div></div>
+                    <span class="tabular-nums" style="width:36px;text-align:right;">16%</span>
+                  </div>
+                  <div class="flex-row body-sm" style="flex-wrap:nowrap;">
+                    <span style="width:32px;">3 ★</span>
+                    <div class="rating-track"><div class="rating-fill" style="width:4%;"></div></div>
+                    <span class="tabular-nums" style="width:36px;text-align:right;">4%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex-col" style="gap:12px;">
+                <article class="card" style="box-shadow:none;background:var(--surface);">
+                  <div class="flex-between">
+                    <span class="title-md">Suhasini Joshi</span>
+                    <span class="label-sm tabular-nums" style="color:var(--text-muted);">5.0 ★ · 2 weeks ago</span>
+                  </div>
+                  <p class="body-md mt-sm">Listened patiently to my father's blood pressure history and explained every tablet clearly without rushing.</p>
+                </article>
+                <article class="card" style="box-shadow:none;background:var(--surface);">
+                  <div class="flex-between">
+                    <span class="title-md">Pratik Deshpande</span>
+                    <span class="label-sm tabular-nums" style="color:var(--text-muted);">4.5 ★ · 1 month ago</span>
+                  </div>
+                  <p class="body-md mt-sm">Clean clinic and punctual evening slots. Waiting time was around 15 minutes.</p>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <aside>
+            <div class="sticky-card">
+              <div class="flex-between" style="padding-bottom:12px;border-bottom:1px solid var(--border-light);">
+                <div>
+                  <span class="label-sm" style="color:var(--text-muted);display:block;">Consultation Fee</span>
+                  <span id="doc-fee" class="headline-md tabular-nums">₹600</span>
+                </div>
+                <span class="badge badge-info">Demo Slots</span>
+              </div>
+
+              <div>
+                <p class="label-md mb-md">Clinic Hours</p>
+                <p id="doc-hours" class="body-sm">10:00 AM – 7:00 PM</p>
+              </div>
+
+              <button type="button" id="request-appt-btn" class="btn btn-primary btn-full">Request Appointment</button>
+              <a href="compare.html" class="btn btn-outline btn-full">Compare with Other Doctors</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <div class="mobile-sticky-bar">
+      <div>
+        <span class="label-sm" style="color:var(--text-muted);display:block;">Consultation</span>
+        <span id="doc-mob-fee" class="title-lg tabular-nums">₹600</span>
+      </div>
+      <button type="button" id="mobile-appt-btn" class="btn btn-primary">Request Appointment</button>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <span class="title-lg">CareSphere</span>
+            <p class="body-sm" style="max-width:420px;">
+              CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
+            </p>
+            <p class="label-sm" style="color:var(--text-muted);">CareSphere Healthcare Discovery · Demonstration data only.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Discover</h3>
+            <a href="search.html?type=doctors" class="footer-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="footer-link">Hospitals</a>
+            <a href="finder.html" class="footer-link">Personalized Care Finder</a>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Trust &amp; Access</h3>
+            <a href="compare.html" class="footer-link">Healthcare Comparison</a>
+            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
+            <a href="login.html" class="footer-link">Patient Login</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const params = new URLSearchParams(window.location.search);
+      const cityDocs = getProvidersForSelectedCity().filter(function (p) { return p.category === "doctors"; });
+      const fallbackId = cityDocs.length > 0 ? cityDocs[0].id : "pune-doc-1";
+      const doc = getProviderById(params.get("id") || fallbackId);
+
+      document.getElementById("doc-breadcrumb-name").textContent = doc.name;
+      document.getElementById("doc-img").src = doc.image;
+      document.getElementById("doc-img").alt = doc.name;
+      document.getElementById("doc-name").textContent = doc.name;
+      document.getElementById("doc-spec").textContent = doc.specialization;
+      document.getElementById("doc-sub").textContent = doc.subtitle;
+      document.getElementById("doc-loc").textContent = doc.locality + " · " + doc.distanceKm + " km (straight-line)";
+      document.getElementById("doc-phone").textContent = doc.phone;
+      document.getElementById("doc-rating-text").textContent = doc.rating + " ★ (" + doc.reviewCount + " patient reviews)";
+      document.getElementById("doc-big-rating").textContent = doc.rating.toFixed(1);
+      document.getElementById("doc-reg").textContent = doc.regNumber;
+      document.getElementById("doc-source").textContent = doc.regSource;
+      document.getElementById("doc-fee").textContent = "₹" + doc.price;
+      document.getElementById("doc-mob-fee").textContent = "₹" + doc.price;
+      document.getElementById("doc-hours").textContent = doc.hours;
+      document.getElementById("doc-ver-text").textContent = doc.verificationLabel;
+      document.getElementById("doc-ver-pill").textContent = doc.verified ? "Verified" : "Pending";
+
+      const servicesEl = document.getElementById("doc-services");
+      for (let i = 0; i < doc.treatmentTypes.length; i++) {
+        const span = document.createElement("span");
+        span.className = "badge badge-neutral";
+        span.textContent = doc.treatmentTypes[i];
+        servicesEl.appendChild(span);
+      }
+
+      const cmpBtn = document.getElementById("doc-compare-btn");
+      function refreshCmpBtn() {
+        const inList = getCompareList().indexOf(doc.id) !== -1;
+        cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
+        cmpBtn.className = inList ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+      }
+      cmpBtn.addEventListener("click", function () {
+        const res = toggleCompareItem(doc.id);
+        if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
+        if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
+        refreshCmpBtn();
+        updateFloatingCompareBar();
+      });
+      refreshCmpBtn();
+
+      const saveBtn = document.getElementById("doc-save-btn");
+      function refreshSaveBtn() {
+        const saved = getSavedProviders().indexOf(doc.id) !== -1;
+        saveBtn.textContent = saved ? "Saved" : "Save Provider";
+        saveBtn.className = saved ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+      }
+      saveBtn.addEventListener("click", function () {
+        toggleSavedProvider(doc.id);
+        refreshSaveBtn();
+      });
+      refreshSaveBtn();
+
+      document.getElementById("request-appt-btn").addEventListener("click", function () {
+        openAppointmentModal(doc.name, doc.specialization + " · " + doc.locality, "₹" + doc.price);
+      });
+      document.getElementById("mobile-appt-btn").addEventListener("click", function () {
+        openAppointmentModal(doc.name, doc.specialization + " · " + doc.locality, "₹" + doc.price);
+      });
+      document.getElementById("open-review-btn").addEventListener("click", function () {
+        openReviewModal(doc.name, doc.specialization + " · " + doc.locality);
+      });
+      document.getElementById("open-report-btn").addEventListener("click", function () {
+        openReportModal(doc.name + " · " + doc.locality);
+      });
+    });
+  </script>
+</body>
+</html>

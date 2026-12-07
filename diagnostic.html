@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnostic Centre Details — CareSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="index.html" class="brand-link">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+                  <path d="M12 8v6M9 11h6"></path>
+                </svg>
+              </span>
+              <span class="title-lg">CareSphere</span>
+            </a>
+            <div class="location-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <select id="nav-location" aria-label="Select city" class="location-select">
+                <option value="pune">Pune, MH</option>
+                <option value="bengaluru">Bengaluru, KA</option>
+                <option value="mumbai">Mumbai, MH</option>
+                <option value="delhi">New Delhi, DL</option>
+              </select>
+            </div>
+          </div>
+
+          <nav aria-label="Primary navigation" class="nav-links">
+            <a href="search.html?type=doctors" class="nav-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="nav-link">Hospitals</a>
+            <a href="finder.html" class="nav-link">Care Finder</a>
+            <a href="compare.html" class="nav-link">Compare Care</a>
+            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+          </nav>
+
+          <div class="header-actions">
+            <div id="header-auth-area" class="header-auth-links">
+              <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+              <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+            <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="mobile-menu-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+          <a href="search.html?type=doctors" class="mobile-nav-link">Find Doctors</a>
+          <a href="search.html?type=diagnostics" class="mobile-nav-link active">Diagnostics</a>
+          <a href="finder.html" class="mobile-nav-link">Personalized Care Finder</a>
+          <a href="compare.html" class="mobile-nav-link">Healthcare Comparison</a>
+          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content" style="padding-bottom:80px;">
+      <section class="container mt-lg">
+        <nav aria-label="Breadcrumb" class="breadcrumb mb-lg">
+          <a href="index.html">Home</a>
+          <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+          <a href="search.html?type=diagnostics">Diagnostics</a>
+          <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+          <span id="diag-breadcrumb-name" style="color:var(--text-main);font-weight:600;">Sankalp Diagnostics &amp; Pathology</span>
+        </nav>
+
+        <div class="detail-layout">
+          <div class="flex-col" style="gap:24px;">
+            <div class="card" style="padding:0;overflow:hidden;">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDXUpCq9udKaric8taBdXINXv9HsuVIlDrI3Rf2eynpB7B-qmZwnGhShdHNsjNKCPU2KImo0a2xJO3stqpP7RPMaRN6-E7zYVW8VLTzTN8X5-lOSZvHyDQXRT61Qj94fPy4hWSwhY6z9z0f3ZMtunq7LE_oRkMNoz6myTIjNZtqDGgzruVzuY_l47oDsSqETRtcKaUbAGAfqQtCsi7t2f2ckVU4x7KDrAEtExstiIXEcbYoa3si6WB1" alt="Diagnostic centre reception" style="width:100%;height:240px;object-fit:cover;">
+              <div style="padding:22px;" class="flex-col">
+                <div class="flex-row">
+                  <span id="diag-rating" class="badge badge-success tabular-nums">4.7 ★ (184 reviews)</span>
+                  <span id="diag-reg" class="badge badge-info">NABL Sample Ref: MC-2024-4190</span>
+                </div>
+                <h1 id="diag-name" class="headline-lg">Sankalp Diagnostics &amp; Pathology</h1>
+                <p id="diag-meta" class="body-md">Paud Road, Kothrud, Pune · 1.5 km away · +91 20 2546 7710 (Demo)</p>
+                <div class="grid-2 pt-md border-top body-sm" style="color:var(--text-main);">
+                  <div><strong>Reported hours:</strong> <span id="diag-hours">Mon–Sat 7:00 AM – 8:30 PM</span></div>
+                  <div><strong>Home collection:</strong> 7:00 AM – 11:00 AM (5 km)</div>
+                </div>
+                <div class="flex-row mt-sm">
+                  <button type="button" id="diag-compare-btn" class="btn btn-outline btn-sm">Add to Compare</button>
+                  <button type="button" id="diag-review-btn" class="btn btn-outline btn-sm">Write a Review</button>
+                  <button type="button" id="diag-report-btn" class="btn btn-ghost btn-sm">Report a Concern</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div role="tablist" aria-label="Diagnostic centre sections" class="tabs-bar">
+                <button type="button" role="tab" aria-selected="true" data-panel="tests" class="tab-btn active diag-tab">Tests &amp; Services</button>
+                <button type="button" role="tab" aria-selected="false" data-panel="overview" class="tab-btn diag-tab">Overview</button>
+                <button type="button" role="tab" aria-selected="false" data-panel="reviews" class="tab-btn diag-tab">Reviews</button>
+                <button type="button" role="tab" aria-selected="false" data-panel="location" class="tab-btn diag-tab">Location</button>
+              </div>
+
+              <div id="panel-tests" class="diag-panel flex-col" style="gap:16px;">
+                <input id="test-search" type="search" aria-label="Search diagnostic tests" placeholder="Search tests (e.g. CBC, Thyroid, MRI)..." class="input-field" style="border-radius:var(--radius-full);">
+                <div class="chip-row">
+                  <button type="button" data-cat="all" class="chip active test-cat">All</button>
+                  <button type="button" data-cat="blood" class="chip test-cat">Blood</button>
+                  <button type="button" data-cat="urine" class="chip test-cat">Urine</button>
+                  <button type="button" data-cat="thyroid" class="chip test-cat">Thyroid</button>
+                  <button type="button" data-cat="diabetes" class="chip test-cat">Diabetes</button>
+                  <button type="button" data-cat="imaging" class="chip test-cat">X-Ray / Ultrasound / MRI</button>
+                  <button type="button" data-cat="packages" class="chip test-cat">Packages</button>
+                </div>
+
+                <div class="grid-2" id="test-grid">
+                  <article class="card test-card flex-col" style="justify-content:space-between;" data-cat="blood" data-name="cbc complete blood count">
+                    <div>
+                      <div class="flex-between"><h3 class="title-md">Complete Blood Count (CBC)</h3><span class="title-md tabular-nums">₹320</span></div>
+                      <p class="body-sm mt-sm">Measures RBC, WBC, hemoglobin, and platelets. Turnaround: 6 hrs · No fasting needed.</p>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-sm book-test-btn" style="align-self:flex-start;">Select Test</button>
+                  </article>
+
+                  <article class="card test-card flex-col" style="justify-content:space-between;" data-cat="urine" data-name="urine routine microscopy">
+                    <div>
+                      <div class="flex-between"><h3 class="title-md">Urine Routine &amp; Microscopy</h3><span class="title-md tabular-nums">₹180</span></div>
+                      <p class="body-sm mt-sm">Screens for infection and kidney markers. Turnaround: 4 hrs.</p>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-sm book-test-btn" style="align-self:flex-start;">Select Test</button>
+                  </article>
+
+                  <article class="card test-card flex-col" style="justify-content:space-between;" data-cat="thyroid" data-name="thyroid profile t3 t4 tsh">
+                    <div>
+                      <div class="flex-between"><h3 class="title-md">Thyroid Profile (T3, T4, TSH)</h3><span class="title-md tabular-nums">₹550</span></div>
+                      <p class="body-sm mt-sm">Comprehensive thyroid function panel. Turnaround: 12 hrs · Morning sample preferred.</p>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-sm book-test-btn" style="align-self:flex-start;">Select Test</button>
+                  </article>
+
+                  <article class="card test-card flex-col" style="justify-content:space-between;" data-cat="diabetes" data-name="hba1c diabetes blood sugar">
+                    <div>
+                      <div class="flex-between"><h3 class="title-md">HbA1c (Glycated Hemoglobin)</h3><span class="title-md tabular-nums">₹480</span></div>
+                      <p class="body-sm mt-sm">3-month average blood glucose control. Turnaround: 8 hrs.</p>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-sm book-test-btn" style="align-self:flex-start;">Select Test</button>
+                  </article>
+
+                  <article class="card test-card flex-col" style="justify-content:space-between;" data-cat="imaging" data-name="chest x-ray digital">
+                    <div>
+                      <div class="flex-between"><h3 class="title-md">Digital Chest X-Ray (PA)</h3><span class="title-md tabular-nums">₹450</span></div>
+                      <p class="body-sm mt-sm">Low-dose digital chest radiograph. Turnaround: 2 hrs.</p>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-sm book-test-btn" style="align-self:flex-start;">Select Test</button>
+                  </article>
+
+                  <article class="card-cream test-card flex-col" style="justify-content:space-between;" data-cat="packages" data-name="health checkup package preventive">
+                    <div>
+                      <div class="flex-between"><h3 class="title-md">Essential Health Check-up</h3><span class="title-md tabular-nums">₹1,450</span></div>
+                      <p class="body-sm mt-sm">Includes CBC, Lipid, Liver, Kidney, Thyroid &amp; Fasting Glucose. Turnaround: 24 hrs.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm book-test-btn" style="align-self:flex-start;">Select Package</button>
+                  </article>
+                </div>
+              </div>
+
+              <div id="panel-overview" class="diag-panel card-cream hidden">
+                <h2 class="headline-sm mb-md">Facilities &amp; Accreditation</h2>
+                <p class="body-md">
+                  Ground-floor wheelchair access, dedicated senior-citizen phlebotomy bay, digital X-ray, ultrasound, 1.5T MRI, and morning home sample collection across Kothrud and Erandwane.
+                </p>
+              </div>
+
+              <div id="panel-reviews" class="diag-panel card hidden">
+                <div class="grid-3">
+                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Cleanliness</span><span class="title-lg tabular-nums">4.8 / 5</span></div>
+                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Staff behaviour</span><span class="title-lg tabular-nums">4.7 / 5</span></div>
+                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Waiting time</span><span class="title-lg tabular-nums">4.5 / 5</span></div>
+                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Service experience</span><span class="title-lg tabular-nums">4.7 / 5</span></div>
+                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Pricing transparency</span><span class="title-lg tabular-nums">4.6 / 5</span></div>
+                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Overall experience</span><span class="title-lg tabular-nums">4.7 / 5</span></div>
+                </div>
+              </div>
+
+              <div id="panel-location" class="diag-panel card-mint hidden">
+                <h2 id="diag-map-title" class="title-lg">Paud Road, Kothrud, Pune 411038</h2>
+                <p class="body-sm mt-sm">Opposite MIT College Gate · Demonstration map preview.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside>
+            <div class="sticky-card">
+              <h2 class="title-lg">Request Lab Appointment</h2>
+              <p class="body-sm">Simulated slot request for walk-in or morning home collection.</p>
+              <label class="form-group">
+                <span class="form-label">Selected Test</span>
+                <input id="selected-test-input" type="text" value="Complete Blood Count (CBC)" readonly class="input-field" style="background:var(--surface-container);">
+              </label>
+              <button type="button" id="diag-book-btn" class="btn btn-primary btn-full">Request Appointment</button>
+              <a href="compare.html" class="btn btn-outline btn-full">Compare Diagnostic Centres</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div class="mobile-sticky-bar">
+      <span class="title-md" id="diag-mob-name">Sankalp Diagnostics</span>
+      <button type="button" id="mobile-diag-btn" class="btn btn-primary">Request Appointment</button>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <span class="title-lg">CareSphere</span>
+            <p class="body-sm" style="max-width:420px;">
+              CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
+            </p>
+            <p class="label-sm" style="color:var(--text-muted);">CareSphere Healthcare Discovery · Demonstration data only.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Discover</h3>
+            <a href="search.html?type=doctors" class="footer-link">Find Doctors</a>
+            <a href="search.html?type=diagnostics" class="footer-link">Diagnostic Centres</a>
+            <a href="finder.html" class="footer-link">Personalized Care Finder</a>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Trust &amp; Access</h3>
+            <a href="compare.html" class="footer-link">Healthcare Comparison</a>
+            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
+            <a href="login.html" class="footer-link">Patient Login</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const params = new URLSearchParams(window.location.search);
+      const cityDiags = getProvidersForSelectedCity().filter(function (p) { return p.category === "diagnostics"; });
+      const fallbackId = cityDiags.length > 0 ? cityDiags[0].id : "pune-diag-1";
+      const diag = getProviderById(params.get("id") || fallbackId);
+
+      document.getElementById("diag-breadcrumb-name").textContent = diag.name;
+      document.getElementById("diag-name").textContent = diag.name;
+      document.getElementById("diag-mob-name").textContent = diag.name;
+      document.getElementById("diag-rating").textContent = diag.rating + " ★ (" + diag.reviewCount + " reviews)";
+      document.getElementById("diag-reg").textContent = "NABL Sample Ref: " + diag.regNumber;
+      document.getElementById("diag-meta").textContent = diag.locality + " · " + diag.distanceKm + " km (straight-line) · " + diag.phone;
+      document.getElementById("diag-hours").textContent = diag.hours;
+      document.getElementById("diag-map-title").textContent = diag.locality;
+
+      const tabs = document.querySelectorAll(".diag-tab");
+      const panels = document.querySelectorAll(".diag-panel");
+      for (let i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener("click", function () {
+          const target = this.getAttribute("data-panel");
+          for (let j = 0; j < tabs.length; j++) {
+            const act = tabs[j] === this;
+            tabs[j].classList.toggle("active", act);
+            tabs[j].setAttribute("aria-selected", act ? "true" : "false");
+          }
+          for (let k = 0; k < panels.length; k++) {
+            panels[k].classList.toggle("hidden", panels[k].id !== "panel-" + target);
+          }
+        });
+      }
+
+      const testCards = document.querySelectorAll(".test-card");
+      const catBtns = document.querySelectorAll(".test-cat");
+      const testSearch = document.getElementById("test-search");
+      let activeCat = "all";
+
+      function filterTests() {
+        const q = testSearch.value.trim().toLowerCase();
+        for (let i = 0; i < testCards.length; i++) {
+          const cat = testCards[i].getAttribute("data-cat");
+          const name = testCards[i].getAttribute("data-name") || "";
+          const show = (activeCat === "all" || cat === activeCat) && (!q || name.indexOf(q) !== -1);
+          testCards[i].classList.toggle("hidden", !show);
+        }
+      }
+
+      for (let i = 0; i < catBtns.length; i++) {
+        catBtns[i].addEventListener("click", function () {
+          activeCat = this.getAttribute("data-cat");
+          for (let j = 0; j < catBtns.length; j++) {
+            catBtns[j].classList.toggle("active", catBtns[j] === this);
+          }
+          filterTests();
+        });
+      }
+      testSearch.addEventListener("input", filterTests);
+
+      const selInput = document.getElementById("selected-test-input");
+      const bookTestBtns = document.querySelectorAll(".book-test-btn");
+      for (let i = 0; i < bookTestBtns.length; i++) {
+        bookTestBtns[i].addEventListener("click", function () {
+          const card = this.closest(".test-card");
+          if (card) {
+            selInput.value = card.querySelector("h3").textContent;
+          }
+        });
+      }
+
+      const cmpBtn = document.getElementById("diag-compare-btn");
+      function refreshCmp() {
+        const inList = getCompareList().indexOf(diag.id) !== -1;
+        cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
+        cmpBtn.className = inList ? "btn btn-soft btn-sm" : "btn btn-outline btn-sm";
+      }
+      cmpBtn.addEventListener("click", function () {
+        const res = toggleCompareItem(diag.id);
+        if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
+        if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
+        refreshCmp();
+        updateFloatingCompareBar();
+      });
+      refreshCmp();
+
+      document.getElementById("diag-book-btn").addEventListener("click", function () {
+        openAppointmentModal(diag.name + " (" + selInput.value + ")", diag.locality, diag.priceLabel);
+      });
+      document.getElementById("mobile-diag-btn").addEventListener("click", function () {
+        openAppointmentModal(diag.name + " (" + selInput.value + ")", diag.locality, diag.priceLabel);
+      });
+      document.getElementById("diag-review-btn").addEventListener("click", function () {
+        openReviewModal(diag.name, diag.locality);
+      });
+      document.getElementById("diag-report-btn").addEventListener("click", function () {
+        openReportModal(diag.name + " · " + diag.locality);
+      });
+    });
+  </script>
+</body>
+</html>

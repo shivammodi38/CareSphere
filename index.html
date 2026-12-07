@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareSphere — Healthcare Discovery &amp; Comparison</title>
+  <meta name="description" content="CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="index.html" class="brand-link">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+                  <path d="M12 8v6M9 11h6"></path>
+                </svg>
+              </span>
+              <span class="title-lg">CareSphere</span>
+            </a>
+
+            <div class="location-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <select id="nav-location" aria-label="Select city" class="location-select">
+                <option value="pune">Pune, MH</option>
+                <option value="bengaluru">Bengaluru, KA</option>
+                <option value="mumbai">Mumbai, MH</option>
+                <option value="delhi">New Delhi, DL</option>
+              </select>
+            </div>
+          </div>
+
+          <nav aria-label="Primary navigation" class="nav-links">
+            <a href="search.html?type=doctors" class="nav-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="nav-link">Hospitals</a>
+            <a href="finder.html" class="nav-link">Care Finder</a>
+            <a href="compare.html" class="nav-link">Compare Care</a>
+            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+          </nav>
+
+          <div class="header-actions">
+            <div id="header-auth-area" class="header-auth-links">
+              <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+              <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+            <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="mobile-menu-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+          <select id="mobile-location" aria-label="Select city" class="select-field mb-md">
+            <option value="pune">Pune, Maharashtra</option>
+            <option value="bengaluru">Bengaluru, Karnataka</option>
+            <option value="mumbai">Mumbai, Maharashtra</option>
+            <option value="delhi">New Delhi, Delhi</option>
+          </select>
+          <a href="search.html?type=doctors" class="mobile-nav-link">Find Doctors</a>
+          <a href="search.html?type=hospitals" class="mobile-nav-link">Hospitals</a>
+          <a href="search.html?type=diagnostics" class="mobile-nav-link">Diagnostics</a>
+          <a href="search.html?type=stores" class="mobile-nav-link">Medical Stores</a>
+          <a href="finder.html" class="mobile-nav-link">Personalized Care Finder</a>
+          <a href="compare.html" class="mobile-nav-link">Healthcare Comparison</a>
+          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
+          <div class="mobile-nav-auth">
+            <a href="login.html" class="btn btn-outline" style="flex:1;">Log in</a>
+            <a href="signup.html" class="btn btn-primary" style="flex:1;">Sign Up</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="main-content">
+      <section class="hero-section">
+        <div class="hero-shape-top" aria-hidden="true"></div>
+        <div class="hero-shape-bottom" aria-hidden="true"></div>
+
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="badge badge-neutral" style="background:var(--surface-white);border:1px solid var(--border-light);align-self:flex-start;padding:6px 14px;">
+                <span class="material-symbols-outlined" style="font-size:16px;color:var(--primary);" aria-hidden="true">verified_user</span>
+                <span>Transparent healthcare discovery prototype</span>
+              </div>
+
+              <h1 class="display-lg">Find the right care, closer to you.</h1>
+
+              <p class="body-lg" style="max-width:56ch;">
+                Discover healthcare services, explore patient experiences and make informed healthcare decisions.
+              </p>
+
+              <form id="hero-search-form" class="search-bar">
+                <div class="search-bar-loc">
+                  <span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">location_on</span>
+                  <select id="hero-location" aria-label="Location">
+                    <option value="kothrud">Kothrud, Pune</option>
+                    <option value="erandwane">Erandwane, Pune</option>
+                    <option value="aundh">Aundh, Pune</option>
+                    <option value="all">All Pune</option>
+                  </select>
+                </div>
+
+                <div class="search-bar-input-wrap">
+                  <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">search</span>
+                  <input id="hero-search-input" type="search" aria-label="Search doctors, hospitals, diagnostics, or medicines" placeholder="Search doctors, hospitals, tests, or medicines...">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Search Care</button>
+              </form>
+
+              <div class="chip-row">
+                <span class="label-sm" style="color:var(--text-muted);">Popular searches:</span>
+                <button type="button" data-suggestion="General Physician" class="chip search-suggestion">General Physician</button>
+                <button type="button" data-suggestion="Cardiologist" class="chip search-suggestion">Cardiologist</button>
+                <button type="button" data-suggestion="CBC Blood Test" class="chip search-suggestion">CBC Blood Test</button>
+                <button type="button" data-suggestion="Metformin 500mg" class="chip search-suggestion">Metformin 500mg</button>
+              </div>
+
+              <div class="flex-row mt-sm">
+                <a href="finder.html" class="btn btn-soft btn-sm">
+                  <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">tune</span>
+                  <span>Try Personalized Care Finder</span>
+                </a>
+                <a href="compare.html" class="btn btn-outline btn-sm">
+                  <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">compare_arrows</span>
+                  <span>Compare Providers</span>
+                </a>
+              </div>
+            </div>
+
+            <div>
+              <div class="hero-photo-card">
+                <img src="images/hero-consultation.png" alt="An Indian doctor in a white coat standing warmly in a sunlit consultation room" class="hero-photo-img">
+                <div class="hero-photo-caption">
+                  <div>
+                    <p class="title-md">Clarity before every visit</p>
+                    <p class="body-sm">Check credentials, wait estimates, and local medicine prices.</p>
+                  </div>
+                  <span class="badge badge-success" style="flex-shrink:0;">
+                    <span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">verified</span>
+                    <span>NMC Checked</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="categories" class="section-pad">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="headline-lg">Explore care by service</h2>
+              <p class="body-md mt-sm">Choose a category to browse nearby providers and patient experiences.</p>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <a href="search.html?type=doctors" class="card card-hover flex-col" style="justify-content:space-between;">
+              <div class="flex-between">
+                <span class="icon-circle" style="background:var(--soft-mint);color:var(--primary);">
+                  <span class="material-symbols-outlined" aria-hidden="true">stethoscope</span>
+                </span>
+                <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">arrow_forward</span>
+              </div>
+              <div>
+                <h3 class="title-lg">Find Doctors</h3>
+                <p class="body-sm mt-sm">Verified credentials, clinic timings, and fees.</p>
+              </div>
+            </a>
+
+            <a href="search.html?type=hospitals" class="card card-hover flex-col" style="justify-content:space-between;">
+              <div class="flex-between">
+                <span class="icon-circle" style="background:var(--warm-cream);color:var(--text-main);">
+                  <span class="material-symbols-outlined" aria-hidden="true">local_hospital</span>
+                </span>
+                <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">arrow_forward</span>
+              </div>
+              <div>
+                <h3 class="title-lg">Hospitals</h3>
+                <p class="body-sm mt-sm">Departments, cleanliness, and wait estimates.</p>
+              </div>
+            </a>
+
+            <a href="search.html?type=diagnostics" class="card card-hover flex-col" style="justify-content:space-between;">
+              <div class="flex-between">
+                <span class="icon-circle" style="background:rgba(153,205,216,0.45);color:var(--text-main);">
+                  <span class="material-symbols-outlined" aria-hidden="true">biotech</span>
+                </span>
+                <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">arrow_forward</span>
+              </div>
+              <div>
+                <h3 class="title-lg">Diagnostic Centres</h3>
+                <p class="body-sm mt-sm">Lab tests, sample prices, and home collection.</p>
+              </div>
+            </a>
+
+            <a href="search.html?type=stores" class="card card-hover flex-col" style="justify-content:space-between;">
+              <div class="flex-between">
+                <span class="icon-circle" style="background:rgba(243,195,178,0.55);color:var(--text-main);">
+                  <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+                </span>
+                <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">arrow_forward</span>
+              </div>
+              <div>
+                <h3 class="title-lg">Medical Stores</h3>
+                <p class="body-sm mt-sm">Local pharmacies, stock status, and price checks.</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="doctors" class="band-mint section-pad">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="headline-lg">Explore nearby doctors</h2>
+              <p id="home-doctors-sub" class="body-md mt-sm">Practitioners in Pune with clear credential verification status.</p>
+            </div>
+            <a href="search.html?type=doctors" class="label-lg" style="color:var(--primary);display:inline-flex;align-items:center;gap:4px;">
+              <span>View all doctors</span>
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div id="home-doctors-empty" class="card-cream hidden" style="text-align:center;padding:32px;">
+            <h3 id="home-doctors-empty-title" class="headline-sm">No sample doctors for this city yet</h3>
+            <p class="body-md mt-sm">Sample healthcare listings are currently available for Pune in this prototype.</p>
+            <button type="button" id="home-switch-pune-btn" class="btn btn-primary btn-sm mt-md">Switch to Pune (Demo Data)</button>
+          </div>
+
+          <div id="home-doctors-grid" class="grid-3">
+            <article class="card flex-col" style="justify-content:space-between;">
+              <div class="flex-col">
+                <div class="flex-row" style="align-items:flex-start;flex-wrap:nowrap;">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBzYao7FxtJYmgPAlveuW2RG-Ez_3ku3Apzu7k4hVHHhq6OO3nk34kFeBfUA7T37tguZ0Y-JquOjmRYj8XyI39qILlIsQI8St9_WLArf6qEUrwLU7AOVGHqkParrjJY4xNN_7R6AxFMJYucBaf09_4uekbI2jMkGVHCMZFqsaV-Ad-24ZEJ6xezL5KwmkvxILy5HJ3OQSHyceOwowQQk5_lHmmArDmXDDSKdEyrPLZDCCKXlBsgGS7f" alt="Portrait of Dr. Ananya Deshmukh" class="doctor-thumb">
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex-between" style="gap:4px;">
+                      <span class="badge badge-success"><span class="material-symbols-outlined" style="font-size:14px;">verified</span>Verified</span>
+                      <span class="label-sm tabular-nums">4.8 ★ (142)</span>
+                    </div>
+                    <h3 class="title-lg mt-sm">Dr. Ananya Deshmukh</h3>
+                    <p class="body-sm">General Physician · 11 yrs exp</p>
+                  </div>
+                </div>
+                <p class="body-md">MBBS, MD · Sahyadri Clinic, Kothrud (1.4 km)</p>
+              </div>
+              <div class="flex-between pt-md border-top">
+                <div>
+                  <span class="label-sm" style="color:var(--text-muted);display:block;">Consultation</span>
+                  <span class="title-md tabular-nums">₹600</span>
+                </div>
+                <a href="doctor.html?id=doc-ananya" class="btn btn-primary btn-sm">View Profile</a>
+              </div>
+            </article>
+
+            <article class="card flex-col" style="justify-content:space-between;">
+              <div class="flex-col">
+                <div class="flex-row" style="align-items:flex-start;flex-wrap:nowrap;">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBshuk-sXgwF07OPXDsjWX2oE7tDE3i7uEon3FdFm7LRhHR3lUfAJWrkYM3EdB52ITcpjeglzCYGwtUjGJw5m6pjOFx_i23Hds-Zlg3BI6VO_QNOPWmj34pQR7P4h3s5HMrrahxXOTvsxRAIyVtGh3tsKU9YqeGajTmTwdkvossd7NQox2DWlAuuOptRwQ91sc0G-ZpQI4y75ccLrZiN-tQlvNI2X63Ey9JlEwp6xf9PETMZ-S5cQ" alt="Portrait of Dr. Rohan Kulkarni" class="doctor-thumb">
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex-between" style="gap:4px;">
+                      <span class="badge badge-success"><span class="material-symbols-outlined" style="font-size:14px;">verified</span>Verified</span>
+                      <span class="label-sm tabular-nums">4.9 ★ (98)</span>
+                    </div>
+                    <h3 class="title-lg mt-sm">Dr. Rohan Kulkarni</h3>
+                    <p class="body-sm">Cardiologist · 16 yrs exp</p>
+                  </div>
+                </div>
+                <p class="body-md">MD, DM · Deenanath Heart Care (2.1 km)</p>
+              </div>
+              <div class="flex-between pt-md border-top">
+                <div>
+                  <span class="label-sm" style="color:var(--text-muted);display:block;">Consultation</span>
+                  <span class="title-md tabular-nums">₹950</span>
+                </div>
+                <a href="doctor.html?id=doc-rohan" class="btn btn-primary btn-sm">View Profile</a>
+              </div>
+            </article>
+
+            <article class="card flex-col" style="justify-content:space-between;">
+              <div class="flex-col">
+                <div class="flex-row" style="align-items:flex-start;flex-wrap:nowrap;">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWl-uWsT51jjfrZo8SQvJ6m6CrTaGVjOdjkU4QRJAaR8jyginqWdSo0bB9zRfblfyDIj-CxkPT4aO3ZSJxRpSIaPoVQB9kpkoVuOc5Px5p1mhXXTwkyiz-TH7ylv2Pm94a3H903qQt1CwZ-82vF2-ILSScNWVFyKnyGd3gWT4rGI8vT6yAf5oomQTKMeKf9pgudnSPo_JszSePrDgkO4WOc-w_w5V6nvZoKnuUVdgznyBdfWT34A" alt="Portrait of Dr. Meera Nair" class="doctor-thumb">
+                  <div style="flex:1;min-width:0;">
+                    <div class="flex-between" style="gap:4px;">
+                      <span class="badge badge-warning"><span class="material-symbols-outlined" style="font-size:14px;">schedule</span>Pending Check</span>
+                      <span class="label-sm tabular-nums">4.7 ★ (64)</span>
+                    </div>
+                    <h3 class="title-lg mt-sm">Dr. Meera Nair</h3>
+                    <p class="body-sm">Pediatrician · 8 yrs exp</p>
+                  </div>
+                </div>
+                <p class="body-md">MBBS, DCH · Blossom Clinic, Aundh (3.0 km)</p>
+              </div>
+              <div class="flex-between pt-md border-top">
+                <div>
+                  <span class="label-sm" style="color:var(--text-muted);display:block;">Consultation</span>
+                  <span class="title-md tabular-nums">₹550</span>
+                </div>
+                <a href="doctor.html?id=doc-meera" class="btn btn-primary btn-sm">View Profile</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="hospitals" class="section-pad">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="headline-lg">Explore nearby hospitals</h2>
+              <p class="body-md mt-sm">Compare patient-reported waiting times, cleanliness, and billing transparency.</p>
+            </div>
+            <a href="search.html?type=hospitals" class="label-lg" style="color:var(--primary);display:inline-flex;align-items:center;gap:4px;">
+              <span>View all hospitals</span>
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div id="home-hospitals-grid" class="grid-2">
+            <article class="card hospital-card">
+              <div>
+                <img src="images/hero-care.png" alt="Sahyadri Community Hospital building exterior" class="hospital-card-img">
+                <div class="hospital-card-body">
+                  <div class="flex-between">
+                    <div>
+                      <h3 class="headline-sm">Sahyadri Community Hospital</h3>
+                      <p class="body-sm">Karve Road, Kothrud, Pune · 1.8 km away</p>
+                    </div>
+                    <span class="badge badge-success tabular-nums">4.6 ★ (310)</span>
+                  </div>
+                  <div class="flex-row">
+                    <span class="badge badge-info tabular-nums">
+                      <span class="material-symbols-outlined" style="font-size:14px;">schedule</span>
+                      Est. wait: ~20 mins (Updated 1 hr ago)
+                    </span>
+                    <span class="badge badge-neutral">24x7 Emergency</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="body-sm">Cardiology · Orthopedics · Pediatrics</span>
+                <a href="hospital.html?id=hosp-sahyadri" class="btn btn-primary btn-sm">View Hospital</a>
+              </div>
+            </article>
+
+            <article class="card hospital-card">
+              <div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCv9dSAW2tKtAPRNWfp0LItSZZn6PTvjiJoEr2ZC1Wq5deUcs0tGJXcnAK4bD1WG_XSWuZUOq4opHtTAsiEpVXSoqLfxM4a7eg0AsAqr3jjEjujsJy_s8IJJMXGDR2Uwsc1p2WHuemrYM-uBlMbFaFl_lHzZyy1x2Fbhk_XEyO1eA7ZbCx1nxG9zHch4IoZPAjVRTjP3Nf9ISr4ZQtxkwazXHJh4qCv_80qpJ5jpNfn_7qTV53ly3dr" alt="Deenanath Wellness Centre reception lobby" class="hospital-card-img">
+                <div class="hospital-card-body">
+                  <div class="flex-between">
+                    <div>
+                      <h3 class="headline-sm">Deenanath Wellness Centre</h3>
+                      <p class="body-sm">Erandwane, Pune · 2.5 km away</p>
+                    </div>
+                    <span class="badge badge-success tabular-nums">4.7 ★ (248)</span>
+                  </div>
+                  <div class="flex-row">
+                    <span class="badge badge-info tabular-nums">
+                      <span class="material-symbols-outlined" style="font-size:14px;">schedule</span>
+                      Est. wait: ~35 mins (Updated 45 mins ago)
+                    </span>
+                    <span class="badge badge-neutral">OPD &amp; Daycare</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="body-sm">General Medicine · Dermatology · ENT</span>
+                <a href="hospital.html?id=hosp-deenanath" class="btn btn-primary btn-sm">View Hospital</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="band-cream section-pad">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="headline-lg">Popular medical specializations</h2>
+              <p class="body-md mt-sm">Jump directly to commonly sought specialists in your area.</p>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <a href="search.html?type=doctors&q=Cardiologist" class="spec-tile"><span class="material-symbols-outlined">cardiology</span><span>Cardiology</span></a>
+            <a href="search.html?type=doctors&q=Pediatrician" class="spec-tile"><span class="material-symbols-outlined">child_care</span><span>Pediatrics</span></a>
+            <a href="search.html?type=hospitals&q=Dermatology" class="spec-tile"><span class="material-symbols-outlined">dermatology</span><span>Dermatology</span></a>
+            <a href="search.html?type=hospitals&q=Orthopedics" class="spec-tile"><span class="material-symbols-outlined">orthopedics</span><span>Orthopedics</span></a>
+            <a href="search.html?type=doctors&q=General" class="spec-tile"><span class="material-symbols-outlined">medical_services</span><span>General Care</span></a>
+            <a href="search.html?type=hospitals" class="spec-tile"><span class="material-symbols-outlined">visibility</span><span>Eye Care</span></a>
+            <a href="search.html?type=hospitals" class="spec-tile"><span class="material-symbols-outlined">dentistry</span><span>Dental Care</span></a>
+            <a href="search.html?type=doctors" class="spec-tile"><span class="material-symbols-outlined">psychology</span><span>Mental Care</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section id="medicine-comparison" class="section-pad">
+        <div class="container">
+          <div class="card" style="padding:28px;">
+            <div class="grid-2" style="align-items:start;">
+              <div class="flex-col">
+                <span class="badge badge-success" style="align-self:flex-start;">Supporting Feature</span>
+                <h2 class="headline-lg">Compare local medicine prices</h2>
+                <p class="body-md">
+                  Check store-reported prices and availability across nearby pharmacies—always matching exact formulation, strength, and pack size.
+                </p>
+                <div class="alert-banner alert-warning" style="margin-bottom:0;">
+                  <strong>Medical Disclaimer:</strong> Prices and stock are simulated for demonstration and may change. Never alter prescribed medicines without consulting a qualified healthcare professional.
+                </div>
+                <a href="medicine-comparison.html" class="btn btn-primary" style="align-self:flex-start;">Open Medicine Comparison</a>
+              </div>
+
+              <div class="flex-col">
+                <div class="flex-between" style="padding-bottom:10px;border-bottom:1px solid var(--border-light);">
+                  <div>
+                    <h3 class="title-lg">Metformin 500mg</h3>
+                    <p class="body-sm">Tablet · Strip of 15 · Matching formulation only</p>
+                  </div>
+                  <span class="label-sm" style="color:var(--text-muted);">Pune · 3 local stores</span>
+                </div>
+
+                <div class="card-mint flex-between" style="padding:14px;">
+                  <div>
+                    <div class="flex-row" style="gap:6px;">
+                      <span class="title-md">Arogya Seva Medicals</span>
+                      <span class="badge badge-primary">Lowest Reported</span>
+                    </div>
+                    <p class="body-sm mt-sm">1.1 km · In Stock (Reported 2 hrs ago)</p>
+                  </div>
+                  <span class="headline-sm tabular-nums">₹28.50</span>
+                </div>
+
+                <div class="card flex-between" style="padding:14px;box-shadow:none;background:var(--surface);">
+                  <div>
+                    <span class="title-md">Kothrud Jan Aushadhi Kendra</span>
+                    <p class="body-sm mt-sm">1.8 km · In Stock (Reported 4 hrs ago)</p>
+                  </div>
+                  <span class="headline-sm tabular-nums">₹31.00</span>
+                </div>
+
+                <div class="card flex-between" style="padding:14px;box-shadow:none;background:var(--surface);">
+                  <div>
+                    <span class="title-md">Wellness Forever Pharmacy</span>
+                    <p class="body-sm mt-sm">2.2 km · Low Stock (Reported 6 hrs ago)</p>
+                  </div>
+                  <span class="headline-sm tabular-nums">₹34.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="trust" class="band-sky section-pad">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="headline-lg">Built for trust and transparency</h2>
+              <p class="body-md mt-sm">Every number, badge, and review on CareSphere tells you where it came from and when it was updated.</p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <article class="card flex-col">
+              <span class="icon-circle" style="background:var(--soft-mint);color:var(--primary);">
+                <span class="material-symbols-outlined">verified</span>
+              </span>
+              <h3 class="title-lg">1. Credential checks</h3>
+              <p class="body-md">Doctor profiles clearly separate verified medical council registrations from pending or unverified submissions.</p>
+            </article>
+
+            <article class="card flex-col">
+              <span class="icon-circle" style="background:var(--warm-cream);color:var(--text-main);">
+                <span class="material-symbols-outlined">rate_review</span>
+              </span>
+              <h3 class="title-lg">2. Category-level reviews</h3>
+              <p class="body-md">Explore separate ratings for cleanliness, staff behaviour, facilities, waiting time, and billing transparency.</p>
+            </article>
+
+            <article class="card flex-col">
+              <span class="icon-circle" style="background:rgba(243,195,178,0.6);color:var(--text-main);">
+                <span class="material-symbols-outlined">flag</span>
+              </span>
+              <h3 class="title-lg">3. Report inaccuracies</h3>
+              <p class="body-md">Spot an outdated clinic timing or wrong medicine price? Flag it directly so moderators can review and update.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-pad">
+        <div class="container-narrow">
+          <h2 class="headline-lg mb-lg" style="text-align:center;">Frequently asked questions</h2>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>
+                <span>Are the doctors and hospitals on CareSphere live?</span>
+                <span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="body-md mt-md">
+                CareSphere is a frontend-only prototype built with realistic sample healthcare data. Simulated appointment slots, waiting-time estimates, and store-reported medicine prices are clearly labelled throughout the interface.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>How does credential verification work?</span>
+                <span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="body-md mt-md">
+                Each practitioner profile displays a verification badge—Verified, Pending Check, or Unverified—along with the verification source (such as State Medical Council) and review date.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>Can I compare different brands or strengths of a medicine?</span>
+                <span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="body-md mt-md">
+                To keep comparisons safe and accurate, CareSphere only compares matching medicine formulations, strengths, dosage forms, and pack sizes across local stores.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <span class="title-lg">CareSphere</span>
+            <p class="body-sm" style="max-width:420px;">
+              CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
+            </p>
+            <p class="label-sm" style="color:var(--text-muted);">CareSphere Healthcare Discovery · Demonstration data only.</p>
+          </div>
+
+          <div class="footer-col">
+            <h3 class="label-lg">Discover</h3>
+            <a href="search.html?type=doctors" class="footer-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="footer-link">Hospitals</a>
+            <a href="finder.html" class="footer-link">Personalized Care Finder</a>
+            <a href="compare.html" class="footer-link">Healthcare Comparison</a>
+            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
+          </div>
+
+          <div class="footer-col">
+            <h3 class="label-lg">Trust &amp; Access</h3>
+            <a href="index.html#trust" class="footer-link">Verification Standards</a>
+            <a href="login.html" class="footer-link">Patient Login</a>
+            <a href="profile.html" class="footer-link">User Dashboard</a>
+            <a href="admin-login.html" class="footer-link">Admin Portal</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("hero-search-input");
+      const locationSelect = document.getElementById("hero-location");
+      const suggestions = document.querySelectorAll(".search-suggestion");
+
+      for (let i = 0; i < suggestions.length; i++) {
+        suggestions[i].addEventListener("click", function () {
+          const query = this.getAttribute("data-suggestion") || "";
+          if (query.toLowerCase().indexOf("metformin") !== -1) {
+            window.location.href = "medicine-comparison.html";
+            return;
+          }
+          if (searchInput) {
+            searchInput.value = query;
+            searchInput.focus();
+          }
+        });
+      }
+
+      const searchForm = document.getElementById("hero-search-form");
+      if (searchForm) {
+        searchForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const q = searchInput ? searchInput.value.trim() : "";
+          const loc = locationSelect ? locationSelect.value : "all";
+          if (q.toLowerCase().indexOf("metformin") !== -1 || q.toLowerCase().indexOf("paracetamol") !== -1) {
+            window.location.href = "medicine-comparison.html?q=" + encodeURIComponent(q);
+            return;
+          }
+          window.location.href = "search.html?q=" + encodeURIComponent(q) + "&loc=" + encodeURIComponent(loc);
+        });
+      }
+
+      function syncHomepageCity() {
+        const cityObj = getActiveCityObject();
+        const city = cityObj.name;
+        const cityProviders = getProvidersForSelectedCity();
+        const docs = cityProviders.filter(function (p) { return p.category === "doctors"; }).slice(0, 3);
+        const hosps = cityProviders.filter(function (p) { return p.category === "hospitals"; }).slice(0, 2);
+
+        if (locationSelect) {
+          locationSelect.innerHTML = '<option value="all">All ' + city + '</option>';
+          const locs = cityObj.localities || [];
+          for (let i = 0; i < locs.length; i++) {
+            const opt = document.createElement("option");
+            opt.value = locs[i].toLowerCase().replace(/\s+/g, "-");
+            opt.textContent = locs[i] + ", " + city;
+            locationSelect.appendChild(opt);
+          }
+        }
+
+        const docSub = document.getElementById("home-doctors-sub");
+        const docGrid = document.getElementById("home-doctors-grid");
+        const docEmpty = document.getElementById("home-doctors-empty");
+        const docEmptyTitle = document.getElementById("home-doctors-empty-title");
+        const hospGrid = document.getElementById("home-hospitals-grid");
+
+        if (docSub) {
+          docSub.textContent = "Fictional demo practitioners in " + city + " with clear verification labels.";
+        }
+        if (docEmptyTitle) {
+          docEmptyTitle.textContent = "No sample healthcare listings for " + city + " yet";
+        }
+
+        const hasData = cityProviders.length > 0;
+        if (docGrid) docGrid.classList.toggle("hidden", !hasData);
+        if (docEmpty) docEmpty.classList.toggle("hidden", hasData);
+        if (hospGrid) hospGrid.classList.toggle("hidden", !hasData);
+
+        if (hasData && docGrid) {
+          docGrid.innerHTML = "";
+          for (let i = 0; i < docs.length; i++) {
+            const d = docs[i];
+            const card = document.createElement("article");
+            card.className = "card flex-col";
+            card.style.justifyContent = "space-between";
+            card.innerHTML =
+              '<div class="flex-col">' +
+                '<div class="flex-row" style="align-items:flex-start;flex-wrap:nowrap;">' +
+                  '<img src="' + d.image + '" alt="' + d.name + '" class="doctor-thumb">' +
+                  '<div style="flex:1;min-width:0;">' +
+                    '<div class="flex-between" style="gap:4px;">' +
+                      '<span class="badge ' + (d.verified ? "badge-success" : "badge-warning") + '">' + d.verificationLabel + '</span>' +
+                      '<span class="label-sm tabular-nums">' + d.rating + ' ★ (' + d.reviewCount + ')</span>' +
+                    '</div>' +
+                    '<h3 class="title-lg mt-sm">' + d.name + '</h3>' +
+                    '<p class="body-sm">' + d.subtitle + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<p class="body-md">' + d.locality + ' (' + d.distanceKm + ' km straight-line)</p>' +
+              '</div>' +
+              '<div class="flex-between pt-md border-top">' +
+                '<div><span class="label-sm" style="color:var(--text-muted);display:block;">Consultation</span><span class="title-md tabular-nums">₹' + d.price + '</span></div>' +
+                '<a href="' + d.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
+              '</div>';
+            docGrid.appendChild(card);
+          }
+        }
+
+        if (hasData && hospGrid) {
+          hospGrid.innerHTML = "";
+          for (let i = 0; i < hosps.length; i++) {
+            const h = hosps[i];
+            const card = document.createElement("article");
+            card.className = "card hospital-card";
+            card.innerHTML =
+              '<div>' +
+                '<img src="' + h.image + '" alt="' + h.name + '" class="hospital-card-img">' +
+                '<div class="hospital-card-body">' +
+                  '<div class="flex-between">' +
+                    '<div><h3 class="headline-sm">' + h.name + '</h3><p class="body-sm">' + h.locality + ' · ' + h.distanceKm + ' km (straight-line)</p></div>' +
+                    '<span class="badge badge-success tabular-nums">' + h.rating + ' ★ (' + h.reviewCount + ')</span>' +
+                  '</div>' +
+                  '<div class="flex-row">' +
+                    '<span class="badge badge-info tabular-nums"><span class="material-symbols-outlined" style="font-size:14px;">schedule</span>Est. wait: ' + h.waitLabel + '</span>' +
+                    '<span class="badge badge-neutral">Fictional Demo</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-footer">' +
+                '<span class="body-sm">' + h.treatmentTypes.slice(0, 3).join(" · ") + '</span>' +
+                '<a href="' + h.detailPage + '" class="btn btn-primary btn-sm">View Hospital</a>' +
+              '</div>';
+            hospGrid.appendChild(card);
+          }
+        }
+      }
+
+      const switchBtn = document.getElementById("home-switch-pune-btn");
+      if (switchBtn) {
+        switchBtn.addEventListener("click", function () {
+          saveCityObject(INDIAN_CITIES[0]);
+          handleCitySelected(INDIAN_CITIES[0]);
+        });
+      }
+
+      window.addEventListener("caresphere:citychange", syncHomepageCity);
+      syncHomepageCity();
+    });
+  </script>
+</body>
+</html>

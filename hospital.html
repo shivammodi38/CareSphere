@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Details — CareSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="index.html" class="brand-link">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+                  <path d="M12 8v6M9 11h6"></path>
+                </svg>
+              </span>
+              <span class="title-lg">CareSphere</span>
+            </a>
+            <div class="location-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <select id="nav-location" aria-label="Select city" class="location-select">
+                <option value="pune">Pune, MH</option>
+                <option value="bengaluru">Bengaluru, KA</option>
+                <option value="mumbai">Mumbai, MH</option>
+                <option value="delhi">New Delhi, DL</option>
+              </select>
+            </div>
+          </div>
+
+          <nav aria-label="Primary navigation" class="nav-links">
+            <a href="search.html?type=doctors" class="nav-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="nav-link active">Hospitals</a>
+            <a href="finder.html" class="nav-link">Care Finder</a>
+            <a href="compare.html" class="nav-link">Compare Care</a>
+            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+          </nav>
+
+          <div class="header-actions">
+            <div id="header-auth-area" class="header-auth-links">
+              <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+              <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+            <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="mobile-menu-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+          <a href="search.html?type=doctors" class="mobile-nav-link">Find Doctors</a>
+          <a href="search.html?type=hospitals" class="mobile-nav-link active">Hospitals</a>
+          <a href="finder.html" class="mobile-nav-link">Personalized Care Finder</a>
+          <a href="compare.html" class="mobile-nav-link">Healthcare Comparison</a>
+          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="container mt-lg">
+        <nav aria-label="Breadcrumb" class="breadcrumb mb-lg">
+          <a href="index.html">Home</a>
+          <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+          <a href="search.html?type=hospitals">Hospitals</a>
+          <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+          <span id="hosp-breadcrumb-name" style="color:var(--text-main);font-weight:600;">Sahyadri Community Hospital</span>
+        </nav>
+
+        <div class="gallery-grid mb-lg">
+          <img id="hosp-main-img" src="https://lh3.googleusercontent.com/aida/ALJJyrDvuYXGhxLVWltDtC1rH7CNkbKq04MX2QA1FRBqplEDGts7Jy2-q0Siv2UKmYy3zb5w4bYsSO_N9RjQHG7r96-r0rnLwYWYWvqkxDCS7EjviI6U6fLcvNXKk8pF7wpisC7g9cUagPwNx3g6aYBKBxgkJBf6-nTleviRzgZPHiyDHSLU-xi8mOT3ggcv2KqTDugjBrzkV4TKz_pLQwg4y9woVjDoiFoN8LwXtn1ke0igXunzUpAxEbAqfPJVvg" alt="Hospital exterior" class="gallery-main-img">
+          <div class="gallery-side">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCv9dSAW2tKtAPRNWfp0LItSZZn6PTvjiJoEr2ZC1Wq5deUcs0tGJXcnAK4bD1WG_XSWuZUOq4opHtTAsiEpVXSoqLfxM4a7eg0AsAqr3jjEjujsJy_s8IJJMXGDR2Uwsc1p2WHuemrYM-uBlMbFaFl_lHzZyy1x2Fbhk_XEyO1eA7ZbCx1nxG9zHch4IoZPAjVRTjP3Nf9ISr4ZQtxkwazXHJh4qCv_80qpJ5jpNfn_7qTV53ly3dr" alt="Hospital reception lobby">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAXpqqrwIjCx90e9FrBf_hdAvzCKMhFYrUXdvrVJRamS2PlPW-DG0ks6mFPNbYAzPOUBTMP6B6U5IxoraSrYgonDaSvSF81BJD07SO61bb1tZIhqI3tlG63sicQM807NT82qCisqDqTkSnJPC-Fs4aKHIhnvjLqOoEFpn7ZWyVIwjfV7zHbr11RcSF9-WaRLF-jkfc12lPVUi7iZyupc-3oicYHg_4i-ez6ONNI7MYEiYtVMVNe81u-" alt="Outpatient consultation corridor">
+          </div>
+        </div>
+
+        <div class="card mb-lg">
+          <div class="flex-between" style="align-items:flex-start;">
+            <div class="flex-col" style="gap:8px;">
+              <div class="flex-row">
+                <span id="hosp-rating" class="badge badge-success tabular-nums">4.6 ★ (310 patient reviews)</span>
+                <span id="hosp-wait" class="badge badge-info tabular-nums">Reported wait: ~20 mins · Updated 1 hr ago</span>
+              </div>
+              <h1 id="hosp-name" class="headline-lg">Sahyadri Community Hospital</h1>
+              <p id="hosp-meta" class="body-md">Karve Road, Kothrud, Pune · Open 24×7 · +91 20 6721 4400 (Demo)</p>
+            </div>
+            <div class="flex-row">
+              <button type="button" id="hosp-appt-btn" class="btn btn-primary">Request Appointment</button>
+              <button type="button" id="hosp-review-btn" class="btn btn-outline">Write a Review</button>
+              <button type="button" id="hosp-compare-btn" class="btn btn-outline">Add to Compare</button>
+              <button type="button" id="hosp-report-btn" class="btn btn-ghost">Report a Concern</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container section-pad" style="padding-top:16px;">
+        <div role="tablist" aria-label="Hospital sections" class="tabs-bar">
+          <button type="button" role="tab" aria-selected="true" data-panel="overview" class="tab-btn active hosp-tab">Overview</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="doctors" class="tab-btn hosp-tab">Doctors</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="facilities" class="tab-btn hosp-tab">Facilities</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="reviews" class="tab-btn hosp-tab">Reviews</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="location" class="tab-btn hosp-tab">Location</button>
+        </div>
+
+        <div id="panel-overview" class="hosp-panel detail-layout">
+          <div class="flex-col" style="gap:20px;">
+            <div class="card-cream">
+              <h2 class="headline-sm mb-md">About the hospital</h2>
+              <p class="body-md">
+                Serves families, students, and senior citizens in Pune with general medicine, cardiology, orthopedics, pediatrics, and 24×7 emergency care. Waiting times and category scores below are compiled from simulated patient feedback.
+              </p>
+            </div>
+            <div class="card-mint">
+              <h3 class="title-lg mb-md">Departments</h3>
+              <div id="hosp-depts" class="flex-row"></div>
+            </div>
+          </div>
+
+          <div class="card flex-col">
+            <h2 class="title-lg">Structured Patient Ratings</h2>
+            <div class="flex-col" style="gap:10px;">
+              <div class="flex-between body-sm"><span>Cleanliness</span><strong class="tabular-nums">4.7 / 5.0</strong></div>
+              <div class="rating-track"><div class="rating-fill" style="width:94%;"></div></div>
+
+              <div class="flex-between body-sm"><span>Staff behaviour</span><strong class="tabular-nums">4.6 / 5.0</strong></div>
+              <div class="rating-track"><div class="rating-fill" style="width:92%;"></div></div>
+
+              <div class="flex-between body-sm"><span>Facilities</span><strong class="tabular-nums">4.5 / 5.0</strong></div>
+              <div class="rating-track"><div class="rating-fill" style="width:90%;"></div></div>
+
+              <div class="flex-between body-sm"><span>Waiting time</span><strong class="tabular-nums">4.2 / 5.0</strong></div>
+              <div class="rating-track"><div class="rating-fill" style="width:84%;"></div></div>
+
+              <div class="flex-between body-sm"><span>Billing transparency</span><strong class="tabular-nums">4.4 / 5.0</strong></div>
+              <div class="rating-track"><div class="rating-fill" style="width:88%;"></div></div>
+
+              <div class="flex-between pt-md border-top">
+                <span class="title-md">Overall experience</span>
+                <span class="title-lg tabular-nums">4.6 / 5.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-doctors" class="hosp-panel grid-2 hidden">
+          <article class="card flex-between">
+            <div class="flex-row">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBzYao7FxtJYmgPAlveuW2RG-Ez_3ku3Apzu7k4hVHHhq6OO3nk34kFeBfUA7T37tguZ0Y-JquOjmRYj8XyI39qILlIsQI8St9_WLArf6qEUrwLU7AOVGHqkParrjJY4xNN_7R6AxFMJYucBaf09_4uekbI2jMkGVHCMZFqsaV-Ad-24ZEJ6xezL5KwmkvxILy5HJ3OQSHyceOwowQQk5_lHmmArDmXDDSKdEyrPLZDCCKXlBsgGS7f" alt="Dr. Ananya Deshmukh" class="doctor-thumb">
+              <div>
+                <h3 class="title-lg">Dr. Ananya Deshmukh</h3>
+                <p class="body-sm">General Physician · 4.8 ★</p>
+              </div>
+            </div>
+            <a href="doctor.html?id=doc-ananya" class="btn btn-primary btn-sm">View Profile</a>
+          </article>
+
+          <article class="card flex-between">
+            <div class="flex-row">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBshuk-sXgwF07OPXDsjWX2oE7tDE3i7uEon3FdFm7LRhHR3lUfAJWrkYM3EdB52ITcpjeglzCYGwtUjGJw5m6pjOFx_i23Hds-Zlg3BI6VO_QNOPWmj34pQR7P4h3s5HMrrahxXOTvsxRAIyVtGh3tsKU9YqeGajTmTwdkvossd7NQox2DWlAuuOptRwQ91sc0G-ZpQI4y75ccLrZiN-tQlvNI2X63Ey9JlEwp6xf9PETMZ-S5cQ" alt="Dr. Rohan Kulkarni" class="doctor-thumb">
+              <div>
+                <h3 class="title-lg">Dr. Rohan Kulkarni</h3>
+                <p class="body-sm">Cardiologist · 4.9 ★</p>
+              </div>
+            </div>
+            <a href="doctor.html?id=doc-rohan" class="btn btn-primary btn-sm">View Profile</a>
+          </article>
+        </div>
+
+        <div id="panel-facilities" class="hosp-panel grid-3 hidden">
+          <div class="card-mint">
+            <h3 class="title-lg">24×7 Pharmacy &amp; Lab</h3>
+            <p class="body-sm mt-sm">In-house diagnostic sample collection and essential medicines.</p>
+          </div>
+          <div class="card-cream">
+            <h3 class="title-lg">Wheelchair Accessibility</h3>
+            <p class="body-sm mt-sm">Ramps, wide elevators, and ground-floor senior citizen desk.</p>
+          </div>
+          <div class="card-sky">
+            <h3 class="title-lg">Cashless Insurance Desk</h3>
+            <p class="body-sm mt-sm">Dedicated billing counselling desk for transparent estimates.</p>
+          </div>
+        </div>
+
+        <div id="panel-reviews" class="hosp-panel flex-col hidden">
+          <article class="card">
+            <div class="flex-between mb-md">
+              <span class="title-md">Meenakshi Kulkarni</span>
+              <span class="label-sm tabular-nums" style="color:var(--text-muted);">4.8 ★ · 1 week ago</span>
+            </div>
+            <p class="body-md">Clean waiting area and clear billing breakdown before discharge. Nursing staff was very polite.</p>
+          </article>
+          <article class="card">
+            <div class="flex-between mb-md">
+              <span class="title-md">Rohan Patwardhan</span>
+              <span class="label-sm tabular-nums" style="color:var(--text-muted);">4.4 ★ · 3 weeks ago</span>
+            </div>
+            <p class="body-md">OPD waiting time was about 20 minutes on a weekday morning. Easy parking nearby.</p>
+          </article>
+        </div>
+
+        <div id="panel-location" class="hosp-panel card-mint hidden">
+          <h2 id="hosp-address-title" class="title-lg">Karve Road, Kothrud, Pune 411038</h2>
+          <p class="body-md mt-sm mb-md">200m from Ideal Colony Metro Station · Demonstration map preview.</p>
+          <div class="card flex-between" style="box-shadow:none;">
+            <span class="label-md">Pune Map Pin (18.5074° N, 73.8077° E)</span>
+            <span class="badge badge-success">Demo Map</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <span class="title-lg">CareSphere</span>
+            <p class="body-sm" style="max-width:420px;">
+              CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
+            </p>
+            <p class="label-sm" style="color:var(--text-muted);">CareSphere Healthcare Discovery · Demonstration data only.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Discover</h3>
+            <a href="search.html?type=doctors" class="footer-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="footer-link">Hospitals</a>
+            <a href="finder.html" class="footer-link">Personalized Care Finder</a>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Trust &amp; Access</h3>
+            <a href="compare.html" class="footer-link">Healthcare Comparison</a>
+            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
+            <a href="login.html" class="footer-link">Patient Login</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const params = new URLSearchParams(window.location.search);
+      const cityHosps = getProvidersForSelectedCity().filter(function (p) { return p.category === "hospitals"; });
+      const fallbackId = cityHosps.length > 0 ? cityHosps[0].id : "pune-hosp-1";
+      const hosp = getProviderById(params.get("id") || fallbackId);
+
+      document.getElementById("hosp-breadcrumb-name").textContent = hosp.name;
+      document.getElementById("hosp-name").textContent = hosp.name;
+      document.getElementById("hosp-main-img").src = hosp.image;
+      document.getElementById("hosp-rating").textContent = hosp.rating + " ★ (" + hosp.reviewCount + " patient reviews)";
+      document.getElementById("hosp-wait").textContent = "Reported wait: " + hosp.waitLabel + " · Updated 1 hr ago";
+      document.getElementById("hosp-meta").textContent = hosp.locality + " · " + hosp.distanceKm + " km (straight-line) · " + hosp.hours + " · " + hosp.phone;
+      document.getElementById("hosp-address-title").textContent = hosp.locality;
+
+      const deptsEl = document.getElementById("hosp-depts");
+      for (let i = 0; i < hosp.treatmentTypes.length; i++) {
+        const span = document.createElement("span");
+        span.className = "badge badge-neutral";
+        span.style.background = "var(--surface-white)";
+        span.style.border = "1px solid var(--border-light)";
+        span.textContent = hosp.treatmentTypes[i];
+        deptsEl.appendChild(span);
+      }
+
+      const tabs = document.querySelectorAll(".hosp-tab");
+      const panels = document.querySelectorAll(".hosp-panel");
+      for (let i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener("click", function () {
+          const target = this.getAttribute("data-panel");
+          for (let j = 0; j < tabs.length; j++) {
+            const act = tabs[j] === this;
+            tabs[j].classList.toggle("active", act);
+            tabs[j].setAttribute("aria-selected", act ? "true" : "false");
+          }
+          for (let k = 0; k < panels.length; k++) {
+            panels[k].classList.toggle("hidden", panels[k].id !== "panel-" + target);
+          }
+        });
+      }
+
+      const cmpBtn = document.getElementById("hosp-compare-btn");
+      function refreshCmp() {
+        const inList = getCompareList().indexOf(hosp.id) !== -1;
+        cmpBtn.textContent = inList ? "Added to Compare" : "Add to Compare";
+        cmpBtn.className = inList ? "btn btn-soft" : "btn btn-outline";
+      }
+      cmpBtn.addEventListener("click", function () {
+        const res = toggleCompareItem(hosp.id);
+        if (res.limitReached) { alert("Maximum 3 providers can be compared at once."); return; }
+        if (res.categoryMismatch) { alert("Compare list currently holds " + res.expected + "s. Clear it on Compare Care first."); return; }
+        refreshCmp();
+        updateFloatingCompareBar();
+      });
+      refreshCmp();
+
+      document.getElementById("hosp-appt-btn").addEventListener("click", function () {
+        openAppointmentModal(hosp.name, hosp.locality, hosp.priceLabel);
+      });
+      document.getElementById("hosp-review-btn").addEventListener("click", function () {
+        openReviewModal(hosp.name, hosp.subtitle + " · " + hosp.locality);
+      });
+      document.getElementById("hosp-report-btn").addEventListener("click", function () {
+        openReportModal(hosp.name + " · " + hosp.locality);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Healthcare Comparison — CareSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="index.html" class="brand-link">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+                  <path d="M12 8v6M9 11h6"></path>
+                </svg>
+              </span>
+              <span class="title-lg">CareSphere</span>
+            </a>
+            <div class="location-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <select id="nav-location" aria-label="Select city" class="location-select">
+                <option value="pune">Pune, MH</option>
+                <option value="bengaluru">Bengaluru, KA</option>
+                <option value="mumbai">Mumbai, MH</option>
+                <option value="delhi">New Delhi, DL</option>
+              </select>
+            </div>
+          </div>
+
+          <nav aria-label="Primary navigation" class="nav-links">
+            <a href="search.html?type=doctors" class="nav-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="nav-link">Hospitals</a>
+            <a href="finder.html" class="nav-link">Care Finder</a>
+            <a href="compare.html" class="nav-link active" aria-current="page">Compare Care</a>
+            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+          </nav>
+
+          <div class="header-actions">
+            <div id="header-auth-area" class="header-auth-links">
+              <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+              <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+            <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="mobile-menu-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+          <a href="search.html?type=doctors" class="mobile-nav-link">Find Doctors</a>
+          <a href="search.html?type=hospitals" class="mobile-nav-link">Hospitals</a>
+          <a href="finder.html" class="mobile-nav-link">Personalized Care Finder</a>
+          <a href="compare.html" class="mobile-nav-link active">Healthcare Comparison</a>
+          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="band-cream" style="padding:28px 0;">
+        <div class="container">
+          <nav aria-label="Breadcrumb" class="breadcrumb mb-md">
+            <a href="index.html">Home</a>
+            <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+            <span style="color:var(--text-main);font-weight:600;">Healthcare Comparison</span>
+          </nav>
+          <span class="badge badge-success mb-md">Side-by-Side Comparison · 2 to 3 Same-Category Providers</span>
+          <h1 class="headline-lg">Compare Healthcare Providers</h1>
+          <p class="body-md mt-sm" style="max-width:65ch;">
+            Select 2 or 3 doctors, hospitals, diagnostic centres, or medical stores from the same category. Modify your priorities to see how each provider aligns with your preferences. Not a clinical recommendation.
+          </p>
+        </div>
+      </section>
+
+      <section class="section-pad">
+        <div class="container flex-col" style="gap:24px;">
+          <div class="card" style="background:var(--surface-container);">
+            <div class="grid-3" style="align-items:end;">
+              <div class="form-group">
+                <label for="cmp-category" class="form-label">1. Category</label>
+                <select id="cmp-category" class="select-field">
+                  <option value="doctors">Doctors</option>
+                  <option value="hospitals">Hospitals</option>
+                  <option value="diagnostics">Diagnostic Centres</option>
+                  <option value="stores">Medical Stores</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="cmp-search" class="form-label">2. Search &amp; Select Provider (Max 3)</label>
+                <div class="flex-row" style="flex-wrap:nowrap;">
+                  <input id="cmp-search" type="search" placeholder="Filter provider name..." class="input-field" style="flex:1;">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cmp-add-select" class="form-label">Add from Category</label>
+                <div class="flex-row" style="flex-wrap:nowrap;">
+                  <select id="cmp-add-select" class="select-field" style="flex:1;"></select>
+                  <button type="button" id="cmp-add-btn" class="btn btn-primary btn-sm">Add</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2 mt-md pt-md border-top" style="align-items:end;">
+              <div class="form-group">
+                <label for="cmp-priority" class="form-label">Modify Your Priority</label>
+                <select id="cmp-priority" class="select-field">
+                  <option value="balanced">Balanced preference match</option>
+                  <option value="distance">Nearest distance</option>
+                  <option value="budget">Most affordable (lowest fee / price)</option>
+                  <option value="rating">Highest patient rating</option>
+                  <option value="wait">Shortest reported waiting time</option>
+                </select>
+              </div>
+
+              <div class="flex-between">
+                <label class="form-group" style="flex:1;">
+                  <span class="form-label">Target max fee / price (₹)</span>
+                  <input id="cmp-budget" type="number" min="20" step="50" value="800" class="input-field">
+                </label>
+                <button type="button" id="cmp-clear-btn" class="btn btn-outline btn-sm" style="margin-top:22px;">Clear Selection</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="cmp-cards-grid" class="grid-3"></div>
+
+          <div id="cmp-empty" class="card-cream hidden" style="text-align:center;padding:36px;">
+            <h2 class="headline-sm">Select at least 2 providers to compare</h2>
+            <p class="body-md mt-sm">Use the dropdown above or click "Add to Compare" on any Search Results or Detail page.</p>
+            <a href="search.html" class="btn btn-primary mt-md">Browse Providers</a>
+          </div>
+
+          <div id="cmp-table-section" class="flex-col hidden" style="gap:16px;">
+            <h2 class="headline-sm">Detailed Attribute Comparison</h2>
+            <div class="table-wrap">
+              <table class="data-table" id="cmp-detail-table"></table>
+            </div>
+          </div>
+
+          <div id="cmp-summary-section" class="flex-col hidden" style="gap:14px;">
+            <h2 class="headline-sm">Comparison Summary</h2>
+            <div id="cmp-summary-grid" class="summary-5-grid"></div>
+            <div id="cmp-why-banner" class="card-mint"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <span class="title-lg">CareSphere</span>
+            <p class="body-sm" style="max-width:420px;">
+              CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
+            </p>
+            <p class="label-sm" style="color:var(--text-muted);">CareSphere Healthcare Discovery · Demonstration data only.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Discover</h3>
+            <a href="search.html?type=doctors" class="footer-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="footer-link">Hospitals</a>
+            <a href="finder.html" class="footer-link">Personalized Care Finder</a>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Trust &amp; Access</h3>
+            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
+            <a href="login.html" class="footer-link">Patient Login</a>
+            <a href="profile.html" class="footer-link">User Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const catSelect = document.getElementById("cmp-category");
+      const searchInput = document.getElementById("cmp-search");
+      const addSelect = document.getElementById("cmp-add-select");
+      const addBtn = document.getElementById("cmp-add-btn");
+      const prioritySelect = document.getElementById("cmp-priority");
+      const budgetInput = document.getElementById("cmp-budget");
+      const clearBtn = document.getElementById("cmp-clear-btn");
+
+      const cardsGrid = document.getElementById("cmp-cards-grid");
+      const emptyBox = document.getElementById("cmp-empty");
+      const tableSection = document.getElementById("cmp-table-section");
+      const detailTable = document.getElementById("cmp-detail-table");
+      const summarySection = document.getElementById("cmp-summary-section");
+      const summaryGrid = document.getElementById("cmp-summary-grid");
+      const whyBanner = document.getElementById("cmp-why-banner");
+
+      let selectedIds = getCompareList();
+      if (selectedIds.length > 0) {
+        catSelect.value = getProviderById(selectedIds[0]).category;
+      }
+
+      function populateAddDropdown() {
+        const cat = catSelect.value;
+        const q = searchInput.value.trim().toLowerCase();
+        const cityProviders = getProvidersForSelectedCity();
+        addSelect.innerHTML = "";
+        for (let i = 0; i < cityProviders.length; i++) {
+          const p = cityProviders[i];
+          if (p.category !== cat) continue;
+          if (q && p.name.toLowerCase().indexOf(q) === -1 && p.locality.toLowerCase().indexOf(q) === -1) continue;
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = p.name + " (" + p.distanceKm + " km · ₹" + p.price + ")";
+          addSelect.appendChild(opt);
+        }
+      }
+
+      function scoreProvider(p, priority, budget) {
+        let score = 0;
+        if (priority === "distance") {
+          score = 100 - p.distanceKm * 10;
+        } else if (priority === "budget") {
+          score = 1000 - p.price;
+        } else if (priority === "rating") {
+          score = p.rating * 20;
+        } else if (priority === "wait") {
+          score = 100 - p.waitMinutes;
+        } else {
+          score = p.rating * 15 - p.distanceKm * 5 - (p.waitMinutes * 0.4);
+          if (p.price <= budget) score += 20;
+          if (p.verified) score += 10;
+        }
+        return score;
+      }
+
+      function renderComparison() {
+        populateAddDropdown();
+        const cityProviders = getProvidersForSelectedCity();
+        const activeCity = getActiveCityName();
+        const cityIds = cityProviders.map(function (x) { return x.id; });
+        const items = [];
+        for (let i = 0; i < selectedIds.length; i++) {
+          if (cityIds.indexOf(selectedIds[i]) !== -1) {
+            items.push(getProviderById(selectedIds[i]));
+          }
+        }
+
+        if (cityProviders.length === 0) {
+          cardsGrid.innerHTML = "";
+          emptyBox.innerHTML =
+            '<h2 class="headline-sm">No sample comparison data for ' + activeCity + ' yet</h2>' +
+            '<p class="body-md mt-sm">Healthcare provider comparison listings are currently available for Pune in this prototype.</p>' +
+            '<div class="flex-row mt-md" style="justify-content:center;">' +
+              '<button type="button" id="cmp-switch-pune" class="btn btn-primary">Switch to Pune (Demo Data)</button>' +
+              '<button type="button" id="cmp-change-loc" class="btn btn-outline">Change Location</button>' +
+            '</div>';
+          emptyBox.classList.remove("hidden");
+          tableSection.classList.add("hidden");
+          summarySection.classList.add("hidden");
+          document.getElementById("cmp-switch-pune").addEventListener("click", function () {
+            saveCityObject(INDIAN_CITIES[0]);
+            handleCitySelected(INDIAN_CITIES[0]);
+          });
+          document.getElementById("cmp-change-loc").addEventListener("click", function () {
+            openLocationModal(handleCitySelected);
+          });
+          return;
+        }
+
+        cardsGrid.innerHTML = "";
+        for (let i = 0; i < items.length; i++) {
+          const p = items[i];
+          const card = document.createElement("article");
+          card.className = "card flex-col";
+          card.style.justifyContent = "space-between";
+          card.innerHTML =
+            '<div class="flex-col" style="gap:8px;">' +
+              '<div class="flex-between">' +
+                '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + p.verificationLabel + '</span>' +
+                '<button type="button" data-remove="' + p.id + '" class="label-sm" style="color:var(--error);">Remove</button>' +
+              '</div>' +
+              '<h3 class="title-lg">' + p.name + '</h3>' +
+              '<p class="body-sm">' + p.subtitle + '</p>' +
+              '<p class="body-sm">' + p.locality + ' · <strong>' + p.distanceKm + ' km (straight-line)</strong></p>' +
+              '<p class="title-md tabular-nums">' + p.priceLabel + '</p>' +
+            '</div>' +
+            '<a href="' + p.detailPage + '" class="btn btn-outline btn-sm mt-md">View Profile</a>';
+          cardsGrid.appendChild(card);
+        }
+
+        const remBtns = cardsGrid.querySelectorAll("[data-remove]");
+        for (let i = 0; i < remBtns.length; i++) {
+          remBtns[i].addEventListener("click", function () {
+            const id = this.getAttribute("data-remove");
+            selectedIds = selectedIds.filter(function (x) { return x !== id; });
+            writeStorageData("caresphere_compare", selectedIds);
+            function ensureCityDefaults() {
+        const cityProviders = getProvidersForSelectedCity();
+        const cityIds = cityProviders.map(function (x) { return x.id; });
+        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
+        if (selectedIds.length === 0 && cityProviders.length > 0) {
+          const cat = catSelect.value;
+          for (let i = 0; i < cityProviders.length; i++) {
+            if (cityProviders[i].category === cat && selectedIds.length < 2) {
+              selectedIds.push(cityProviders[i].id);
+            }
+          }
+          writeStorageData("caresphere_compare", selectedIds);
+        }
+      }
+
+      window.addEventListener("caresphere:citychange", function () {
+        ensureCityDefaults();
+        renderComparison();
+      });
+      ensureCityDefaults();
+      renderComparison();
+          });
+        }
+
+        if (items.length < 2) {
+          emptyBox.innerHTML =
+            '<h2 class="headline-sm">Select at least 2 providers to compare</h2>' +
+            '<p class="body-md mt-sm">Use the dropdown above or click "Add to Compare" on any Search Results or Detail page.</p>' +
+            '<a href="search.html" class="btn btn-primary mt-md">Browse Providers</a>';
+          emptyBox.classList.remove("hidden");
+          tableSection.classList.add("hidden");
+          summarySection.classList.add("hidden");
+          return;
+        }
+
+        emptyBox.classList.add("hidden");
+        tableSection.classList.remove("hidden");
+        summarySection.classList.remove("hidden");
+
+        let headerHtml = "<thead><tr><th>Attribute</th>";
+        for (let i = 0; i < items.length; i++) {
+          headerHtml += "<th>" + items[i].name + "</th>";
+        }
+        headerHtml += "</tr></thead>";
+
+        function makeRow(label, getter) {
+          let row = "<tr><td><strong>" + label + "</strong></td>";
+          for (let i = 0; i < items.length; i++) {
+            row += "<td>" + getter(items[i]) + "</td>";
+          }
+          return row + "</tr>";
+        }
+
+        detailTable.innerHTML =
+          headerHtml +
+          "<tbody>" +
+          makeRow("Category", function (p) { return p.categoryLabel; }) +
+          makeRow("Fee / Base Price", function (p) { return '<span class="tabular-nums">' + p.priceLabel + '</span>'; }) +
+          makeRow("Distance", function (p) { return '<span class="tabular-nums">' + p.distanceKm + ' km straight-line (' + p.locality + ')</span>'; }) +
+          makeRow("Patient Rating", function (p) { return '<span class="tabular-nums">' + p.rating + ' ★ (' + p.reviewCount + ' reviews)</span>'; }) +
+          makeRow("Reported Wait Time", function (p) { return p.category === "stores" ? "Counter service (~" + p.waitMinutes + " mins)" : p.waitLabel; }) +
+          makeRow("Credentials / License", function (p) { return p.verificationLabel + " (" + p.regNumber + ")"; }) +
+          makeRow("Services / Treatments", function (p) { return p.treatmentTypes.join(", "); }) +
+          makeRow("Facilities", function (p) { return p.facilities.join(", "); }) +
+          makeRow("Hours", function (p) { return p.hours; }) +
+          "</tbody>";
+
+        const priority = prioritySelect.value;
+        const budget = parseFloat(budgetInput.value) || 800;
+
+        let bestMatch = items[0];
+        let nearest = items[0];
+        let affordable = items[0];
+        let highestRated = items[0];
+        let shortestWait = items[0];
+
+        for (let i = 1; i < items.length; i++) {
+          if (scoreProvider(items[i], priority, budget) > scoreProvider(bestMatch, priority, budget)) {
+            bestMatch = items[i];
+          }
+          if (items[i].distanceKm < nearest.distanceKm) nearest = items[i];
+          if (items[i].price < affordable.price) affordable = items[i];
+          if (items[i].rating > highestRated.rating) highestRated = items[i];
+          if (items[i].waitMinutes < shortestWait.waitMinutes) shortestWait = items[i];
+        }
+
+        const waitApplicable = items[0].category !== "stores";
+        summaryGrid.innerHTML =
+          '<div class="card-mint" style="padding:14px;"><span class="label-sm">Best Preference Match</span><p class="title-md mt-sm">' + bestMatch.name + '</p></div>' +
+          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Nearest Matching</span><p class="title-md mt-sm">' + nearest.name + ' (' + nearest.distanceKm + ' km)</p></div>' +
+          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Most Affordable</span><p class="title-md mt-sm">' + affordable.name + ' (₹' + affordable.price + ')</p></div>' +
+          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Highest Patient-Rated</span><p class="title-md mt-sm">' + highestRated.name + ' (' + highestRated.rating + ' ★)</p></div>' +
+          '<div class="card" style="padding:14px;box-shadow:none;"><span class="label-sm" style="color:var(--text-muted);">Shortest Wait Time</span><p class="title-md mt-sm">' + (waitApplicable ? shortestWait.name + ' (' + shortestWait.waitLabel + ')' : 'N/A for retail stores') + '</p></div>';
+
+        whyBanner.innerHTML =
+          '<h3 class="title-md">Why ' + bestMatch.name + ' leads your selected priority</h3>' +
+          '<p class="body-sm mt-sm">Based on your current priority ("' + prioritySelect.options[prioritySelect.selectedIndex].text + '") and target fee of ₹' + budget + ', ' + bestMatch.name + ' offers ' + bestMatch.priceLabel + ', ' + bestMatch.distanceKm + ' km distance, and ' + bestMatch.rating + ' ★ rating. This is a preference summary only, not medical advice.</p>';
+      }
+
+      catSelect.addEventListener("change", function () {
+        const newCat = catSelect.value;
+        selectedIds = [];
+        for (let i = 0; i < CARE_PROVIDERS.length; i++) {
+          if (CARE_PROVIDERS[i].category === newCat && selectedIds.length < 2) {
+            selectedIds.push(CARE_PROVIDERS[i].id);
+          }
+        }
+        writeStorageData("caresphere_compare", selectedIds);
+        function ensureCityDefaults() {
+        const cityProviders = getProvidersForSelectedCity();
+        const cityIds = cityProviders.map(function (x) { return x.id; });
+        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
+        if (selectedIds.length === 0 && cityProviders.length > 0) {
+          const cat = catSelect.value;
+          for (let i = 0; i < cityProviders.length; i++) {
+            if (cityProviders[i].category === cat && selectedIds.length < 2) {
+              selectedIds.push(cityProviders[i].id);
+            }
+          }
+          writeStorageData("caresphere_compare", selectedIds);
+        }
+      }
+
+      window.addEventListener("caresphere:citychange", function () {
+        ensureCityDefaults();
+        renderComparison();
+      });
+      ensureCityDefaults();
+      renderComparison();
+      });
+
+      searchInput.addEventListener("input", populateAddDropdown);
+
+      addBtn.addEventListener("click", function () {
+        const val = addSelect.value;
+        if (!val) return;
+        if (selectedIds.indexOf(val) !== -1) {
+          alert("This provider is already in the comparison.");
+          return;
+        }
+        if (selectedIds.length >= 3) {
+          alert("You can compare up to 3 providers at a time. Remove one first.");
+          return;
+        }
+        selectedIds.push(val);
+        writeStorageData("caresphere_compare", selectedIds);
+        function ensureCityDefaults() {
+        const cityProviders = getProvidersForSelectedCity();
+        const cityIds = cityProviders.map(function (x) { return x.id; });
+        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
+        if (selectedIds.length === 0 && cityProviders.length > 0) {
+          const cat = catSelect.value;
+          for (let i = 0; i < cityProviders.length; i++) {
+            if (cityProviders[i].category === cat && selectedIds.length < 2) {
+              selectedIds.push(cityProviders[i].id);
+            }
+          }
+          writeStorageData("caresphere_compare", selectedIds);
+        }
+      }
+
+      window.addEventListener("caresphere:citychange", function () {
+        ensureCityDefaults();
+        renderComparison();
+      });
+      ensureCityDefaults();
+      renderComparison();
+      });
+
+      prioritySelect.addEventListener("change", renderComparison);
+      budgetInput.addEventListener("input", renderComparison);
+
+      clearBtn.addEventListener("click", function () {
+        selectedIds = [];
+        writeStorageData("caresphere_compare", selectedIds);
+        function ensureCityDefaults() {
+        const cityProviders = getProvidersForSelectedCity();
+        const cityIds = cityProviders.map(function (x) { return x.id; });
+        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
+        if (selectedIds.length === 0 && cityProviders.length > 0) {
+          const cat = catSelect.value;
+          for (let i = 0; i < cityProviders.length; i++) {
+            if (cityProviders[i].category === cat && selectedIds.length < 2) {
+              selectedIds.push(cityProviders[i].id);
+            }
+          }
+          writeStorageData("caresphere_compare", selectedIds);
+        }
+      }
+
+      window.addEventListener("caresphere:citychange", function () {
+        ensureCityDefaults();
+        renderComparison();
+      });
+      ensureCityDefaults();
+      renderComparison();
+      });
+
+      function ensureCityDefaults() {
+        const cityProviders = getProvidersForSelectedCity();
+        const cityIds = cityProviders.map(function (x) { return x.id; });
+        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
+        if (selectedIds.length === 0 && cityProviders.length > 0) {
+          const cat = catSelect.value;
+          for (let i = 0; i < cityProviders.length; i++) {
+            if (cityProviders[i].category === cat && selectedIds.length < 2) {
+              selectedIds.push(cityProviders[i].id);
+            }
+          }
+          writeStorageData("caresphere_compare", selectedIds);
+        }
+      }
+
+      window.addEventListener("caresphere:citychange", function () {
+        ensureCityDefaults();
+        renderComparison();
+      });
+      ensureCityDefaults();
+      renderComparison();
+    });
+  </script>
+</body>
+</html>

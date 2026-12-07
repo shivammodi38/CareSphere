@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Healthcare Search Results — CareSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="index.html" class="brand-link">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+                  <path d="M12 8v6M9 11h6"></path>
+                </svg>
+              </span>
+              <span class="title-lg">CareSphere</span>
+            </a>
+            <div class="location-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <select id="nav-location" aria-label="Select city" class="location-select">
+                <option value="pune">Pune, MH</option>
+                <option value="bengaluru">Bengaluru, KA</option>
+                <option value="mumbai">Mumbai, MH</option>
+                <option value="delhi">New Delhi, DL</option>
+              </select>
+            </div>
+          </div>
+
+          <nav aria-label="Primary navigation" class="nav-links">
+            <a href="search.html?type=doctors" class="nav-link active" aria-current="page">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="nav-link">Hospitals</a>
+            <a href="finder.html" class="nav-link">Care Finder</a>
+            <a href="compare.html" class="nav-link">Compare Care</a>
+            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+          </nav>
+
+          <div class="header-actions">
+            <div id="header-auth-area" class="header-auth-links">
+              <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+              <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+            <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="mobile-menu-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+          <a href="search.html?type=doctors" class="mobile-nav-link active">Find Doctors</a>
+          <a href="search.html?type=hospitals" class="mobile-nav-link">Hospitals</a>
+          <a href="finder.html" class="mobile-nav-link">Personalized Care Finder</a>
+          <a href="compare.html" class="mobile-nav-link">Healthcare Comparison</a>
+          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="band-cream" style="padding:24px 0;">
+        <div class="container flex-col" style="gap:16px;">
+          <nav aria-label="Breadcrumb" class="breadcrumb">
+            <a href="index.html">Home</a>
+            <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+            <span style="color:var(--text-main);font-weight:600;">Search Results</span>
+            <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+            <span>Pune, Maharashtra</span>
+          </nav>
+
+          <form id="results-search-form" class="search-bar">
+            <div class="search-bar-loc">
+              <span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">location_on</span>
+              <select id="search-location" aria-label="Select neighbourhood">
+                <option value="all">All Pune</option>
+                <option value="kothrud">Kothrud, Pune</option>
+                <option value="erandwane">Erandwane, Pune</option>
+                <option value="aundh">Aundh, Pune</option>
+                <option value="shivajinagar">Shivajinagar, Pune</option>
+              </select>
+            </div>
+            <div class="search-bar-input-wrap">
+              <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">search</span>
+              <input id="results-search-input" type="search" aria-label="Search providers" placeholder="Search doctors, hospitals, tests, or pharmacies...">
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+
+          <div role="tablist" aria-label="Healthcare categories" class="flex-row">
+            <button type="button" role="tab" aria-selected="true" data-tab="doctors" class="tab-btn active category-tab">
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">stethoscope</span>
+              <span>Doctors (3)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="hospitals" class="tab-btn category-tab">
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">local_hospital</span>
+              <span>Hospitals (3)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="diagnostics" class="tab-btn category-tab">
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">biotech</span>
+              <span>Diagnostics (2)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="stores" class="tab-btn category-tab">
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">storefront</span>
+              <span>Medical Stores (2)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-pad">
+        <div class="container">
+          <div class="search-layout">
+            <aside aria-label="Search filters" class="filter-sidebar">
+              <div class="flex-between" style="padding-bottom:12px;border-bottom:1px solid var(--border-light);">
+                <h2 class="title-lg">Filters</h2>
+                <button type="button" id="clear-filters-btn" class="label-md" style="color:var(--primary);">Clear all</button>
+              </div>
+
+              <div class="filter-group">
+                <span class="label-lg">Distance</span>
+                <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="all" checked><span>Any distance</span></label>
+                <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="2"><span>Within 2 km</span></label>
+                <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="5"><span>Within 5 km</span></label>
+              </div>
+
+              <div class="filter-group">
+                <span class="label-lg">Patient Rating</span>
+                <label class="check-row"><input type="radio" name="rating" class="filter-rating" value="0" checked><span>All ratings</span></label>
+                <label class="check-row"><input type="radio" name="rating" class="filter-rating" value="4.8"><span>4.8 ★ &amp; above</span></label>
+                <label class="check-row"><input type="radio" name="rating" class="filter-rating" value="4.5"><span>4.5 ★ &amp; above</span></label>
+              </div>
+
+              <div class="filter-group">
+                <span class="label-lg">Availability &amp; Trust</span>
+                <label class="check-row"><input type="checkbox" id="filter-today"><span>Available today (Demo)</span></label>
+                <label class="check-row"><input type="checkbox" id="filter-verified"><span>Verified credentials only</span></label>
+              </div>
+            </aside>
+
+            <div class="flex-col" style="gap:18px;">
+              <div class="flex-between" style="padding-bottom:14px;border-bottom:1px solid var(--border-light);">
+                <div class="flex-row">
+                  <p id="results-count" class="title-lg tabular-nums">Showing results in Pune</p>
+                  <span class="badge badge-success">Simulated Data</span>
+                </div>
+
+                <div class="flex-row">
+                  <button id="open-mobile-filters" type="button" class="btn btn-outline btn-sm mobile-menu-btn" style="width:auto;padding:0 14px;">
+                    <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">tune</span>
+                    <span>Filters</span>
+                  </button>
+
+                  <select id="sort-select" aria-label="Sort results" class="select-field" style="width:auto;min-height:40px;border-radius:var(--radius-full);padding:4px 14px;">
+                    <option value="distance">Sort: Nearest first</option>
+                    <option value="rating">Sort: Highest rated</option>
+                    <option value="price">Sort: Lowest fee/price</option>
+                  </select>
+
+                  <div class="flex-row" style="background:var(--surface-container);padding:4px;border-radius:var(--radius-full);border:1px solid var(--border-light);gap:4px;">
+                    <button type="button" id="view-list-btn" class="btn btn-sm" style="min-height:32px;background:var(--surface-white);">List</button>
+                    <button type="button" id="view-map-btn" class="btn btn-sm" style="min-height:32px;">Map</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="map-view-panel" class="card-mint hidden">
+                <div class="flex-between mb-md">
+                  <div>
+                    <h3 class="title-lg">Demonstration Map — Pune Neighbourhoods</h3>
+                    <p class="body-sm">Interactive pin preview using sample Pune locations.</p>
+                  </div>
+                  <span class="badge badge-neutral" style="background:var(--surface-white);">Demo Map Preview</span>
+                </div>
+                <div id="map-pins-grid" class="grid-3"></div>
+              </div>
+
+              <div id="results-list" class="flex-col" style="gap:14px;"></div>
+
+              <div id="empty-state" class="card-cream hidden" style="text-align:center;padding:40px;">
+                <h3 class="headline-sm">No matching providers found</h3>
+                <p class="body-md mt-sm">Try broadening your distance filter or clearing your search query.</p>
+                <button type="button" id="empty-reset-btn" class="btn btn-primary mt-md">Clear all filters</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="mobile-filter-sheet" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 id="sheet-title" class="title-lg">Filter Results</h2>
+          <button type="button" id="close-mobile-filters" class="close-circle" aria-label="Close filters">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label class="check-row"><input type="checkbox" id="mobile-verified-only"><span>Verified credentials only</span></label>
+          <label class="check-row"><input type="checkbox" id="mobile-within-2km"><span>Within 2 km</span></label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="mobile-clear-btn" class="btn btn-outline" style="flex:1;">Clear</button>
+          <button type="button" id="mobile-apply-btn" class="btn btn-primary" style="flex:1;">Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <span class="title-lg">CareSphere</span>
+            <p class="body-sm" style="max-width:420px;">
+              CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
+            </p>
+            <p class="label-sm" style="color:var(--text-muted);">CareSphere Healthcare Discovery · Demonstration data only.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Discover</h3>
+            <a href="search.html?type=doctors" class="footer-link">Find Doctors</a>
+            <a href="search.html?type=hospitals" class="footer-link">Hospitals</a>
+            <a href="finder.html" class="footer-link">Personalized Care Finder</a>
+            <a href="compare.html" class="footer-link">Healthcare Comparison</a>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Trust &amp; Access</h3>
+            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
+            <a href="login.html" class="footer-link">Patient Login</a>
+            <a href="admin-login.html" class="footer-link">Admin Portal</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const params = new URLSearchParams(window.location.search);
+      let currentTab = params.get("type") || "doctors";
+      if (["doctors", "hospitals", "diagnostics", "stores"].indexOf(currentTab) === -1) {
+        currentTab = "doctors";
+      }
+
+      const searchInput = document.getElementById("results-search-input");
+      const locSelect = document.getElementById("search-location");
+      const sortSelect = document.getElementById("sort-select");
+      const resultsList = document.getElementById("results-list");
+      const mapPinsGrid = document.getElementById("map-pins-grid");
+      const emptyState = document.getElementById("empty-state");
+      const resultsCount = document.getElementById("results-count");
+      const tabs = document.querySelectorAll(".category-tab");
+
+      function populateLocalitiesDropdown() {
+        const cityObj = getActiveCityObject();
+        const prev = locSelect.value;
+        locSelect.innerHTML = '<option value="all">All ' + cityObj.name + '</option>';
+        const locs = cityObj.localities || [];
+        for (let i = 0; i < locs.length; i++) {
+          const opt = document.createElement("option");
+          opt.value = locs[i].toLowerCase().replace(/\s+/g, "-");
+          opt.textContent = locs[i] + ", " + cityObj.name;
+          locSelect.appendChild(opt);
+        }
+        if (prev && locSelect.querySelector('option[value="' + prev + '"]')) {
+          locSelect.value = prev;
+        }
+      }
+
+      if (params.get("q") && searchInput) {
+        searchInput.value = params.get("q");
+      }
+      populateLocalitiesDropdown();
+      if (params.get("loc") && locSelect && locSelect.querySelector('option[value="' + params.get("loc") + '"]')) {
+        locSelect.value = params.get("loc");
+      }
+
+      function updateTabButtons(cityProviders) {
+        const counts = { doctors: 0, hospitals: 0, diagnostics: 0, stores: 0 };
+        if (cityProviders) {
+          for (let i = 0; i < cityProviders.length; i++) {
+            const cat = cityProviders[i].category;
+            if (typeof counts[cat] === "number") counts[cat]++;
+          }
+        }
+        const labels = { doctors: "Doctors", hospitals: "Hospitals", diagnostics: "Diagnostics", stores: "Medical Stores" };
+        for (let i = 0; i < tabs.length; i++) {
+          const tabCat = tabs[i].getAttribute("data-tab");
+          const active = tabCat === currentTab;
+          tabs[i].setAttribute("aria-selected", active ? "true" : "false");
+          tabs[i].classList.toggle("active", active);
+          const span = tabs[i].querySelector("span:last-child");
+          if (span && cityProviders) {
+            span.textContent = labels[tabCat] + " (" + counts[tabCat] + ")";
+          }
+        }
+      }
+
+      function renderResults() {
+        const distEl = document.querySelector(".filter-dist:checked");
+        const maxDist = distEl && distEl.value !== "all" ? parseFloat(distEl.value) : 999;
+        const ratingEl = document.querySelector(".filter-rating:checked");
+        const minRating = ratingEl ? parseFloat(ratingEl.value) : 0;
+        const verifiedOnly = document.getElementById("filter-verified").checked;
+        const todayOnly = document.getElementById("filter-today").checked;
+        const loc = locSelect.value;
+        const q = searchInput.value.trim().toLowerCase();
+
+        const cityProviders = getProvidersForSelectedCity();
+        const activeCity = getActiveCityName();
+        updateTabButtons(cityProviders);
+        const filtered = [];
+        for (let i = 0; i < cityProviders.length; i++) {
+          const p = cityProviders[i];
+          if (p.category !== currentTab) continue;
+          if (loc !== "all" && p.areaKey !== loc) continue;
+          if (p.distanceKm > maxDist) continue;
+          if (p.rating < minRating) continue;
+          if (verifiedOnly && !p.verified) continue;
+          if (todayOnly && !p.availableToday) continue;
+
+          const searchable = (p.name + " " + p.subtitle + " " + p.locality + " " + p.treatmentTypes.join(" ")).toLowerCase();
+          if (q && searchable.indexOf(q) === -1) continue;
+          filtered.push(p);
+        }
+
+        const sortBy = sortSelect.value;
+        filtered.sort(function (a, b) {
+          if (sortBy === "rating") return b.rating - a.rating;
+          if (sortBy === "price") return a.price - b.price;
+          return a.distanceKm - b.distanceKm;
+        });
+
+        resultsCount.textContent = "Showing " + filtered.length + " result" + (filtered.length === 1 ? "" : "s") + " in " + activeCity;
+        resultsList.innerHTML = "";
+        mapPinsGrid.innerHTML = "";
+
+        if (cityProviders.length === 0) {
+          emptyState.innerHTML =
+            '<h3 class="headline-sm">No sample healthcare listings for ' + activeCity + ' yet</h3>' +
+            '<p class="body-md mt-sm">Fictional demonstration listings are currently available for Pune, Patna, Delhi, Mumbai, Bengaluru, Hyderabad, Kolkata, Chennai, Lucknow, Ranchi, Jaipur, and Ahmedabad.</p>' +
+            '<div class="flex-row mt-md" style="justify-content:center;">' +
+              '<button type="button" id="switch-pune-btn" class="btn btn-primary">Switch to Pune (Demo Data)</button>' +
+              '<button type="button" id="change-loc-empty-btn" class="btn btn-outline">Change Location</button>' +
+            '</div>';
+          emptyState.classList.remove("hidden");
+          resultsList.classList.add("hidden");
+          document.getElementById("switch-pune-btn").addEventListener("click", function () {
+            saveCityObject(INDIAN_CITIES[0]);
+            handleCitySelected(INDIAN_CITIES[0]);
+          });
+          document.getElementById("change-loc-empty-btn").addEventListener("click", function () {
+            openLocationModal(handleCitySelected);
+          });
+          return;
+        }
+
+        if (filtered.length === 0) {
+          emptyState.innerHTML =
+            '<h3 class="headline-sm">No matching providers found</h3>' +
+            '<p class="body-md mt-sm">Try broadening your distance filter or clearing your search query.</p>' +
+            '<button type="button" id="empty-reset-btn-dyn" class="btn btn-primary mt-md">Clear all filters</button>';
+          emptyState.classList.remove("hidden");
+          resultsList.classList.add("hidden");
+          document.getElementById("empty-reset-btn-dyn").addEventListener("click", clearAll);
+          return;
+        }
+        emptyState.classList.add("hidden");
+        resultsList.classList.remove("hidden");
+
+        const compareList = getCompareList();
+        const savedList = getSavedProviders();
+
+        for (let i = 0; i < filtered.length; i++) {
+          const p = filtered[i];
+          const inCompare = compareList.indexOf(p.id) !== -1;
+          const isSaved = savedList.indexOf(p.id) !== -1;
+
+          const card = document.createElement("article");
+          card.className = "provider-card";
+          card.innerHTML =
+            '<div class="provider-card-main">' +
+              '<img src="' + p.image + '" alt="' + p.name + '" class="provider-card-img">' +
+              '<div class="flex-col" style="gap:4px;">' +
+                '<div class="flex-row" style="gap:6px;">' +
+                  '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + p.verificationLabel + '</span>' +
+                  '<span class="label-sm tabular-nums">' + p.rating + ' ★ (' + p.reviewCount + ' reviews)</span>' +
+                '</div>' +
+                '<h3 class="title-lg">' + p.name + '</h3>' +
+                '<p class="body-sm">' + p.subtitle + '</p>' +
+                '<p class="body-sm" style="color:var(--text-main);">' + p.locality + ' · ' + p.distanceKm + ' km (straight-line) · ' + p.priceLabel + ' · Wait: ' + p.waitLabel + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="provider-card-actions">' +
+              '<button type="button" data-save-id="' + p.id + '" class="btn btn-outline btn-sm save-prov-btn" aria-label="Save provider">' +
+                '<span class="material-symbols-outlined" style="font-size:18px;color:' + (isSaved ? "var(--primary)" : "var(--text-muted)") + ';">' + (isSaved ? "bookmark" : "bookmark_border") + '</span>' +
+              '</button>' +
+              '<button type="button" data-cmp-id="' + p.id + '" class="btn ' + (inCompare ? "btn-soft" : "btn-outline") + ' btn-sm cmp-prov-btn">' + (inCompare ? "In Compare" : "Add to Compare") + '</button>' +
+              '<a href="' + p.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
+            '</div>';
+          resultsList.appendChild(card);
+
+          const pin = document.createElement("a");
+          pin.href = p.detailPage;
+          pin.className = "card card-hover";
+          pin.style.boxShadow = "none";
+          pin.innerHTML =
+            '<span class="label-sm" style="color:var(--primary);">' + p.distanceKm + ' km · ' + p.rating + ' ★</span>' +
+            '<p class="title-md mt-sm">' + p.name + '</p>' +
+            '<p class="body-sm">' + p.locality + '</p>';
+          mapPinsGrid.appendChild(pin);
+        }
+
+        const cmpBtns = document.querySelectorAll(".cmp-prov-btn");
+        for (let i = 0; i < cmpBtns.length; i++) {
+          cmpBtns[i].addEventListener("click", function () {
+            const res = toggleCompareItem(this.getAttribute("data-cmp-id"));
+            if (res.limitReached) {
+              alert("You can compare up to 3 providers at a time.");
+              return;
+            }
+            if (res.categoryMismatch) {
+              alert("Compare list currently holds " + res.expected + "s. Please select from the same category or clear your comparison list.");
+              return;
+            }
+            updateFloatingCompareBar();
+            renderResults();
+          });
+        }
+
+        const saveBtns = document.querySelectorAll(".save-prov-btn");
+        for (let i = 0; i < saveBtns.length; i++) {
+          saveBtns[i].addEventListener("click", function () {
+            toggleSavedProvider(this.getAttribute("data-save-id"));
+            renderResults();
+          });
+        }
+      }
+
+      for (let i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener("click", function () {
+          currentTab = this.getAttribute("data-tab");
+          updateTabButtons();
+          renderResults();
+        });
+      }
+
+      document.getElementById("results-search-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        renderResults();
+      });
+
+      locSelect.addEventListener("change", renderResults);
+      sortSelect.addEventListener("change", renderResults);
+
+      const filterInputs = document.querySelectorAll(".filter-dist, .filter-rating, #filter-verified, #filter-today");
+      for (let i = 0; i < filterInputs.length; i++) {
+        filterInputs[i].addEventListener("change", renderResults);
+      }
+
+      function clearAll() {
+        document.querySelector('.filter-dist[value="all"]').checked = true;
+        document.querySelector('.filter-rating[value="0"]').checked = true;
+        document.getElementById("filter-verified").checked = false;
+        document.getElementById("filter-today").checked = false;
+        locSelect.value = "all";
+        searchInput.value = "";
+        renderResults();
+      }
+
+      document.getElementById("clear-filters-btn").addEventListener("click", clearAll);
+      document.getElementById("empty-reset-btn").addEventListener("click", clearAll);
+
+      const listBtn = document.getElementById("view-list-btn");
+      const mapBtn = document.getElementById("view-map-btn");
+      const mapPanel = document.getElementById("map-view-panel");
+
+      listBtn.addEventListener("click", function () {
+        mapPanel.classList.add("hidden");
+        resultsList.classList.remove("hidden");
+        listBtn.style.background = "var(--surface-white)";
+        mapBtn.style.background = "transparent";
+      });
+      mapBtn.addEventListener("click", function () {
+        mapPanel.classList.remove("hidden");
+        resultsList.classList.add("hidden");
+        mapBtn.style.background = "var(--surface-white)";
+        listBtn.style.background = "transparent";
+      });
+
+      const sheet = document.getElementById("mobile-filter-sheet");
+      document.getElementById("open-mobile-filters").addEventListener("click", function () {
+        sheet.classList.remove("hidden");
+      });
+      document.getElementById("close-mobile-filters").addEventListener("click", function () {
+        sheet.classList.add("hidden");
+      });
+      document.getElementById("mobile-apply-btn").addEventListener("click", function () {
+        document.getElementById("filter-verified").checked = document.getElementById("mobile-verified-only").checked;
+        if (document.getElementById("mobile-within-2km").checked) {
+          document.querySelector('.filter-dist[value="2"]').checked = true;
+        }
+        sheet.classList.add("hidden");
+        renderResults();
+      });
+      document.getElementById("mobile-clear-btn").addEventListener("click", function () {
+        document.getElementById("mobile-verified-only").checked = false;
+        document.getElementById("mobile-within-2km").checked = false;
+        sheet.classList.add("hidden");
+        clearAll();
+      });
+
+      window.addEventListener("caresphere:citychange", function () {
+        populateLocalitiesDropdown();
+        renderResults();
+      });
+      renderResults();
+    });
+  </script>
+</body>
+</html>
