@@ -214,6 +214,7 @@
 
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const navBtns = document.querySelectorAll(".dash-nav-btn");
@@ -242,6 +243,28 @@
       const hash = window.location.hash.replace("#", "");
       if (["overview", "appointments", "saved", "reviews", "reports", "profile", "settings"].indexOf(hash) !== -1) {
         showSec(hash);
+      }
+
+      if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
+        const sbUser = sbGetCurrentUser();
+        if (!sbUser) {
+          window.location.href = "login.html?redirect=profile.html";
+          return;
+        }
+        sbGetProfile(sbUser.id).then(function (pRes) {
+          if (pRes.ok && pRes.profile) {
+            const pr = pRes.profile;
+            const displayName = pr.full_name || sbUser.email.split("@")[0];
+            document.getElementById("user-top-name").textContent = displayName;
+            document.getElementById("welcome-heading").textContent = "Welcome back, " + displayName.split(" ")[0];
+            document.getElementById("prof-name").value = displayName;
+            document.getElementById("prof-email").value = pr.email || sbUser.email || "";
+            if (pr.city) {
+              document.getElementById("user-top-city").textContent = pr.city;
+              document.getElementById("prof-city").value = pr.city;
+            }
+          }
+        });
       }
 
       const savedCity = getSavedCityObject();
@@ -366,9 +389,17 @@
       }
 
       document.getElementById("save-profile-btn").addEventListener("click", function () {
-        const name = document.getElementById("prof-name").value.trim() || "Aarav Kulkarni";
-        const city = document.getElementById("prof-city").value.trim() || "Pune, Maharashtra";
-        const email = document.getElementById("prof-email").value.trim() || "aarav.kulkarni@example.in";
+        const name = document.getElementById("prof-name").value.trim() || "User";
+        const city = document.getElementById("prof-city").value.trim() || "Pune";
+        const email = document.getElementById("prof-email").value.trim() || "";
+        if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
+          const sbUser = sbGetCurrentUser();
+          if (sbUser) {
+            sbUpdateProfile(sbUser.id, { full_name: name, city: city }).then(function () {
+              document.getElementById("profile-saved-msg").classList.remove("hidden");
+            });
+          }
+        }
         setDemoSession({ name: name, city: city, email: email });
         document.getElementById("user-top-name").textContent = name;
         document.getElementById("user-top-city").textContent = city;
@@ -376,8 +407,17 @@
         document.getElementById("profile-saved-msg").classList.remove("hidden");
       });
 
-      document.getElementById("dash-logout-btn").addEventListener("click", function () {
-        clearDemoSession();
+      document.getElementById("dash-logout-btn").addEventListener("click", function (e) {
+        e.preventDefault();
+        if (typeof sbSignOut === "function") {
+          sbSignOut().then(function () {
+            clearDemoSession();
+            window.location.href = "index.html";
+          });
+        } else {
+          clearDemoSession();
+          window.location.href = "index.html";
+        }
       });
 
       document.getElementById("delete-acct-btn").addEventListener("click", function () {

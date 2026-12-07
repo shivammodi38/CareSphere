@@ -5189,12 +5189,39 @@ const INDIAN_CITIES = [
   }
 ];
 
+const CITY_ALIASES = {
+  "bangalore": "bengaluru",
+  "bombay": "mumbai",
+  "calcutta": "kolkata",
+  "madras": "chennai",
+  "poona": "pune",
+  "trivandrum": "thiruvananthapuram",
+  "cochin": "kochi",
+  "baroda": "vadodara",
+  "benares": "varanasi",
+  "banaras": "varanasi",
+  "allahabad": "prayagraj",
+  "gurgaon": "gurugram",
+  "mysore": "mysuru",
+  "mangalore": "mangaluru",
+  "pondicherry": "puducherry",
+  "port blair": "sri vijaya puram",
+  "vizag": "visakhapatnam",
+  "gauhati": "guwahati",
+  "simla": "shimla",
+  "calicut": "kozhikode",
+  "trichur": "thrissur",
+  "cawnpore": "kanpur",
+  "orissa": "odisha",
+  "uttaranchal": "uttarakhand"
+};
+
 function getSavedCityObject() {
   try {
     const raw = localStorage.getItem("caresphere_selected_city");
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.name && parsed.state) {
+      if (parsed && parsed.name && parsed.state && typeof parsed.lat === "number" && typeof parsed.lng === "number") {
         return parsed;
       }
     }
@@ -5213,13 +5240,42 @@ function saveCityObject(cityObj) {
   try {
     localStorage.setItem("caresphere_selected_city", JSON.stringify(cityObj));
     localStorage.setItem("caresphere_city", cityObj.name.toLowerCase());
+    saveRecentCity(cityObj);
+  } catch (e) {
+    return;
+  }
+}
+
+function getRecentCities() {
+  try {
+    const raw = localStorage.getItem("caresphere_recent_cities");
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRecentCity(cityObj) {
+  if (!cityObj || !cityObj.name) return;
+  try {
+    const prev = getRecentCities();
+    const filtered = [cityObj];
+    for (let i = 0; i < prev.length; i++) {
+      if (prev[i].name.toLowerCase() !== cityObj.name.toLowerCase() || prev[i].state !== cityObj.state) {
+        filtered.push(prev[i]);
+      }
+      if (filtered.length >= 4) break;
+    }
+    localStorage.setItem("caresphere_recent_cities", JSON.stringify(filtered));
   } catch (e) {
     return;
   }
 }
 
 function searchIndianCities(query, stateFilter) {
-  const q = (query || "").trim().toLowerCase();
+  const rawQ = (query || "").trim().toLowerCase();
+  const q = CITY_ALIASES[rawQ] || rawQ;
   const st = stateFilter || "all";
   const results = [];
 
@@ -5232,13 +5288,17 @@ function searchIndianCities(query, stateFilter) {
     }
     const textMatch = c.name.toLowerCase().indexOf(q) !== -1 ||
       c.state.toLowerCase().indexOf(q) !== -1 ||
-      (c.district && c.district.toLowerCase().indexOf(q) !== -1);
+      (c.district && c.district.toLowerCase().indexOf(q) !== -1) ||
+      (rawQ !== q && (c.name.toLowerCase().indexOf(rawQ) !== -1 || c.state.toLowerCase().indexOf(rawQ) !== -1));
     const locMatch = c.localities.join(" ").toLowerCase().indexOf(q) !== -1;
     const pinMatch = c.pincodes.join(" ").indexOf(q) !== -1;
     if (textMatch || locMatch || pinMatch) {
       results.push(c);
     }
   }
+  results.sort(function (a, b) {
+    return a.name.localeCompare(b.name);
+  });
   return results;
 }
 

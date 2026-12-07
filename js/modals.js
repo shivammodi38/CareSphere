@@ -429,8 +429,8 @@ function openForgotModal() {
             '<input id="forgot-email-input" type="email" placeholder="you@example.in" class="input-field">' +
             '<span id="forgot-email-err" class="field-error hidden">Please enter a valid email address.</span>' +
           '</label>' +
-          '<div id="forgot-ok-msg" class="alert-banner alert-success hidden" style="margin-bottom:0;">Demonstration confirmation: A simulated reset link has been prepared. No real email was sent.</div>' +
-          '<button type="submit" class="btn btn-primary btn-rect btn-full">Send Reset Link</button>' +
+          '<div id="forgot-ok-msg" class="alert-banner alert-success hidden" style="margin-bottom:0;"></div>' +
+          '<button type="submit" id="forgot-submit-btn" class="btn btn-primary btn-rect btn-full">Send Reset Link</button>' +
         '</form>' +
       '</div>' +
     '</div>';
@@ -439,6 +439,7 @@ function openForgotModal() {
   attachEscapeClose(overlay);
 
   const emailInput = overlay.querySelector("#forgot-email-input");
+  const submitBtn = overlay.querySelector("#forgot-submit-btn");
   emailInput.focus();
 
   overlay.querySelector("#close-forgot-modal").addEventListener("click", function () { overlay.remove(); });
@@ -447,14 +448,48 @@ function openForgotModal() {
     const val = emailInput.value.trim();
     const err = overlay.querySelector("#forgot-email-err");
     const ok = overlay.querySelector("#forgot-ok-msg");
-    if (!val || val.indexOf("@") === -1) {
+    if (!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
       err.classList.remove("hidden");
       ok.classList.add("hidden");
+      return;
+    }
+    err.classList.add("hidden");
+    if (typeof hasGoogleApiKey === "function" && typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbRecoverPassword === "function") {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      sbRecoverPassword(val).then(function (res) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send Reset Link";
+        if (!res.ok) {
+          ok.className = "alert-banner alert-error";
+          ok.textContent = res.error || "Could not send password reset email.";
+          ok.classList.remove("hidden");
+          return;
+        }
+        ok.className = "alert-banner alert-success";
+        ok.textContent = "Password reset email sent to " + val + ". Check your inbox.";
+        ok.classList.remove("hidden");
+      });
     } else {
-      err.classList.add("hidden");
+      ok.className = "alert-banner alert-error";
+      ok.textContent = "Supabase is not configured yet in js/config.js. Add your Supabase URL and publishable key to enable password recovery.";
       ok.classList.remove("hidden");
     }
   });
+}
+
+function showLocationConfirmationToast(cityObj) {
+  const existing = document.getElementById("caresphere-loc-toast");
+  if (existing) existing.remove();
+  const toast = document.createElement("div");
+  toast.id = "caresphere-loc-toast";
+  toast.className = "caresphere-toast";
+  toast.setAttribute("role", "status");
+  toast.textContent = "Location updated to " + cityObj.name + (cityObj.state ? ", " + cityObj.state : "");
+  document.body.appendChild(toast);
+  setTimeout(function () {
+    if (toast && toast.parentNode) toast.remove();
+  }, 2400);
 }
 
 function openLocationModal(onSelectCallback) {
@@ -463,41 +498,54 @@ function openLocationModal(onSelectCallback) {
   }
   const currentCity = getSavedCityObject();
   const overlay = createModalShell("reusable-location-modal", "location-modal-title");
+  overlay.classList.add("location-sheet-overlay");
   overlay.innerHTML =
-    '<div class="modal-box">' +
+    '<div class="modal-box location-modal-card">' +
       '<div class="modal-header">' +
-        '<div class="flex-row">' +
-          '<span class="icon-circle" style="width:40px;height:40px;background:var(--soft-mint);color:var(--primary);"><span class="material-symbols-outlined">location_on</span></span>' +
-          '<div>' +
-            '<h2 id="location-modal-title" class="headline-sm">Select Your Location</h2>' +
-            '<p class="body-sm">Search any Indian city, state, locality, or PIN code</p>' +
-          '</div>' +
+        '<div class="flex-row" style="gap:10px;">' +
+          '<span class="icon-circle" style="width:36px;height:36px;background:var(--soft-mint);color:var(--primary);"><span class="material-symbols-outlined" style="font-size:20px;">location_on</span></span>' +
+          '<h2 id="location-modal-title" class="headline-sm" data-i18n="loc_modal_title">Select your location</h2>' +
         '</div>' +
         '<button type="button" id="close-loc-modal" class="close-circle" aria-label="Close location modal"><span class="material-symbols-outlined">close</span></button>' +
       '</div>' +
-      '<div class="modal-body">' +
+      '<div class="modal-body" style="gap:14px;">' +
+        '<div class="input-icon-wrap">' +
+          '<span class="material-symbols-outlined input-icon-left" aria-hidden="true">search</span>' +
+          '<input id="loc-search-input" type="search" autocomplete="off" placeholder="Search city, locality or PIN code" class="input-field input-with-left" aria-label="Search city, locality or PIN code">' +
+        '</div>' +
+        '<div id="loc-search-results-wrap" class="flex-col hidden" style="gap:8px;">' +
+          '<div class="flex-between">' +
+            '<span class="label-sm" style="color:var(--text-muted);">Matching Locations</span>' +
+            '<span id="loc-search-count" class="label-sm tabular-nums" style="color:var(--text-muted);"></span>' +
+          '</div>' +
+          '<div id="loc-search-list" class="location-city-list"></div>' +
+          '<div id="loc-dynamic-results" class="flex-col" style="gap:6px;"></div>' +
+        '</div>' +
         '<button type="button" id="use-current-loc-btn" class="btn btn-soft btn-rect btn-full">' +
           '<span class="material-symbols-outlined" style="font-size:18px;">my_location</span>' +
-          '<span>Use My Current Location</span>' +
+          '<span data-i18n="loc_use_current">Use My Current Location</span>' +
         '</button>' +
         '<div id="geo-status-msg" class="alert-banner alert-info hidden" style="margin-bottom:0;" role="status"></div>' +
-        '<div class="grid-2" style="gap:10px;">' +
-          '<div class="input-icon-wrap">' +
-            '<span class="material-symbols-outlined input-icon-left" aria-hidden="true">search</span>' +
-            '<input id="loc-search-input" type="search" placeholder="City, state, locality or PIN..." class="input-field input-with-left">' +
-          '</div>' +
-          '<select id="loc-state-filter" aria-label="Filter by state or union territory" class="select-field">' +
-            '<option value="all">All States &amp; UTs (36)</option>' +
-          '</select>' +
+        '<div id="loc-recent-wrap" class="flex-col hidden" style="gap:6px;">' +
+          '<span class="label-sm" style="color:var(--text-muted);">Recently Selected</span>' +
+          '<div id="loc-recent-chips" class="chip-row"></div>' +
         '</div>' +
         '<div id="loc-popular-wrap" class="flex-col" style="gap:8px;">' +
-          '<span class="label-sm" style="color:var(--text-muted);">Popular Cities</span>' +
-          '<div id="loc-popular-chips" class="chip-row"></div>' +
+          '<span class="label-sm" style="color:var(--text-muted);" data-i18n="loc_popular">Popular Cities</span>' +
+          '<div id="loc-popular-chips" class="popular-cities-grid"></div>' +
         '</div>' +
-        '<div class="flex-col" style="gap:8px;">' +
-          '<div class="flex-between">' +
-            '<span id="loc-list-heading" class="label-sm" style="color:var(--text-muted);">All Cities &amp; Towns</span>' +
-            '<span id="loc-list-count" class="label-sm tabular-nums" style="color:var(--text-muted);"></span>' +
+        '<div id="loc-browse-toggle-wrap" style="border-top:1px solid var(--border-light);padding-top:10px;">' +
+          '<button type="button" id="loc-browse-all-btn" class="btn btn-outline btn-sm btn-full">' +
+            '<span class="material-symbols-outlined" style="font-size:18px;">public</span>' +
+            '<span data-i18n="loc_browse_all">Browse All Cities (310+ across 36 States &amp; UTs)</span>' +
+          '</button>' +
+        '</div>' +
+        '<div id="loc-browse-panel" class="flex-col hidden" style="gap:10px;border-top:1px solid var(--border-light);padding-top:12px;">' +
+          '<div class="flex-between" style="gap:8px;">' +
+            '<select id="loc-state-filter" aria-label="Filter by state or union territory" class="select-field">' +
+              '<option value="all">All States &amp; UTs (36)</option>' +
+            '</select>' +
+            '<span id="loc-list-count" class="label-sm tabular-nums" style="color:var(--text-muted);white-space:nowrap;"></span>' +
           '</div>' +
           '<div id="loc-city-list" class="location-city-list"></div>' +
         '</div>' +
@@ -506,15 +554,28 @@ function openLocationModal(onSelectCallback) {
 
   document.body.appendChild(overlay);
   attachEscapeClose(overlay);
+  if (typeof applyTranslations === "function") {
+    applyTranslations(overlay);
+  }
 
   const searchInput = overlay.querySelector("#loc-search-input");
-  const stateSelect = overlay.querySelector("#loc-state-filter");
+  const searchResultsWrap = overlay.querySelector("#loc-search-results-wrap");
+  const searchListEl = overlay.querySelector("#loc-search-list");
+  const searchCountEl = overlay.querySelector("#loc-search-count");
+  const dynamicResultsEl = overlay.querySelector("#loc-dynamic-results");
+  const recentWrap = overlay.querySelector("#loc-recent-wrap");
+  const recentChips = overlay.querySelector("#loc-recent-chips");
   const popularWrap = overlay.querySelector("#loc-popular-wrap");
   const popularChips = overlay.querySelector("#loc-popular-chips");
+  const browseToggleBtn = overlay.querySelector("#loc-browse-all-btn");
+  const browsePanel = overlay.querySelector("#loc-browse-panel");
+  const stateSelect = overlay.querySelector("#loc-state-filter");
   const cityListEl = overlay.querySelector("#loc-city-list");
   const listCountEl = overlay.querySelector("#loc-list-count");
   const geoBtn = overlay.querySelector("#use-current-loc-btn");
   const geoStatus = overlay.querySelector("#geo-status-msg");
+
+  const POPULAR_NAMES = ["Patna", "Delhi", "Mumbai", "Pune", "Bengaluru", "Kolkata", "Hyderabad", "Chennai", "Lucknow"];
 
   for (let i = 0; i < INDIAN_STATES_AND_UTS.length; i++) {
     const opt = document.createElement("option");
@@ -526,147 +587,187 @@ function openLocationModal(onSelectCallback) {
   function selectCity(cityObj) {
     saveCityObject(cityObj);
     overlay.remove();
+    showLocationConfirmationToast(cityObj);
     if (typeof onSelectCallback === "function") {
       onSelectCallback(cityObj);
     }
   }
 
-  for (let i = 0; i < INDIAN_CITIES.length; i++) {
-    const c = INDIAN_CITIES[i];
-    if (!c.popular) continue;
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "chip" + (c.name === currentCity.name ? " active" : "");
-    chip.textContent = c.name;
-    chip.addEventListener("click", function () {
+  function createLocationButton(c, isDynamic) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isSel = c.name === currentCity.name && c.state === currentCity.state;
+    btn.className = "location-city-item" + (isSel ? " selected" : "");
+    const pinPreview = (c.pincodes && c.pincodes.length > 0) ? " · PIN " + c.pincodes[0] : "";
+    const subText = isDynamic
+      ? (c.formattedAddress || c.state)
+      : (c.state + (c.district ? " · " + c.district : "") + pinPreview);
+    btn.innerHTML =
+      '<div class="flex-row" style="gap:10px;min-width:0;flex:1;">' +
+        '<span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);flex-shrink:0;" aria-hidden="true">location_on</span>' +
+        '<div style="min-width:0;">' +
+          '<p class="title-md" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + c.name + (c.code ? ', ' + c.code : '') + '</p>' +
+          '<p class="body-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + subText + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<span class="badge ' + (isDynamic ? 'badge-info' : 'badge-neutral') + '">' + (isDynamic ? 'India Search' : 'City') + '</span>';
+    btn.addEventListener("click", function () {
       selectCity(c);
     });
+    return btn;
+  }
+
+  const recentList = typeof getRecentCities === "function" ? getRecentCities() : [];
+  if (recentList.length > 0) {
+    recentWrap.classList.remove("hidden");
+    for (let i = 0; i < recentList.length; i++) {
+      const rc = recentList[i];
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (rc.name === currentCity.name ? " active" : "");
+      chip.textContent = rc.name;
+      chip.addEventListener("click", function () {
+        selectCity(rc);
+      });
+      recentChips.appendChild(chip);
+    }
+  }
+
+  for (let i = 0; i < POPULAR_NAMES.length; i++) {
+    const pName = POPULAR_NAMES[i];
+    let foundPop = null;
+    for (let j = 0; j < INDIAN_CITIES.length; j++) {
+      if (INDIAN_CITIES[j].name === pName) {
+        foundPop = INDIAN_CITIES[j];
+        break;
+      }
+    }
+    if (!foundPop) continue;
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip" + (foundPop.name === currentCity.name ? " active" : "");
+    chip.style.justifyContent = "center";
+    chip.textContent = foundPop.name;
+    chip.addEventListener("click", (function (cityItem) {
+      return function () { selectCity(cityItem); };
+    })(foundPop));
     popularChips.appendChild(chip);
   }
 
-  let visibleLimit = 30;
+  let browseVisibleLimit = 40;
+  let browseOpen = false;
 
-  function appendCityBatch(matches, startIdx, endIdx) {
-    for (let i = startIdx; i < endIdx && i < matches.length; i++) {
-      const c = matches[i];
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "location-city-item" + (c.name === currentCity.name ? " selected" : "");
-      const pinPreview = c.pincodes.length > 0 ? "PIN " + c.pincodes[0] : "";
-      const locPreview = c.localities.slice(0, 2).join(", ");
-      const distText = c.district ? " · " + c.district + " Dist." : "";
-      btn.innerHTML =
-        '<div>' +
-          '<p class="title-md">' + c.name + ', ' + c.code + '</p>' +
-          '<p class="body-sm">' + c.state + distText + (locPreview ? ' · ' + locPreview : '') + (pinPreview ? ' · ' + pinPreview : '') + '</p>' +
-        '</div>' +
-        (c.hasDemoData
-          ? '<span class="badge badge-success">Demo Listings</span>'
-          : '<span class="badge badge-neutral">Select</span>');
-      btn.addEventListener("click", function () {
-        selectCity(c);
-      });
-      cityListEl.appendChild(btn);
-    }
-  }
-
-  function renderDynamicSearchButton(q) {
-    if (!q || q.length < 2 || typeof searchIndiaLocations !== "function" || typeof hasGoogleApiKey !== "function" || !hasGoogleApiKey()) {
-      return;
-    }
-    const dynWrap = document.createElement("div");
-    dynWrap.className = "mt-sm";
-    dynWrap.style.borderTop = "1px solid var(--border-light)";
-    dynWrap.style.paddingTop = "10px";
-    const dynBtn = document.createElement("button");
-    dynBtn.type = "button";
-    dynBtn.id = "loc-dynamic-search-btn";
-    dynBtn.className = "btn btn-soft btn-sm btn-full";
-    dynBtn.textContent = 'Search anywhere in India for "' + q + '"';
-    const dynResults = document.createElement("div");
-    dynResults.id = "loc-dynamic-results";
-    dynResults.className = "flex-col mt-sm";
-    dynResults.style.gap = "6px";
-
-    dynBtn.addEventListener("click", function () {
-      dynBtn.disabled = true;
-      dynBtn.textContent = "Searching India locations...";
-      searchIndiaLocations(q, function (res) {
-        dynBtn.disabled = false;
-        dynBtn.textContent = 'Search anywhere in India for "' + q + '"';
-        dynResults.innerHTML = "";
-        if (!res.ok || !res.locations || res.locations.length === 0) {
-          dynResults.innerHTML = '<p class="body-sm" style="color:var(--text-muted);text-align:center;">No matching Indian location found for "' + q + '".</p>';
-          return;
-        }
-        for (let i = 0; i < res.locations.length; i++) {
-          const loc = res.locations[i];
-          const item = document.createElement("button");
-          item.type = "button";
-          item.className = "location-city-item";
-          item.innerHTML =
-            '<div>' +
-              '<p class="title-md">' + loc.name + (loc.code ? ', ' + loc.code : '') + '</p>' +
-              '<p class="body-sm">' + (loc.formattedAddress || loc.state) + '</p>' +
-            '</div>' +
-            '<span class="badge badge-info">India Search</span>';
-          item.addEventListener("click", function () {
-            selectCity(loc);
-          });
-          dynResults.appendChild(item);
-        }
-      });
-    });
-
-    dynWrap.appendChild(dynBtn);
-    dynWrap.appendChild(dynResults);
-    cityListEl.appendChild(dynWrap);
-  }
-
-  function renderCityList(resetLimit) {
-    if (resetLimit !== false) {
-      visibleLimit = 30;
-    }
-    const q = searchInput.value.trim();
+  function renderBrowseList(resetLimit) {
+    if (resetLimit !== false) browseVisibleLimit = 40;
     const st = stateSelect.value;
-    popularWrap.classList.toggle("hidden", q.length > 0 || st !== "all");
-
-    const matches = searchIndianCities(q, st);
-    listCountEl.textContent = matches.length + " found";
+    const matches = searchIndianCities("", st);
+    listCountEl.textContent = matches.length + " cities";
     cityListEl.innerHTML = "";
 
-    if (matches.length === 0) {
-      cityListEl.innerHTML = '<div class="card-cream" style="text-align:center;padding:18px;"><p class="body-sm">No matching city in the built-in 310-city list. Search anywhere in India below or try another term.</p></div>';
-      renderDynamicSearchButton(q);
-      return;
+    let lastState = "";
+    const end = Math.min(matches.length, browseVisibleLimit);
+    const slice = st === "all"
+      ? matches.slice().sort(function (a, b) {
+          const sCmp = a.state.localeCompare(b.state);
+          return sCmp !== 0 ? sCmp : a.name.localeCompare(b.name);
+        })
+      : matches;
+
+    for (let i = 0; i < end && i < slice.length; i++) {
+      const c = slice[i];
+      if (c.state !== lastState) {
+        lastState = c.state;
+        const hdr = document.createElement("div");
+        hdr.className = "loc-state-group-title";
+        hdr.textContent = c.state;
+        cityListEl.appendChild(hdr);
+      }
+      cityListEl.appendChild(createLocationButton(c, false));
     }
 
-    appendCityBatch(matches, 0, visibleLimit);
-
-    if (matches.length > visibleLimit) {
+    if (slice.length > browseVisibleLimit) {
       const moreBtn = document.createElement("button");
       moreBtn.type = "button";
       moreBtn.className = "btn btn-outline btn-sm btn-full mt-sm";
-      moreBtn.textContent = "Show More Cities (" + (matches.length - visibleLimit) + " remaining)";
+      moreBtn.textContent = "Load More Cities (" + (slice.length - browseVisibleLimit) + " remaining)";
       moreBtn.addEventListener("click", function () {
-        const prev = visibleLimit;
-        visibleLimit += 40;
-        moreBtn.remove();
-        appendCityBatch(matches, prev, visibleLimit);
-        if (matches.length > visibleLimit) {
-          moreBtn.textContent = "Show More Cities (" + (matches.length - visibleLimit) + " remaining)";
-          cityListEl.appendChild(moreBtn);
-        }
-        renderDynamicSearchButton(q);
+        browseVisibleLimit += 50;
+        renderBrowseList(false);
       });
       cityListEl.appendChild(moreBtn);
     }
-
-    renderDynamicSearchButton(q);
   }
 
-  searchInput.addEventListener("input", function () { renderCityList(true); });
-  stateSelect.addEventListener("change", function () { renderCityList(true); });
+  browseToggleBtn.addEventListener("click", function () {
+    browseOpen = !browseOpen;
+    browsePanel.classList.toggle("hidden", !browseOpen);
+    if (browseOpen) renderBrowseList(true);
+  });
+
+  stateSelect.addEventListener("change", function () { renderBrowseList(true); });
+
+  let locDebounceTimer = null;
+  let locSearchSeq = 0;
+
+  function handleLiveLocationSearch() {
+    const q = searchInput.value.trim();
+    const seq = ++locSearchSeq;
+    if (locDebounceTimer) clearTimeout(locDebounceTimer);
+
+    if (!q) {
+      searchResultsWrap.classList.add("hidden");
+      popularWrap.classList.remove("hidden");
+      if (recentList.length > 0) recentWrap.classList.remove("hidden");
+      searchListEl.innerHTML = "";
+      dynamicResultsEl.innerHTML = "";
+      return;
+    }
+
+    searchResultsWrap.classList.remove("hidden");
+    popularWrap.classList.add("hidden");
+    recentWrap.classList.add("hidden");
+
+    const localMatches = searchIndianCities(q, "all");
+    searchCountEl.textContent = localMatches.length + " local";
+    searchListEl.innerHTML = "";
+    dynamicResultsEl.innerHTML = "";
+
+    const localCap = Math.min(localMatches.length, 25);
+    for (let i = 0; i < localCap; i++) {
+      searchListEl.appendChild(createLocationButton(localMatches[i], false));
+    }
+
+    if (q.length >= 3 && typeof searchIndiaLocations === "function" && typeof hasGoogleApiKey === "function" && hasGoogleApiKey()) {
+      dynamicResultsEl.innerHTML = '<p class="body-sm" style="color:var(--text-muted);padding:4px 6px;">Searching across India...</p>';
+      locDebounceTimer = setTimeout(function () {
+        searchIndiaLocations(q, function (res) {
+          if (seq !== locSearchSeq) return;
+          dynamicResultsEl.innerHTML = "";
+          if (!res.ok || !res.locations || res.locations.length === 0) {
+            if (localMatches.length === 0) {
+              dynamicResultsEl.innerHTML = '<div class="card-cream" style="padding:12px;text-align:center;"><p class="body-sm">No matching Indian city, locality, or PIN code found.</p></div>';
+            }
+            return;
+          }
+          const seen = {};
+          for (let i = 0; i < localCap; i++) {
+            seen[localMatches[i].name.toLowerCase() + "|" + localMatches[i].state.toLowerCase()] = true;
+          }
+          for (let i = 0; i < res.locations.length; i++) {
+            const dl = res.locations[i];
+            const k = dl.name.toLowerCase() + "|" + dl.state.toLowerCase();
+            if (seen[k]) continue;
+            seen[k] = true;
+            dynamicResultsEl.appendChild(createLocationButton(dl, true));
+          }
+        });
+      }, 350);
+    } else if (localMatches.length === 0) {
+      dynamicResultsEl.innerHTML = '<div class="card-cream" style="padding:12px;text-align:center;"><p class="body-sm">No local match. Type at least 3 characters to search anywhere in India.</p></div>';
+    }
+  }
+
+  searchInput.addEventListener("input", handleLiveLocationSearch);
   overlay.querySelector("#close-loc-modal").addEventListener("click", function () {
     overlay.remove();
   });
@@ -674,28 +775,30 @@ function openLocationModal(onSelectCallback) {
   geoBtn.addEventListener("click", function () {
     if (!navigator.geolocation) {
       geoStatus.className = "alert-banner alert-warning";
-      geoStatus.textContent = "Geolocation is not supported by your browser. Please search or select your city manually below.";
+      geoStatus.textContent = "Geolocation is not supported by your browser. Please search or select your city manually.";
       return;
     }
+    geoBtn.disabled = true;
     geoStatus.className = "alert-banner alert-info";
     geoStatus.textContent = "Detecting your current location...";
     navigator.geolocation.getCurrentPosition(
       function (pos) {
+        geoBtn.disabled = false;
         const nearest = findNearestIndianCity(pos.coords.latitude, pos.coords.longitude);
         geoStatus.className = "alert-banner alert-success";
         geoStatus.textContent = "Detected nearest city: " + nearest.name + ", " + nearest.state + ".";
         setTimeout(function () {
           selectCity(nearest);
-        }, 500);
+        }, 400);
       },
       function () {
+        geoBtn.disabled = false;
         geoStatus.className = "alert-banner alert-warning";
-        geoStatus.textContent = "Could not detect your location (permission denied or unavailable). Please select your city manually below.";
+        geoStatus.textContent = "Location permission denied or unavailable. Please search or select your city manually below.";
       },
       { timeout: 8000 }
     );
   });
 
-  renderCityList();
   searchInput.focus();
 }

@@ -72,13 +72,140 @@ function initCitySelector() {
 function initDemoAuthHeader() {
   const authLinks = document.getElementById("header-auth-area");
   if (!authLinks || typeof getDemoSession !== "function") return;
-  const session = getDemoSession();
-  if (session && session.name) {
+  let activeUser = null;
+  if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
+    const sbUser = sbGetCurrentUser();
+    if (sbUser) {
+      const metaName = (sbUser.user_metadata && sbUser.user_metadata.full_name) ? sbUser.user_metadata.full_name : (sbUser.email ? sbUser.email.split("@")[0] : "Account");
+      activeUser = { name: metaName, email: sbUser.email || "" };
+    }
+  }
+  if (!activeUser) {
+    activeUser = getDemoSession();
+  }
+  if (activeUser && activeUser.name) {
     authLinks.innerHTML =
       '<a href="profile.html" class="btn btn-soft btn-sm">' +
         '<span class="material-symbols-outlined" style="font-size:18px;">person</span>' +
-        '<span>' + session.name.split(" ")[0] + '</span>' +
-      '</a>';
+        '<span>' + activeUser.name.split(" ")[0] + '</span>' +
+      '</a>' +
+      '<button type="button" id="nav-logout-btn" class="btn btn-ghost btn-sm">Log out</button>';
+    const logoutBtn = document.getElementById("nav-logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", function () {
+        if (typeof sbSignOut === "function") {
+          sbSignOut().then(function () {
+            if (typeof clearDemoSession === "function") clearDemoSession();
+            window.location.href = "index.html";
+          });
+        } else {
+          if (typeof clearDemoSession === "function") clearDemoSession();
+          window.location.href = "index.html";
+        }
+      });
+    }
+  }
+}
+
+function initLanguageSelector() {
+  if (typeof getAvailableLanguages !== "function" || typeof getSavedLanguage !== "function") return;
+  const langs = getAvailableLanguages();
+  const currentCode = getSavedLanguage();
+  const currentLang = getLanguageObject(currentCode);
+
+  const actions = document.querySelector(".header-actions");
+  if (actions && !document.getElementById("lang-selector-btn")) {
+    const wrap = document.createElement("div");
+    wrap.className = "lang-wrap";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "lang-selector-btn";
+    btn.className = "lang-trigger-btn";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "Select language");
+    btn.innerHTML =
+      '<span class="material-symbols-outlined" style="font-size:16px;color:var(--primary);" aria-hidden="true">language</span>' +
+      '<span id="lang-current-label">' + currentLang.nativeName + '</span>';
+
+    const menu = document.createElement("div");
+    menu.id = "lang-menu";
+    menu.className = "lang-menu hidden";
+    menu.setAttribute("role", "listbox");
+
+    for (let i = 0; i < langs.length; i++) {
+      const l = langs[i];
+      const opt = document.createElement("button");
+      opt.type = "button";
+      opt.className = "lang-option-btn" + (l.code === currentCode ? " active" : "");
+      opt.setAttribute("data-lang", l.code);
+      opt.innerHTML = '<span>' + l.nativeName + '</span><span class="label-sm" style="color:var(--text-muted);">' + l.code.toUpperCase() + '</span>';
+      opt.addEventListener("click", function () {
+        const chosen = this.getAttribute("data-lang");
+        saveLanguage(chosen);
+        const obj = getLanguageObject(chosen);
+        document.getElementById("lang-current-label").textContent = obj.nativeName;
+        const allOpts = menu.querySelectorAll(".lang-option-btn");
+        for (let j = 0; j < allOpts.length; j++) {
+          allOpts[j].classList.toggle("active", allOpts[j].getAttribute("data-lang") === chosen);
+        }
+        const mobSel = document.getElementById("mobile-lang-select");
+        if (mobSel) mobSel.value = chosen;
+        menu.classList.add("hidden");
+        btn.setAttribute("aria-expanded", "false");
+        applyTranslations(document.body);
+      });
+      menu.appendChild(opt);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const open = menu.classList.contains("hidden");
+      menu.classList.toggle("hidden", !open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
+    document.addEventListener("click", function () {
+      if (!menu.classList.contains("hidden")) {
+        menu.classList.add("hidden");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    actions.insertBefore(wrap, actions.firstChild);
+  }
+
+  const drawer = document.getElementById("mobile-nav-drawer");
+  if (drawer && !document.getElementById("mobile-lang-select")) {
+    const mobSel = document.createElement("select");
+    mobSel.id = "mobile-lang-select";
+    mobSel.className = "select-field mb-md";
+    mobSel.setAttribute("aria-label", "Select language");
+    for (let i = 0; i < langs.length; i++) {
+      const o = document.createElement("option");
+      o.value = langs[i].code;
+      o.textContent = langs[i].nativeName;
+      if (langs[i].code === currentCode) o.selected = true;
+      mobSel.appendChild(o);
+    }
+    mobSel.addEventListener("change", function () {
+      saveLanguage(this.value);
+      const obj = getLanguageObject(this.value);
+      const lbl = document.getElementById("lang-current-label");
+      if (lbl) lbl.textContent = obj.nativeName;
+      applyTranslations(document.body);
+    });
+    drawer.appendChild(mobSel);
+  }
+
+  if (currentCode !== "en") {
+    applyTranslations(document.body);
+  }
+  if (typeof startI18nObserver === "function") {
+    startI18nObserver();
   }
 }
 
@@ -133,6 +260,7 @@ function initDataModeSelector() {
 document.addEventListener("DOMContentLoaded", function () {
   initMobileMenu();
   initCitySelector();
+  initLanguageSelector();
   initDataModeSelector();
   initDemoAuthHeader();
   updateFloatingCompareBar();

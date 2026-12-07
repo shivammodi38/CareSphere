@@ -341,8 +341,12 @@
     </div>
   </div>
 
+  <script src="js/i18n.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
+      if (typeof applyTranslations === "function") {
+        applyTranslations(document.body);
+      }
       let listings = [
         { id: 1, name: "Dr. Ananya Deshmukh", cat: "Doctor", loc: "Kothrud, Pune", status: "Active" },
         { id: 2, name: "Sahyadri Community Hospital", cat: "Hospital", loc: "Kothrud, Pune", status: "Active" },

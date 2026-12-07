@@ -119,7 +119,18 @@
         </button>
 
         <div id="dashboard-cta" class="hidden mt-md">
-          <a href="profile.html" class="btn btn-soft btn-rect btn-full">Continue to User Dashboard →</a>
+          <a href="index.html" class="btn btn-soft btn-rect btn-full">Go to Homepage →</a>
+        </div>
+
+        <div id="reset-pw-box" class="hidden card-mint mt-md" style="padding:16px;">
+          <h3 class="title-md">Set a new password</h3>
+          <form id="reset-pw-form" class="form-stack mt-sm" novalidate>
+            <div class="form-group">
+              <label for="new-pw-input" class="form-label">New Password</label>
+              <input id="new-pw-input" type="password" placeholder="At least 8 characters" class="input-field">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm btn-full">Update Password</button>
+          </form>
         </div>
 
         <div class="mt-lg pt-md border-top flex-col" style="gap:8px;">
@@ -135,13 +146,17 @@
       </div>
 
       <footer class="flex-between mt-lg" style="width:100%;max-width:400px;margin-left:auto;margin-right:auto;">
-        <span class="label-sm" style="color:var(--text-muted);">CareSphere Access · Simulated sign-in for demonstration</span>
+        <span class="label-sm" style="color:var(--text-muted);">CareSphere Access</span>
         <a href="admin-login.html" class="label-sm" style="color:var(--primary);">Admin Portal</a>
       </footer>
     </main>
   </div>
 
+  <script src="js/config.js"></script>
+  <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/modals.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -158,19 +173,65 @@
       }
 
       const form = document.getElementById("doctor-portrait-login-form");
+      const submitBtn = form.querySelector('button[type="submit"]');
       const emailInput = document.getElementById("login-email");
       const emailErr = document.getElementById("email-err");
       const pwErr = document.getElementById("pw-err");
       const alertBox = document.getElementById("login-alert");
       const dashCta = document.getElementById("dashboard-cta");
       const demoBtn = document.getElementById("try-demo-btn");
+      const resetBox = document.getElementById("reset-pw-box");
+      const resetForm = document.getElementById("reset-pw-form");
       const DEMO_EMAIL = "aarav.kulkarni@example.in";
 
-      function showSuccess(msg, name, email) {
+      function getSafeRedirect() {
+        const params = new URLSearchParams(window.location.search);
+        const r = params.get("redirect") || "index.html";
+        if (/^[a-zA-Z0-9_-]+\.html(\?.*)?$/.test(r)) return r;
+        return "index.html";
+      }
+
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      if (hashParams.get("access_token") && hashParams.get("type") === "recovery") {
+        sbSaveSession({
+          access_token: hashParams.get("access_token"),
+          refresh_token: hashParams.get("refresh_token") || "",
+          token_type: "bearer"
+        });
+        form.classList.add("hidden");
+        demoBtn.classList.add("hidden");
+        resetBox.classList.remove("hidden");
+      }
+
+      if (resetForm) {
+        resetForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const newPw = document.getElementById("new-pw-input").value;
+          if (!newPw || newPw.length < 8) {
+            showError("Password must be at least 8 characters.");
+            return;
+          }
+          sbUpdatePassword(newPw).then(function (res) {
+            if (!res.ok) {
+              showError(res.error || "Could not update password.");
+              return;
+            }
+            alertBox.className = "alert-banner alert-success";
+            alertBox.textContent = "Password updated! Redirecting to login...";
+            resetBox.classList.add("hidden");
+            setTimeout(function () {
+              window.location.href = "login.html";
+            }, 1200);
+          });
+        });
+      }
+
+      function showSuccess(msg, name, email, id) {
         alertBox.className = "alert-banner alert-success";
         alertBox.textContent = msg;
         dashCta.classList.remove("hidden");
-        setDemoSession({ name: name, email: email, city: "Pune, Maharashtra" });
+        const cityObj = typeof getSavedCityObject === "function" ? getSavedCityObject() : { name: "Pune", state: "Maharashtra" };
+        setDemoSession({ id: id || "", name: name, email: email, city: cityObj.name + ", " + cityObj.state });
       }
 
       function showError(msg) {
@@ -183,7 +244,8 @@
         emailErr.classList.add("hidden");
         pwErr.classList.add("hidden");
         emailInput.value = DEMO_EMAIL;
-        showSuccess("Signed into the demonstration account as Aarav Kulkarni.", "Aarav Kulkarni", DEMO_EMAIL);
+        if (typeof setDataMode === "function") setDataMode("demo");
+        showSuccess("Signed into the demonstration account as Aarav Kulkarni.", "Aarav Kulkarni", DEMO_EMAIL, "");
       });
 
       form.addEventListener("submit", function (e) {
@@ -192,7 +254,7 @@
         const pw = pwInput.value;
         let ok = true;
 
-        if (!email || email.indexOf("@") === -1) {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           emailErr.classList.remove("hidden");
           ok = false;
         } else {
@@ -211,11 +273,35 @@
           return;
         }
 
-        if (email === DEMO_EMAIL) {
-          showSuccess("Signed into the demonstration account as Aarav Kulkarni.", "Aarav Kulkarni", DEMO_EMAIL);
-        } else {
-          showError('No account matches that email in this prototype. Use "Try demo account" below.');
+        if (!hasSupabaseConfig()) {
+          showError('Supabase is not configured yet in js/config.js. Use "Try demo account" for demonstration mode.');
+          return;
         }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in...";
+        alertBox.classList.add("hidden");
+
+        sbSignIn(email, pw).then(function (res) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign in";
+
+          if (!res.ok || !res.data || !res.data.user) {
+            showError((res && res.error) ? res.error : "Invalid email or password.");
+            return;
+          }
+
+          const user = res.data.user;
+          sbGetProfile(user.id).then(function (pRes) {
+            const fullName = (pRes.ok && pRes.profile && pRes.profile.full_name)
+              ? pRes.profile.full_name
+              : ((user.user_metadata && user.user_metadata.full_name) || email.split("@")[0]);
+            showSuccess("Welcome back, " + fullName + "! Redirecting...", fullName, email, user.id);
+            setTimeout(function () {
+              window.location.href = getSafeRedirect();
+            }, 800);
+          });
+        });
       });
 
       document.getElementById("open-forgot").addEventListener("click", function () {

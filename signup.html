@@ -134,7 +134,16 @@
         </form>
 
         <div id="signup-success-cta" class="hidden mt-md">
-          <a href="profile.html" class="btn btn-soft btn-rect btn-full">Go to User Dashboard →</a>
+          <a href="index.html" class="btn btn-soft btn-rect btn-full">Go to Homepage →</a>
+        </div>
+
+        <div id="signup-verify-box" class="hidden card-mint mt-md" style="padding:16px;">
+          <h3 class="title-md">Verify your email address</h3>
+          <p id="signup-verify-msg" class="body-sm mt-sm">We sent a verification link to your email. Please confirm your email before signing in.</p>
+          <div class="flex-row mt-md">
+            <button type="button" id="resend-verify-btn" class="btn btn-outline btn-sm">Resend Verification Email</button>
+            <a href="login.html" class="btn btn-primary btn-sm">Back to Login</a>
+          </div>
         </div>
 
         <div class="mt-lg pt-md border-top flex-col" style="gap:8px;">
@@ -150,13 +159,17 @@
       </div>
 
       <footer class="flex-between mt-lg" style="width:100%;max-width:400px;margin-left:auto;margin-right:auto;">
-        <span class="label-sm" style="color:var(--text-muted);">CareSphere Access · Simulated registration for demonstration</span>
+        <span class="label-sm" style="color:var(--text-muted);">CareSphere Access</span>
         <a href="login.html" class="label-sm" style="color:var(--primary);">Sign In</a>
       </footer>
     </main>
   </div>
 
+  <script src="js/config.js"></script>
+  <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/supabase.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const pw = document.getElementById("su-pw");
@@ -164,6 +177,11 @@
       const lbl = document.getElementById("pw-strength-label");
       const toggle = document.getElementById("su-toggle-pw");
       const eye = document.getElementById("su-pw-eye");
+      const submitBtn = document.querySelector('#signup-form button[type="submit"]');
+      const verifyBox = document.getElementById("signup-verify-box");
+      const resendBtn = document.getElementById("resend-verify-btn");
+      let lastSignupEmail = "";
+      let resendCooldown = 0;
 
       toggle.addEventListener("click", function () {
         const isPw = pw.type === "password";
@@ -189,6 +207,41 @@
         }
       });
 
+      function getSafeRedirect() {
+        const params = new URLSearchParams(window.location.search);
+        const r = params.get("redirect") || "index.html";
+        if (/^[a-zA-Z0-9_-]+\.html(\?.*)?$/.test(r)) return r;
+        return "index.html";
+      }
+
+      if (resendBtn) {
+        resendBtn.addEventListener("click", function () {
+          if (!lastSignupEmail || resendCooldown > 0) return;
+          resendBtn.disabled = true;
+          sbResendConfirmation(lastSignupEmail).then(function (res) {
+            if (!res.ok) {
+              alertBox.className = "alert-banner alert-error";
+              alertBox.textContent = res.error || "Could not resend verification email.";
+              resendBtn.disabled = false;
+              return;
+            }
+            alertBox.className = "alert-banner alert-info";
+            alertBox.textContent = "Verification email resent to " + lastSignupEmail + ".";
+            resendCooldown = 60;
+            const timer = setInterval(function () {
+              resendCooldown--;
+              if (resendCooldown <= 0) {
+                clearInterval(timer);
+                resendBtn.disabled = false;
+                resendBtn.textContent = "Resend Verification Email";
+              } else {
+                resendBtn.textContent = "Resend in " + resendCooldown + "s";
+              }
+            }, 1000);
+          });
+        });
+      }
+
       const form = document.getElementById("signup-form");
       const alertBox = document.getElementById("signup-alert");
       const cta = document.getElementById("signup-success-cta");
@@ -206,7 +259,7 @@
         document.getElementById("su-name-err").classList.toggle("hidden", !!name);
         if (!name) ok = false;
 
-        const emOk = email && email.indexOf("@") !== -1;
+        const emOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         document.getElementById("su-email-err").classList.toggle("hidden", emOk);
         if (!emOk) ok = false;
 
@@ -229,10 +282,52 @@
           return;
         }
 
-        setDemoSession({ name: name, email: email, city: "Pune, Maharashtra" });
-        alertBox.className = "alert-banner alert-success";
-        alertBox.textContent = "Demonstration registration complete for " + name + "!";
-        cta.classList.remove("hidden");
+        if (!hasSupabaseConfig()) {
+          alertBox.className = "alert-banner alert-error";
+          alertBox.textContent = "Supabase is not configured yet. Please add your SUPABASE_URL and SUPABASE_ANON_KEY in js/config.js to enable account registration.";
+          cta.classList.add("hidden");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating account...";
+        alertBox.classList.add("hidden");
+        verifyBox.classList.add("hidden");
+
+        sbSignUp(name, email, p1).then(function (res) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create Account";
+
+          if (!res.ok) {
+            alertBox.className = "alert-banner alert-error";
+            alertBox.textContent = res.error || "Could not create account. Please try again.";
+            return;
+          }
+
+          if (res.data && res.data.access_token && res.data.user) {
+            const cityObj = typeof getSavedCityObject === "function" ? getSavedCityObject() : { name: "Pune", state: "Maharashtra" };
+            sbUpdateProfile(res.data.user.id, {
+              full_name: name,
+              phone: phone,
+              city: cityObj.name
+            }).then(function () {
+              setDemoSession({ id: res.data.user.id, name: name, email: email, city: cityObj.name + ", " + cityObj.state });
+              alertBox.className = "alert-banner alert-success";
+              alertBox.textContent = "Account created for " + name + "! Redirecting...";
+              cta.classList.remove("hidden");
+              setTimeout(function () {
+                window.location.href = getSafeRedirect();
+              }, 900);
+            });
+            return;
+          }
+
+          lastSignupEmail = email;
+          form.classList.add("hidden");
+          verifyBox.classList.remove("hidden");
+          document.getElementById("signup-verify-msg").textContent =
+            "We sent a confirmation link to " + email + ". Please verify your email address, then sign in.";
+        });
       });
     });
   </script>

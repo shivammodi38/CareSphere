@@ -279,3 +279,24 @@ function sbAdminPatchRow(tableName, id, patchObj) {
     body: JSON.stringify(patchObj)
   });
 }
+
+function sbResendConfirmation(email) {
+  return sbRequest("/auth/v1/resend", {
+    method: "POST",
+    headers: sbHeaders(false),
+    body: JSON.stringify({
+      type: "signup",
+      email: email
+    })
+  });
+}
+
+function sbUpdatePassword(newPassword) {
+  return sbRequest("/auth/v1/user", {
+    method: "PUT",
+    headers: sbHeaders(true),
+    body: JSON.stringify({
+      password: newPassword
+    })
+  });
+}

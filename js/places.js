@@ -281,7 +281,8 @@ function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, may
   const radiusKm = (typeof options.radiusKm === "number" && options.radiusKm > 0) ? options.radiusKm : 25;
   const biasRadiusMeters = Math.min(50000, Math.max(1000, radiusKm * 1000));
   const pageToken = options.pageToken || null;
-  const cacheKey = category + "|" + fullQuery.toLowerCase() + "|r" + biasRadiusMeters + (pageToken ? "|p" + pageToken : "");
+  const langCode = typeof getGoogleLanguageCode === "function" ? getGoogleLanguageCode() : "en";
+  const cacheKey = category + "|" + fullQuery.toLowerCase() + "|r" + biasRadiusMeters + "|l" + langCode + (pageToken ? "|p" + pageToken : "");
 
   if (!pageToken && GOOGLE_SEARCH_CACHE[cacheKey]) {
     callback(GOOGLE_SEARCH_CACHE[cacheKey]);
@@ -307,6 +308,7 @@ function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, may
   const reqBody = {
     textQuery: fullQuery,
     regionCode: "IN",
+    languageCode: langCode,
     maxResultCount: 20,
     locationBias: {
       circle: {
