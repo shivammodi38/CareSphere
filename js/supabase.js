@@ -300,3 +300,43 @@ function sbUpdatePassword(newPassword) {
     })
   });
 }
+
+function sbFetchPractitionersByPlace(placeId) {
+  return sbRequest("/rest/v1/practitioners?place_id=eq." + encodeURIComponent(placeId) + "&select=*&order=created_at.asc", {
+    method: "GET",
+    headers: sbHeaders(false)
+  });
+}
+
+function sbAdminFetchPractitioners() {
+  return sbRequest("/rest/v1/practitioners?select=*&order=updated_at.desc", {
+    method: "GET",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbAdminFetchAuditLogs() {
+  return sbRequest("/rest/v1/verification_audit_logs?select=*&order=created_at.desc&limit=30", {
+    method: "GET",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbAdminUpdatePractitionerVerification(practitionerId, patchObj, auditObj) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/practitioners?id=eq." + encodeURIComponent(practitionerId), {
+    method: "PATCH",
+    headers: headers,
+    body: JSON.stringify(patchObj)
+  }).then(function (res) {
+    if (!res.ok || !auditObj) return res;
+    return sbRequest("/rest/v1/verification_audit_logs", {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify(auditObj)
+    }).then(function () {
+      return res;
+    });
+  });
+}

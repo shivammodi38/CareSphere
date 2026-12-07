@@ -117,38 +117,43 @@
                   </span>
                   <div>
                     <h2 id="verification-heading" class="title-lg">Credential Verification</h2>
-                    <p class="body-sm">Simulated registry check for demonstration</p>
+                    <p id="doc-ver-subtitle" class="body-sm">Authoritative medical council registration status</p>
                   </div>
                 </div>
-                <span id="doc-ver-pill" class="badge badge-primary">Verified</span>
+                <span id="doc-ver-pill" class="badge badge-neutral">Not Verified</span>
               </div>
               <div class="grid-3 card" style="padding:14px;box-shadow:none;">
                 <div>
                   <span class="label-sm" style="color:var(--text-muted);display:block;">Registration Number</span>
-                  <span id="doc-reg" class="title-md tabular-nums">MMC-2015-08421</span>
+                  <span id="doc-reg" class="title-md tabular-nums">Information unavailable</span>
                 </div>
                 <div>
                   <span class="label-sm" style="color:var(--text-muted);display:block;">Verification Source</span>
-                  <span id="doc-source" class="body-sm">Maharashtra Medical Council</span>
+                  <span id="doc-source" class="body-sm">Information unavailable</span>
                 </div>
                 <div>
                   <span class="label-sm" style="color:var(--text-muted);display:block;">Last Checked Date</span>
-                  <span class="body-sm tabular-nums">14 Oct 2025 (Demo)</span>
+                  <span id="doc-last-checked" class="body-sm tabular-nums">Information unavailable</span>
                 </div>
               </div>
+              <p class="body-sm mt-sm" style="color:var(--text-muted);">
+                Verification confirms registration details against an authoritative council record. An unverified listing does not imply fraud, and verified credentials do not replace personal medical judgment.
+              </p>
+            </section>
+
+            <section id="doc-practitioners-section" class="card flex-col hidden" style="gap:12px;">
+              <h2 class="headline-sm">Practitioners at this Practice Location</h2>
+              <div id="doc-practitioners-wrap" class="flex-col" style="gap:10px;"></div>
             </section>
 
             <section class="card flex-col">
               <h2 class="headline-sm">About &amp; Services</h2>
-              <p class="body-md">
-                Focuses on preventive primary care, calm unhurried consultations, and clear explanations of prescribed medicines in Pune.
-              </p>
+              <p id="doc-about-text" class="body-md">Information unavailable</p>
               <div class="grid-2 pt-md border-top">
                 <div>
                   <h3 class="title-md mb-md">Education &amp; Qualifications</h3>
-                  <ul class="flex-col body-sm" style="gap:6px;">
-                    <li>• MD — B.J. Medical College, Pune</li>
-                    <li>• MBBS — Seth G.S. Medical College, Mumbai</li>
+                  <ul id="doc-edu-list" class="flex-col body-sm" style="gap:6px;">
+                    <li>Information unavailable</li>
                   </ul>
                 </div>
                 <div>
@@ -161,8 +166,8 @@
             <section class="card flex-col" style="gap:16px;">
               <div class="flex-between">
                 <div>
-                  <h2 class="headline-sm">Patient Reviews</h2>
-                  <p class="body-sm">Based on sample patient experiences</p>
+                  <h2 class="headline-sm">Google &amp; CareSphere Reviews</h2>
+                  <p id="doc-reviews-sub" class="body-sm">Google reviews and CareSphere patient reviews are shown separately.</p>
                 </div>
                 <div class="flex-row">
                   <button type="button" id="open-review-btn" class="btn btn-primary btn-sm">Write a Review</button>
@@ -194,21 +199,12 @@
                 </div>
               </div>
 
-              <div class="flex-col" style="gap:12px;">
-                <article class="card" style="box-shadow:none;background:var(--surface);">
-                  <div class="flex-between">
-                    <span class="title-md">Suhasini Joshi</span>
-                    <span class="label-sm tabular-nums" style="color:var(--text-muted);">5.0 ★ · 2 weeks ago</span>
-                  </div>
-                  <p class="body-md mt-sm">Listened patiently to my father's blood pressure history and explained every tablet clearly without rushing.</p>
-                </article>
-                <article class="card" style="box-shadow:none;background:var(--surface);">
-                  <div class="flex-between">
-                    <span class="title-md">Pratik Deshpande</span>
-                    <span class="label-sm tabular-nums" style="color:var(--text-muted);">4.5 ★ · 1 month ago</span>
-                  </div>
-                  <p class="body-md mt-sm">Clean clinic and punctual evening slots. Waiting time was around 15 minutes.</p>
-                </article>
+              <div id="doc-reviews-list" class="flex-col" style="gap:12px;"></div>
+              <div id="doc-caresphere-reviews-wrap" class="flex-col pt-md border-top" style="gap:10px;">
+                <h3 class="title-md">CareSphere Patient Reviews</h3>
+                <div id="doc-caresphere-reviews-list" class="flex-col" style="gap:10px;">
+                  <p class="body-sm" style="color:var(--text-muted);">No CareSphere reviews yet.</p>
+                </div>
               </div>
             </section>
           </div>
@@ -287,33 +283,109 @@
       const idParam = params.get("id");
       const srcParam = params.get("src");
 
+      const NEUTRAL_DOCTOR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none"><rect width="120" height="120" rx="16" fill="#DAEBE3"/><circle cx="60" cy="44" r="20" fill="#657166"/><path d="M24 102c0-19.882 16.118-36 36-36s36 16.118 36 36" fill="#657166"/></svg>');
+
+      function renderVerificationStatus(status, regNumber, source, lastChecked) {
+        const badge = document.getElementById("doc-ver-badge");
+        const verText = document.getElementById("doc-ver-text");
+        const verPill = document.getElementById("doc-ver-pill");
+        const regEl = document.getElementById("doc-reg");
+        const srcEl = document.getElementById("doc-source");
+        const dateEl = document.getElementById("doc-last-checked");
+
+        const hasAuthoritative = status === "verified" && regNumber && regNumber !== "Information unavailable" && source && source !== "Information unavailable" && source !== "Google Places API";
+        if (hasAuthoritative) {
+          badge.className = "badge badge-success";
+          verText.textContent = "Verified Credentials";
+          verPill.className = "badge badge-success";
+          verPill.textContent = "Verified Credentials";
+        } else if (status === "pending") {
+          badge.className = "badge badge-warning";
+          verText.textContent = "Verification Pending";
+          verPill.className = "badge badge-warning";
+          verPill.textContent = "Verification Pending";
+        } else {
+          badge.className = "badge badge-neutral";
+          verText.textContent = "Not Verified";
+          verPill.className = "badge badge-neutral";
+          verPill.textContent = "Not Verified";
+        }
+        regEl.textContent = regNumber || "Information unavailable";
+        srcEl.textContent = (source && source !== "Google Places API") ? source : "Information unavailable";
+        dateEl.textContent = lastChecked || "Information unavailable";
+      }
+
+      function renderPractitionersList(list) {
+        const sec = document.getElementById("doc-practitioners-section");
+        const wrap = document.getElementById("doc-practitioners-wrap");
+        if (!sec || !wrap || !list || list.length === 0) return;
+        sec.classList.remove("hidden");
+        wrap.innerHTML = "";
+        for (let i = 0; i < list.length; i++) {
+          const pr = list[i];
+          const isVer = pr.verification_status === "verified" && pr.registration_number && pr.verification_source;
+          const stLabel = isVer ? "Verified Credentials" : (pr.verification_status === "pending" ? "Verification Pending" : "Not Verified");
+          const stClass = isVer ? "badge-success" : (pr.verification_status === "pending" ? "badge-warning" : "badge-neutral");
+          const card = document.createElement("div");
+          card.className = "card-cream";
+          card.style.padding = "14px";
+          card.innerHTML =
+            '<div class="flex-between" style="flex-wrap:wrap;gap:8px;">' +
+              '<div>' +
+                '<h3 class="title-md">' + pr.full_name + '</h3>' +
+                '<p class="body-sm">' + (pr.specialization || "Medical Practitioner") + (pr.qualifications ? ' · ' + pr.qualifications : '') + (pr.years_experience ? ' · ' + pr.years_experience + ' yrs exp' : '') + '</p>' +
+              '</div>' +
+              '<span class="badge ' + stClass + '">' + stLabel + '</span>' +
+            '</div>' +
+            '<p class="body-sm mt-sm">Reg: ' + (pr.registration_number || "Information unavailable") + ' · Council: ' + (pr.registering_authority || "Information unavailable") + ' · Fee: ' + (pr.consultation_fee ? '₹' + pr.consultation_fee : 'Information unavailable') + '</p>';
+          wrap.appendChild(card);
+        }
+      }
+
       function renderDoctor(doc) {
         if (!doc) return;
+        const isClinicListing = doc.isRealData && (doc.name || "").toLowerCase().indexOf("dr.") !== 0 && (doc.name || "").toLowerCase().indexOf("dr ") !== 0;
+        const imgUrl = (doc.image && (!doc.isRealData || doc.image.indexOf("lh3.googleusercontent.com/aida/") === -1)) ? doc.image : NEUTRAL_DOCTOR_SVG;
+
         document.getElementById("doc-breadcrumb-name").textContent = doc.name;
-        document.getElementById("doc-img").src = doc.image || getCategoryDefaultImage("doctors");
+        document.getElementById("doc-img").src = imgUrl;
         document.getElementById("doc-img").alt = doc.name;
         document.getElementById("doc-name").textContent = doc.name;
-        document.getElementById("doc-spec").textContent = doc.specialization || "Clinic / Doctor";
-        document.getElementById("doc-sub").textContent = doc.subtitle || doc.address || "Information unavailable";
+        document.getElementById("doc-spec").textContent = isClinicListing ? "Clinic / Medical Practice Listing" : (doc.specialization || "Individual Doctor");
+        document.getElementById("doc-sub").textContent = isClinicListing
+          ? ("Practice Address: " + (doc.locality || "Information unavailable"))
+          : (doc.subtitle || doc.locality || "Information unavailable");
         document.getElementById("doc-loc").textContent = (doc.locality || doc.address || "Information unavailable") + (doc.distanceKm !== null && doc.distanceKm !== undefined ? " · " + doc.distanceKm + " km (straight-line)" : "");
         document.getElementById("doc-phone").textContent = doc.phone || "Information unavailable";
 
         if (doc.rating !== null && doc.rating !== undefined) {
-          document.getElementById("doc-rating-text").textContent = doc.rating + " ★ (" + (doc.reviewCount || 0) + " reviews)";
+          document.getElementById("doc-rating-text").textContent = doc.rating + " ★ (" + (doc.reviewCount || 0) + " Google reviews)";
           document.getElementById("doc-big-rating").textContent = Number(doc.rating).toFixed(1);
         } else {
           document.getElementById("doc-rating-text").textContent = "Information unavailable";
           document.getElementById("doc-big-rating").textContent = "N/A";
         }
 
-        document.getElementById("doc-reg").textContent = doc.regNumber || "Information unavailable";
-        document.getElementById("doc-source").textContent = doc.regSource || doc.sourceLabel || "Information unavailable";
+        const verStatus = doc.verified ? "verified" : (doc.verificationStatus || "not_verified");
+        renderVerificationStatus(verStatus, doc.regNumber, doc.regSource, doc.lastCheckedDate || (doc.isFictionalDemo ? "Demo Record" : "Information unavailable"));
+
+        document.getElementById("doc-about-text").textContent = doc.isFictionalDemo
+          ? ("Provides outpatient consultations in " + (doc.locality || doc.city || "your city") + " (Demonstration record).")
+          : (isClinicListing ? ("Clinic / practice listing at " + (doc.locality || "this location") + ". Individual practitioner credentials are shown when verified.") : "Information unavailable");
+
+        const eduList = document.getElementById("doc-edu-list");
+        if (doc.qualifications) {
+          eduList.innerHTML = "<li>• " + doc.qualifications + "</li>";
+        } else if (doc.isFictionalDemo && doc.subtitle) {
+          eduList.innerHTML = "<li>• " + doc.subtitle + "</li>";
+        } else {
+          eduList.innerHTML = "<li>Information unavailable</li>";
+        }
+
         const feeText = (doc.price !== null && doc.price !== undefined) ? "₹" + doc.price : "Information unavailable";
         document.getElementById("doc-fee").textContent = feeText;
         document.getElementById("doc-mob-fee").textContent = feeText;
         document.getElementById("doc-hours").textContent = doc.hours || "Information unavailable";
-        document.getElementById("doc-ver-text").textContent = doc.verificationLabel || "Public Listing";
-        document.getElementById("doc-ver-pill").textContent = doc.verified ? "Verified" : "Unverified";
 
         const dirBtn = document.getElementById("doc-directions-btn");
         if (dirBtn && doc.lat && doc.lng && typeof buildDirectionsUrl === "function") {
@@ -344,10 +416,10 @@
           }
         }
 
-        if (doc.reviews && doc.reviews.length > 0) {
-          const reviewsWrap = document.querySelector(".card .flex-col[style*='gap:12px']");
-          if (reviewsWrap) {
-            reviewsWrap.innerHTML = "";
+        const reviewsWrap = document.getElementById("doc-reviews-list");
+        if (reviewsWrap) {
+          reviewsWrap.innerHTML = "";
+          if (doc.reviews && doc.reviews.length > 0) {
             for (let i = 0; i < doc.reviews.length; i++) {
               const rv = doc.reviews[i];
               const art = document.createElement("article");
@@ -361,11 +433,40 @@
                 '<p class="body-md mt-sm">' + (rv.text || "") + '</p>';
               reviewsWrap.appendChild(art);
             }
+          } else {
+            reviewsWrap.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">No Google reviews available for this listing.</p>';
           }
-        } else if (doc.isRealData) {
-          const reviewsWrap = document.querySelector(".card .flex-col[style*='gap:12px']");
-          if (reviewsWrap) {
-            reviewsWrap.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">Reviews unavailable for this listing.</p>';
+        }
+
+        if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && (doc.placeId || doc.id)) {
+          const pid = doc.placeId || doc.id;
+          if (typeof sbFetchPractitionersByPlace === "function") {
+            sbFetchPractitionersByPlace(pid).then(function (prRes) {
+              if (prRes.ok && Array.isArray(prRes.data) && prRes.data.length > 0) {
+                renderPractitionersList(prRes.data);
+              }
+            });
+          }
+          if (typeof sbFetchReviews === "function") {
+            sbFetchReviews(pid).then(function (rvRes) {
+              const csList = document.getElementById("doc-caresphere-reviews-list");
+              if (csList && rvRes.ok && Array.isArray(rvRes.data) && rvRes.data.length > 0) {
+                csList.innerHTML = "";
+                for (let i = 0; i < rvRes.data.length; i++) {
+                  const cr = rvRes.data[i];
+                  const art = document.createElement("article");
+                  art.className = "card";
+                  art.style.cssText = "box-shadow:none;background:var(--surface);";
+                  art.innerHTML =
+                    '<div class="flex-between">' +
+                      '<span class="title-md">' + cr.author_name + '</span>' +
+                      '<span class="label-sm tabular-nums">' + cr.overall_rating + ' ★ · CareSphere Review</span>' +
+                    '</div>' +
+                    '<p class="body-md mt-sm">' + cr.review_text + '</p>';
+                  csList.appendChild(art);
+                }
+              }
+            });
           }
         }
 

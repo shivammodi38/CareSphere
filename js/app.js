@@ -1,3 +1,43 @@
+function initGlobalNavigation() {
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  const navLinks = document.querySelector(".nav-links");
+  if (navLinks) {
+    navLinks.innerHTML =
+      '<a href="index.html" class="nav-link' + (currentPage === "index.html" ? " active" : "") + '">Home</a>' +
+      '<a href="finder.html" class="nav-link' + (currentPage === "finder.html" ? " active" : "") + '">Find Care</a>' +
+      '<a href="compare.html" class="nav-link' + (currentPage === "compare.html" ? " active" : "") + '">Compare</a>' +
+      '<a href="medicine-comparison.html" class="nav-link' + (currentPage === "medicine-comparison.html" ? " active" : "") + '">Medicine Comparison</a>';
+  }
+
+  const actions = document.querySelector(".header-actions");
+  if (actions && !document.getElementById("nav-emergency-btn")) {
+    const emgLink = document.createElement("a");
+    emgLink.id = "nav-emergency-btn";
+    emgLink.href = "emergency.html";
+    emgLink.className = "btn-emergency-nav";
+    emgLink.setAttribute("aria-label", "Emergency healthcare guidance");
+    emgLink.innerHTML =
+      '<span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">ambulance</span>' +
+      '<span>Emergency</span>';
+    actions.insertBefore(emgLink, actions.firstChild);
+  }
+
+  const drawer = document.getElementById("mobile-nav-drawer");
+  if (drawer) {
+    const mobLoc = drawer.querySelector("#mobile-location-btn, #mobile-location");
+    const mobLang = drawer.querySelector("#mobile-lang-select");
+    const linksHtml =
+      '<a href="index.html" class="mobile-nav-link' + (currentPage === "index.html" ? " active" : "") + '">Home</a>' +
+      '<a href="finder.html" class="mobile-nav-link' + (currentPage === "finder.html" ? " active" : "") + '">Find Care</a>' +
+      '<a href="compare.html" class="mobile-nav-link' + (currentPage === "compare.html" ? " active" : "") + '">Compare</a>' +
+      '<a href="medicine-comparison.html" class="mobile-nav-link' + (currentPage === "medicine-comparison.html" ? " active" : "") + '">Medicine Comparison</a>' +
+      '<a href="emergency.html" class="mobile-nav-link" style="color:#B42318;font-weight:700;">Emergency</a>';
+    drawer.innerHTML = linksHtml;
+    if (mobLoc) drawer.insertBefore(mobLoc, drawer.firstChild);
+    if (mobLang) drawer.appendChild(mobLang);
+  }
+}
+
 function initMobileMenu() {
   const menuBtn = document.getElementById("mobile-menu-btn");
   const drawer = document.getElementById("mobile-nav-drawer");
@@ -214,7 +254,7 @@ function updateFloatingCompareBar() {
   const list = getCompareList();
   let bar = document.getElementById("floating-compare-bar");
   const currentPage = window.location.pathname.split("/").pop();
-  if (currentPage === "compare.html" || currentPage === "login.html" || currentPage === "signup.html" || currentPage === "admin-login.html" || currentPage === "admin-dashboard.html") {
+  if (currentPage === "compare.html" || currentPage === "finder.html" || currentPage === "index.html" || currentPage === "emergency.html" || currentPage === "login.html" || currentPage === "signup.html" || currentPage === "admin-login.html" || currentPage === "admin-dashboard.html") {
     if (bar) bar.remove();
     return;
   }
@@ -260,6 +300,7 @@ function initDataModeSelector() {
 document.addEventListener("DOMContentLoaded", function () {
   initMobileMenu();
   initCitySelector();
+  initGlobalNavigation();
   initLanguageSelector();
   initDataModeSelector();
   initDemoAuthHeader();

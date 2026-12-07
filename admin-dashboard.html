@@ -341,6 +341,8 @@
     </div>
   </div>
 
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
   <script src="js/i18n.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -477,11 +479,14 @@
         drawer.classList.add("hidden");
       });
 
+      const auditLogEntries = [];
+
       function renderVerifications() {
         const tbody = document.getElementById("verification-tbody");
         tbody.innerHTML = "";
         for (let i = 0; i < verifications.length; i++) {
           const v = verifications[i];
+          const badgeCls = v.status === "Verified Credentials" ? "badge-success" : (v.status === "Verification Pending" ? "badge-warning" : "badge-neutral");
           const tr = document.createElement("tr");
           tr.innerHTML =
             '<td><strong>' + v.name + '</strong></td>' +
@@ -489,7 +494,7 @@
             '<td class="tabular-nums">' + v.reg + '</td>' +
             '<td>' + v.src + '</td>' +
             '<td class="tabular-nums">' + v.date + '</td>' +
-            '<td><span class="badge badge-warning">' + v.status + '</span></td>' +
+            '<td><span class="badge ' + badgeCls + '">' + v.status + '</span></td>' +
             '<td style="text-align:right;"><button type="button" data-ver-idx="' + i + '" class="btn btn-outline btn-sm">Review Details</button></td>';
           tbody.appendChild(tr);
         }
@@ -499,11 +504,83 @@
           btns[i].addEventListener("click", function () {
             const item = verifications[Number(this.getAttribute("data-ver-idx"))];
             openDrawer("Credential Verification · " + item.name,
-              "<p><strong>Qualifications:</strong> " + item.qual + "</p><p><strong>Registration No.:</strong> " + item.reg + "</p>",
-              ["Verified — demo only", "Pending Review", "Additional Info Required", "Unverified"],
+              '<p><strong>Qualifications:</strong> ' + item.qual + '</p>' +
+              '<p><strong>Registration No.:</strong> ' + item.reg + '</p>' +
+              '<p><strong>Authority Source:</strong> ' + item.src + '</p>' +
+              '<label class="form-group mt-sm"><span class="form-label">Verification Source</span>' +
+              '<input id="drawer-ver-source" type="text" value="' + item.src + '" class="input-field"></label>',
+              ["Verified Credentials", "Verification Pending", "Not Verified"],
               item.status,
-              function (newStatus) { item.status = newStatus; renderVerifications(); }
+              function (newStatus) {
+                const prevStatus = item.status;
+                const srcInput = document.getElementById("drawer-ver-source");
+                const chosenSource = srcInput ? srcInput.value.trim() : item.src;
+                if (newStatus === "Verified Credentials" && (!item.reg || item.reg === "Information unavailable" || !chosenSource)) {
+                  alert("Cannot approve Verified Credentials without a registration number and authoritative source.");
+                  return;
+                }
+                const today = new Date().toISOString().slice(0, 10);
+                item.status = newStatus;
+                item.src = chosenSource || item.src;
+                item.date = today;
+                auditLogEntries.unshift({
+                  name: item.name,
+                  prev: prevStatus,
+                  next: newStatus,
+                  src: item.src,
+                  date: today
+                });
+                if (item.sbId && typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbAdminUpdatePractitionerVerification === "function") {
+                  const statusMap = {
+                    "Verified Credentials": "verified",
+                    "Verification Pending": "pending",
+                    "Not Verified": "not_verified"
+                  };
+                  const dbStatus = statusMap[newStatus] || "not_verified";
+                  sbAdminUpdatePractitionerVerification(item.sbId, {
+                    verification_status: dbStatus,
+                    verification_source: item.src,
+                    verified_at: dbStatus === "verified" ? new Date().toISOString() : null
+                  }, {
+                    practitioner_id: item.sbId,
+                    previous_status: statusMap[prevStatus] || "not_verified",
+                    new_status: dbStatus,
+                    verification_source: item.src,
+                    notes: document.getElementById("drawer-note") ? document.getElementById("drawer-note").value : ""
+                  });
+                }
+                renderVerifications();
+              }
             );
+          });
+        }
+      }
+
+      if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbAdminFetchPractitioners === "function") {
+        const sbUser = typeof sbGetCurrentUser === "function" ? sbGetCurrentUser() : null;
+        if (sbUser) {
+          sbGetProfile(sbUser.id).then(function (pRes) {
+            if (pRes.ok && pRes.profile && pRes.profile.role === "admin") {
+              sbAdminFetchPractitioners().then(function (prRes) {
+                if (prRes.ok && Array.isArray(prRes.data) && prRes.data.length > 0) {
+                  verifications.length = 0;
+                  for (let i = 0; i < prRes.data.length; i++) {
+                    const pr = prRes.data[i];
+                    const uiStatus = pr.verification_status === "verified" ? "Verified Credentials" : (pr.verification_status === "pending" ? "Verification Pending" : "Not Verified");
+                    verifications.push({
+                      sbId: pr.id,
+                      name: pr.full_name,
+                      qual: pr.qualifications || "Information unavailable",
+                      reg: pr.registration_number || "Information unavailable",
+                      src: pr.verification_source || pr.registering_authority || "Information unavailable",
+                      date: pr.verified_at ? pr.verified_at.slice(0, 10) : "Pending",
+                      status: uiStatus
+                    });
+                  }
+                  renderVerifications();
+                }
+              });
+            }
           });
         }
       }

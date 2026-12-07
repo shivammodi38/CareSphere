@@ -72,9 +72,9 @@
             <span style="color:var(--text-main);font-weight:600;">Personalized Healthcare Finder</span>
           </nav>
           <span class="badge badge-success mb-md">Preference-Based Discovery · Optional Filters</span>
-          <h1 class="headline-lg">Personalized Healthcare Finder</h1>
+          <h1 class="headline-lg">Find Nearest Healthcare</h1>
           <p class="body-md mt-sm" style="max-width:65ch;">
-            Share your preferences below to see matching Pune healthcare providers. All non-essential preferences are optional. Preference matching is for discovery only and is not medical advice or a clinical quality assessment.
+            Search directly using your selected location. Every preference below is optional — skip any field or enter a condition, specialization, or consultation budget.
           </p>
         </div>
       </section>
@@ -90,49 +90,102 @@
 
               <form id="finder-form" class="form-stack">
                 <label class="form-group">
-                  <span class="form-label">Healthcare Category</span>
+                  <span class="form-label">Required Service (Optional)</span>
                   <select id="pf-category" class="select-field">
-                    <option value="all">All Categories</option>
-                    <option value="doctors">Doctors</option>
+                    <option value="all">All (Hospitals, Clinics &amp; Doctors)</option>
                     <option value="hospitals">Hospitals</option>
+                    <option value="doctors">Doctors &amp; Clinics</option>
                     <option value="diagnostics">Diagnostic Centres</option>
                     <option value="stores">Medical Stores</option>
                   </select>
                 </label>
 
                 <label class="form-group">
-                  <span class="form-label">Urgency Level</span>
-                  <select id="pf-urgency" class="select-field">
-                    <option value="routine">Routine / Planned Visit</option>
-                    <option value="today">Need Care Today</option>
-                    <option value="emergency">Medical Emergency</option>
-                  </select>
+                  <span class="form-label">Known Disease or Condition (Optional)</span>
+                  <input id="pf-condition" list="pf-condition-list" type="text" placeholder="Type any condition (e.g. Diabetes, Fever, Migraine)" class="input-field">
+                  <datalist id="pf-condition-list">
+                    <option value="Fever &amp; Cold">
+                    <option value="Diabetes / Blood Sugar">
+                    <option value="High Blood Pressure / Heart">
+                    <option value="Asthma / Breathing">
+                    <option value="Joint / Bone Pain">
+                    <option value="Skin Rash / Allergy">
+                    <option value="Toothache / Dental">
+                    <option value="Eye / Vision Check">
+                    <option value="Ear / Throat / Sinus">
+                    <option value="Child Care / Paediatrics">
+                    <option value="Pregnancy / Women's Care">
+                    <option value="Migraine / Headache">
+                    <option value="Stomach / Digestion">
+                    <option value="Kidney / Urinary">
+                    <option value="Anxiety / Mental Health">
+                    <option value="Back Pain / Physiotherapy">
+                  </datalist>
                 </label>
 
                 <label class="form-group">
-                  <span class="form-label">Treatment Type (Optional)</span>
-                  <select id="pf-treatment" class="select-field">
-                    <option value="">Any treatment or service</option>
-                    <option value="Fever & Infections">Fever &amp; Infections</option>
-                    <option value="Chronic Care">Chronic Care (Diabetes / BP)</option>
-                    <option value="Cardiology">Heart / Cardiology</option>
-                    <option value="Orthopedics">Bone &amp; Joint / Orthopedics</option>
-                    <option value="Pediatrics">Child Care / Pediatrics</option>
-                    <option value="CBC Blood Test">Blood Test (CBC / Thyroid)</option>
-                    <option value="Generic Medicines">Medicines / Pharmacy</option>
-                  </select>
-                </label>
-
-                <label class="form-group">
-                  <span class="form-label">Specialization (Optional)</span>
+                  <span class="form-label">Medical Specialization (Optional)</span>
                   <select id="pf-spec" class="select-field">
                     <option value="">Any specialization</option>
-                    <option value="General Physician">General Physician</option>
-                    <option value="Cardiologist">Cardiologist</option>
-                    <option value="Pediatrician">Pediatrician</option>
-                    <option value="Multi-Specialty">Multi-Specialty Hospital</option>
-                    <option value="Pathology">Pathology &amp; Diagnostics</option>
-                    <option value="Pharmacy">Retail / Generic Pharmacy</option>
+                    <option value="General Medicine">General Medicine</option>
+                    <option value="Cardiology">Cardiology</option>
+                    <option value="Neurology">Neurology</option>
+                    <option value="Orthopaedics">Orthopaedics</option>
+                    <option value="Dermatology">Dermatology</option>
+                    <option value="Paediatrics">Paediatrics</option>
+                    <option value="Gynaecology">Gynaecology</option>
+                    <option value="Obstetrics">Obstetrics</option>
+                    <option value="Ophthalmology">Ophthalmology</option>
+                    <option value="ENT">ENT</option>
+                    <option value="Dentistry">Dentistry</option>
+                    <option value="Gastroenterology">Gastroenterology</option>
+                    <option value="Urology">Urology</option>
+                    <option value="Nephrology">Nephrology</option>
+                    <option value="Endocrinology">Endocrinology</option>
+                    <option value="Diabetology">Diabetology</option>
+                    <option value="Oncology">Oncology</option>
+                    <option value="Pulmonology">Pulmonology</option>
+                    <option value="Psychiatry">Psychiatry</option>
+                    <option value="Physiotherapy">Physiotherapy</option>
+                    <option value="Infectious Diseases">Infectious Diseases</option>
+                    <option value="Emergency Medicine">Emergency Medicine</option>
+                    <option value="Other">Other Specializations</option>
+                  </select>
+                </label>
+
+                <label class="form-group">
+                  <span class="form-label">Patient Age Group (Optional)</span>
+                  <select id="pf-age" class="select-field">
+                    <option value="">Any age group</option>
+                    <option value="child">Child (0–12 yrs)</option>
+                    <option value="teen">Teen (13–17 yrs)</option>
+                    <option value="adult">Adult (18–59 yrs)</option>
+                    <option value="senior">Senior (60+ yrs)</option>
+                  </select>
+                </label>
+
+                <div class="form-group">
+                  <label for="pf-budget-preset" class="form-label">Consultation Budget (Optional)</label>
+                  <select id="pf-budget-preset" class="select-field">
+                    <option value="any">Any budget</option>
+                    <option value="govt">Government or low-cost healthcare</option>
+                    <option value="500">Under ₹500</option>
+                    <option value="1000">₹500–₹1,000</option>
+                    <option value="2000">₹1,000–₹2,000</option>
+                    <option value="above2000">Above ₹2,000</option>
+                    <option value="custom">Custom budget</option>
+                  </select>
+                  <div id="pf-custom-budget-wrap" class="hidden mt-sm">
+                    <input id="pf-budget" type="number" min="50" step="50" placeholder="Enter max consultation fee (₹)" class="input-field">
+                  </div>
+                </div>
+
+                <label class="form-group">
+                  <span class="form-label">Facility Preference (Optional)</span>
+                  <select id="pf-facility-type" class="select-field">
+                    <option value="any">Any (Government or Private)</option>
+                    <option value="government">Government / Public Facility</option>
+                    <option value="private">Private Facility</option>
                   </select>
                 </label>
 
@@ -144,9 +197,9 @@
                 </label>
 
                 <div class="form-group">
-                  <label for="pf-distance" class="form-label">Distance Preference</label>
+                  <label for="pf-distance" class="form-label">Preferred Distance (Optional)</label>
                   <select id="pf-distance" class="select-field">
-                    <option value="none">No distance restriction (Nearest first)</option>
+                    <option value="none">Any distance (Nearest first)</option>
                     <option value="5">Within 5 km</option>
                     <option value="10">Within 10 km</option>
                     <option value="25">Within 25 km</option>
@@ -159,8 +212,12 @@
                 </div>
 
                 <label class="form-group">
-                  <span class="form-label">Maximum Budget / Fee (Optional, ₹)</span>
-                  <input id="pf-budget" type="number" min="50" step="50" placeholder="e.g. 700 (leave blank for any)" class="input-field">
+                  <span class="form-label">Urgency (Optional)</span>
+                  <select id="pf-urgency" class="select-field">
+                    <option value="routine">Routine / Planned Visit</option>
+                    <option value="today">Need Care Today</option>
+                    <option value="emergency">Medical Emergency (112)</option>
+                  </select>
                 </label>
 
                 <div class="form-group">
@@ -169,10 +226,9 @@
                   <label class="check-row"><input type="checkbox" class="pf-facility" value="24x7 Emergency"><span>24x7 Emergency</span></label>
                   <label class="check-row"><input type="checkbox" class="pf-facility" value="Home Sample Collection"><span>Home Sample Collection</span></label>
                   <label class="check-row"><input type="checkbox" class="pf-facility" value="Cashless Insurance Desk"><span>Cashless Insurance Desk</span></label>
-                  <label class="check-row"><input type="checkbox" class="pf-facility" value="Generic Alternatives"><span>Generic Medicines</span></label>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-full">Find Matching Care</button>
+                <button type="submit" class="btn btn-primary btn-full">Find Nearest Healthcare</button>
               </form>
             </aside>
 
@@ -195,22 +251,42 @@
               </div>
 
               <div id="finder-results-wrap" class="flex-col" style="gap:20px;">
-                <div class="alert-banner alert-info" style="margin-bottom:0;">
-                  <strong>Transparency Note:</strong> Results are matched using your selected preferences and sample Pune data. This is not medical advice or a clinical quality ranking.
+                <div id="finder-guidance-banner" class="alert-banner alert-info" style="margin-bottom:0;">
+                  <strong>Discovery Note:</strong> Results are sorted nearest first using your selected location and optional preferences. This is not medical advice.
                 </div>
 
                 <div id="best-match-slot"></div>
 
-                <div class="flex-between">
-                  <h2 id="finder-count-heading" class="headline-sm">Matching Providers (Nearest First)</h2>
-                  <a href="compare.html" class="btn btn-outline btn-sm">Open Comparison Page</a>
+                <div class="flex-between" style="flex-wrap:wrap;gap:10px;">
+                  <h2 id="finder-count-heading" class="headline-sm">Nearest Suitable Healthcare</h2>
+                  <select id="pf-sort" aria-label="Sort results" class="select-field" style="width:auto;min-height:40px;border-radius:var(--radius-full);">
+                    <option value="distance">Sort: Nearest Suitable Provider</option>
+                    <option value="match">Sort: Matches Your Preferences</option>
+                    <option value="price">Sort: Lowest Reported Consultation Fee</option>
+                    <option value="rating">Sort: Patient Ratings</option>
+                    <option value="verified">Sort: Verified Credentials</option>
+                  </select>
+                </div>
+
+                <div id="finder-group-tabs" class="chip-row">
+                  <button type="button" data-group="all" class="chip finder-grp-btn active">All</button>
+                  <button type="button" data-group="hospitals" class="chip finder-grp-btn">Nearby Hospitals</button>
+                  <button type="button" data-group="clinics" class="chip finder-grp-btn">Nearby Clinics</button>
+                  <button type="button" data-group="doctors" class="chip finder-grp-btn">Nearby Doctors</button>
                 </div>
 
                 <div id="finder-list" class="flex-col" style="gap:14px;"></div>
 
+                <div id="finder-unknown-price-wrap" class="hidden flex-col" style="gap:12px;margin-top:8px;">
+                  <div class="alert-banner alert-warning" style="margin-bottom:0;">
+                    <strong>Providers with Consultation Fees Unavailable:</strong> Fee data is not available for these listings. Contact the provider directly to confirm consultation fees.
+                  </div>
+                  <div id="finder-unknown-price-list" class="flex-col" style="gap:12px;"></div>
+                </div>
+
                 <div id="finder-empty" class="card-cream hidden" style="text-align:center;padding:36px;">
-                  <h3 class="headline-sm">No exact matches for those filters</h3>
-                  <p class="body-md mt-sm">Try removing a facility requirement, increasing your budget, or selecting "No distance restriction".</p>
+                  <h3 class="headline-sm">No matching providers found</h3>
+                  <p class="body-md mt-sm">Try broadening your distance or clearing optional filters.</p>
                   <button type="button" id="finder-empty-reset" class="btn btn-primary mt-md">Reset Preferences</button>
                 </div>
               </div>
@@ -262,33 +338,152 @@
       const distSelect = document.getElementById("pf-distance");
       const customWrap = document.getElementById("pf-custom-dist-wrap");
       const customDistInput = document.getElementById("pf-custom-dist");
+      const budgetPreset = document.getElementById("pf-budget-preset");
+      const customBudgetWrap = document.getElementById("pf-custom-budget-wrap");
+      const customBudgetInput = document.getElementById("pf-budget");
+      const conditionInput = document.getElementById("pf-condition");
+      const specSelect = document.getElementById("pf-spec");
+      const ageSelect = document.getElementById("pf-age");
+      const facTypeSelect = document.getElementById("pf-facility-type");
+      const sortSelect = document.getElementById("pf-sort");
       const urgencySelect = document.getElementById("pf-urgency");
       const emergencyBox = document.getElementById("emergency-alert-box");
       const resultsWrap = document.getElementById("finder-results-wrap");
+      const guidanceBanner = document.getElementById("finder-guidance-banner");
       const bestSlot = document.getElementById("best-match-slot");
       const listEl = document.getElementById("finder-list");
+      const unknownPriceWrap = document.getElementById("finder-unknown-price-wrap");
+      const unknownPriceList = document.getElementById("finder-unknown-price-list");
       const emptyEl = document.getElementById("finder-empty");
       const countHeading = document.getElementById("finder-count-heading");
+      const groupBtns = document.querySelectorAll(".finder-grp-btn");
+      let activeGroup = "all";
+      let lastProviders = [];
+      let lastFromGoogle = false;
+      let lastErrorMsg = "";
+      let finderSearchSeq = 0;
+
+      const EMERGENCY_KEYWORDS = ["chest pain", "heart attack", "stroke", "unconscious", "severe bleeding", "breathing difficulty", "cannot breathe", "trauma", "accident", "poison"];
+      const CONDITION_SPECIALTY_MAP = {
+        "diabetes": "Diabetology",
+        "blood sugar": "Endocrinology",
+        "thyroid": "Endocrinology",
+        "heart": "Cardiology",
+        "blood pressure": "Cardiology",
+        "hypertension": "Cardiology",
+        "asthma": "Pulmonology",
+        "breathing": "Pulmonology",
+        "cough": "Pulmonology",
+        "joint": "Orthopaedics",
+        "bone": "Orthopaedics",
+        "fracture": "Orthopaedics",
+        "skin": "Dermatology",
+        "rash": "Dermatology",
+        "allergy": "Dermatology",
+        "tooth": "Dentistry",
+        "dental": "Dentistry",
+        "eye": "Ophthalmology",
+        "vision": "Ophthalmology",
+        "ear": "ENT",
+        "throat": "ENT",
+        "sinus": "ENT",
+        "child": "Paediatrics",
+        "baby": "Paediatrics",
+        "pregnancy": "Obstetrics",
+        "women": "Gynaecology",
+        "migraine": "Neurology",
+        "headache": "Neurology",
+        "seizure": "Neurology",
+        "stomach": "Gastroenterology",
+        "digestion": "Gastroenterology",
+        "kidney": "Nephrology",
+        "urinary": "Urology",
+        "anxiety": "Psychiatry",
+        "depression": "Psychiatry",
+        "mental": "Psychiatry",
+        "back pain": "Physiotherapy",
+        "physio": "Physiotherapy",
+        "fever": "General Medicine",
+        "infection": "Infectious Diseases",
+        "cold": "General Medicine"
+      };
+
+      function resolveConditionGuidance(condText, chosenSpec) {
+        const lower = (condText || "").toLowerCase().trim();
+        let isEmergencyCond = false;
+        for (let i = 0; i < EMERGENCY_KEYWORDS.length; i++) {
+          if (lower.indexOf(EMERGENCY_KEYWORDS[i]) !== -1) {
+            isEmergencyCond = true;
+            break;
+          }
+        }
+        let mappedSpec = chosenSpec || "";
+        let uncertainFallback = false;
+        if (!mappedSpec && lower) {
+          const keys = Object.keys(CONDITION_SPECIALTY_MAP);
+          for (let i = 0; i < keys.length; i++) {
+            if (lower.indexOf(keys[i]) !== -1) {
+              mappedSpec = CONDITION_SPECIALTY_MAP[keys[i]];
+              break;
+            }
+          }
+          if (!mappedSpec) {
+            mappedSpec = "General Medicine";
+            uncertainFallback = true;
+          }
+        }
+        return { isEmergencyCond: isEmergencyCond, mappedSpec: mappedSpec, uncertainFallback: uncertainFallback };
+      }
 
       distSelect.addEventListener("change", function () {
         customWrap.classList.toggle("hidden", distSelect.value !== "custom");
       });
 
-      let finderSearchSeq = 0;
+      budgetPreset.addEventListener("change", function () {
+        customBudgetWrap.classList.toggle("hidden", budgetPreset.value !== "custom");
+      });
+
+      function getBudgetRange() {
+        const val = budgetPreset.value;
+        if (val === "any") return null;
+        if (val === "govt") return { min: 0, max: 200, govtOnly: true };
+        if (val === "500") return { min: 0, max: 500 };
+        if (val === "1000") return { min: 500, max: 1000 };
+        if (val === "2000") return { min: 1000, max: 2000 };
+        if (val === "above2000") return { min: 2000, max: 999999 };
+        if (val === "custom") {
+          const cv = parseFloat(customBudgetInput.value);
+          return (cv > 0) ? { min: 0, max: cv } : null;
+        }
+        return null;
+      }
+
+      function classifyProviderGroup(p) {
+        if (p.category === "hospitals") return "hospitals";
+        const lowerName = (p.name || "").toLowerCase();
+        if (lowerName.indexOf("dr.") === 0 || lowerName.indexOf("dr ") === 0 || p.isIndividualDoctor) {
+          return "doctors";
+        }
+        return "clinics";
+      }
 
       function scoreAndFilterProviders() {
         const urgency = urgencySelect.value;
-        if (urgency === "emergency") {
+        const condText = conditionInput.value.trim();
+        const guide = resolveConditionGuidance(condText, specSelect.value);
+
+        if (urgency === "emergency" || guide.isEmergencyCond) {
           emergencyBox.classList.remove("hidden");
-          resultsWrap.classList.add("hidden");
-          return;
+          if (urgency === "emergency") {
+            resultsWrap.classList.add("hidden");
+            return;
+          }
+        } else {
+          emergencyBox.classList.add("hidden");
         }
-        emergencyBox.classList.add("hidden");
         resultsWrap.classList.remove("hidden");
 
         const category = document.getElementById("pf-category").value;
-        const treatment = document.getElementById("pf-treatment").value;
-        const spec = document.getElementById("pf-spec").value;
         const location = document.getElementById("pf-location").value;
         const cityObj = getActiveCityObject();
         const reqSeq = ++finderSearchSeq;
@@ -301,14 +496,25 @@
           maxDist = parseFloat(distSelect.value);
         }
 
+        if (guide.uncertainFallback && condText) {
+          guidanceBanner.innerHTML = '<strong>Guidance:</strong> No exact specialty match for "' + condText + '". Suggesting <strong>General Medicine</strong> consultation for initial evaluation. This is not a medical diagnosis.';
+        } else if (guide.mappedSpec) {
+          guidanceBanner.innerHTML = '<strong>Discovery Note:</strong> Searching for <strong>' + guide.mappedSpec + '</strong> near ' + cityObj.name + '. Matching is for discovery only and is not a medical diagnosis.';
+        } else {
+          guidanceBanner.innerHTML = '<strong>Discovery Note:</strong> Results are sorted nearest first using your selected location and optional preferences. This is not medical advice.';
+        }
+
         if (getDataMode() === "real") {
           if (!hasGoogleApiKey()) {
-            countHeading.textContent = "Google Maps API key required for live matching in " + cityObj.name;
+            countHeading.textContent = "Google Maps API key required for live discovery in " + cityObj.name;
             runFinderMatching([], true, "Configure your Google Maps API key in js/config.js.");
             return;
           }
-          const qPhrase = [treatment, spec].filter(Boolean).join(" ");
+          const ageHint = ageSelect.value === "child" && !guide.mappedSpec ? "paediatrician" : "";
+          const facHint = facTypeSelect.value === "government" ? "government" : "";
+          const qPhrase = [guide.mappedSpec, ageHint, facHint].filter(Boolean).join(" ");
           listEl.innerHTML = "";
+          unknownPriceWrap.classList.add("hidden");
           bestSlot.innerHTML = "";
           emptyEl.classList.add("hidden");
           countHeading.textContent = "Searching Google Places in " + cityObj.name + "...";
@@ -321,13 +527,19 @@
               runFinderMatching([], true, res.message || "Google Places request failed.");
               return;
             }
-            runFinderMatching(res.providers || [], true, "");
+            lastProviders = res.providers || [];
+            lastFromGoogle = true;
+            lastErrorMsg = "";
+            runFinderMatching(lastProviders, true, "");
           });
           return;
         }
 
         loadActiveCityProviders(function (cityProviders) {
           if (reqSeq !== finderSearchSeq) return;
+          lastProviders = cityProviders;
+          lastFromGoogle = false;
+          lastErrorMsg = "";
           runFinderMatching(cityProviders, false, "");
         });
       }
@@ -335,11 +547,11 @@
       function runFinderMatching(cityProviders, fromGoogleApi, errorMsg) {
         const urgency = urgencySelect.value;
         const category = document.getElementById("pf-category").value;
-        const treatment = document.getElementById("pf-treatment").value;
-        const spec = document.getElementById("pf-spec").value;
+        const guide = resolveConditionGuidance(conditionInput.value.trim(), specSelect.value);
+        const spec = guide.mappedSpec;
         const location = document.getElementById("pf-location").value;
-        const budgetRaw = document.getElementById("pf-budget").value;
-        const budget = budgetRaw ? parseFloat(budgetRaw) : null;
+        const budgetRange = getBudgetRange();
+        const facType = facTypeSelect.value;
 
         let maxDist = null;
         if (distSelect.value === "custom") {
@@ -357,13 +569,17 @@
 
         const activeCity = getActiveCityName();
         const matches = [];
+        const unknownPriceMatches = [];
+
         for (let i = 0; i < cityProviders.length; i++) {
           const p = cityProviders[i];
           if (!fromGoogleApi && category !== "all" && p.category !== category) continue;
           if (!fromGoogleApi && location !== "all" && p.areaKey !== location) continue;
           if (maxDist !== null && p.distanceKm > maxDist) continue;
-          if (budget !== null && p.price !== null && p.price > budget) continue;
           if (urgency === "today" && !p.isRealData && !p.availableToday) continue;
+          if (facType === "government" && (p.name || "").toLowerCase().indexOf("government") === -1 && (p.name || "").toLowerCase().indexOf("civil") === -1 && (p.name || "").toLowerCase().indexOf("district") === -1 && (p.name || "").toLowerCase().indexOf("aiims") === -1 && (p.name || "").toLowerCase().indexOf("medical college") === -1) {
+            if (!fromGoogleApi) continue;
+          }
 
           if (!p.isRealData && reqFacilities.length > 0) {
             let hasAllFacilities = true;
@@ -376,68 +592,50 @@
             if (!hasAllFacilities) continue;
           }
 
+          const groupName = classifyProviderGroup(p);
+          if (activeGroup !== "all" && groupName !== activeGroup) continue;
+
           let score = 0;
           const reasons = [];
-
-          if (maxDist === null) {
-            reasons.push("Located " + p.distanceKm + " km away in " + p.locality);
-          } else {
-            score += 20;
-            reasons.push("Within your " + maxDist + " km distance limit (" + p.distanceKm + " km)");
-          }
-
-          if (treatment) {
-            const joinedTreatments = p.treatmentTypes.join(" ").toLowerCase();
-            if (joinedTreatments.indexOf(treatment.toLowerCase()) !== -1 || p.subtitle.toLowerCase().indexOf(treatment.toLowerCase()) !== -1) {
-              score += 30;
-              reasons.push("Offers " + treatment);
-            }
-          }
-
+          reasons.push(p.distanceKm + " km from " + activeCity);
+          if (maxDist !== null) score += 20;
           if (spec) {
-            if (p.specialization.toLowerCase().indexOf(spec.toLowerCase()) !== -1) {
+            const hay = (p.specialization + " " + p.name + " " + p.subtitle).toLowerCase();
+            if (hay.indexOf(spec.toLowerCase()) !== -1) {
               score += 25;
-              reasons.push("Matches " + spec + " specialization");
+              reasons.push("Relevant to " + spec);
             }
           }
-
-          if (budget !== null && p.price !== null) {
-            score += 15;
-            reasons.push("Within your ₹" + budget + " budget (" + p.priceLabel + ")");
-          }
-
-          if (!p.isRealData && reqFacilities.length > 0) {
-            score += 15;
-            reasons.push("Includes " + reqFacilities.join(", "));
-          }
-
-          if (urgency === "today" && p.availableToday) {
-            score += 15;
-            reasons.push("Available today (Demo)");
-          }
-
           if (p.verified) {
-            score += 10;
-            reasons.push(p.verificationLabel);
+            score += 15;
+            reasons.push("Verified Credentials");
+          }
+          score += Math.round((p.rating || 3) * 2) - Math.round(p.distanceKm);
+
+          if (budgetRange !== null) {
+            if (p.price === null || p.price === undefined) {
+              unknownPriceMatches.push({ provider: p, score: score, reasons: reasons, group: groupName });
+              continue;
+            }
+            if (p.price < budgetRange.min || p.price > budgetRange.max) continue;
+            score += 15;
+            reasons.push("Consultation fee ₹" + p.price);
           }
 
-          score += Math.round((p.rating || 3) * 2);
-          score -= Math.round(p.distanceKm);
-
-          matches.push({ provider: p, score: score, reasons: reasons });
+          matches.push({ provider: p, score: score, reasons: reasons, group: groupName });
         }
 
-        if (maxDist === null) {
-          matches.sort(function (a, b) {
-            return a.provider.distanceKm - b.provider.distanceKm;
-          });
-          countHeading.textContent = "Matching Providers (" + matches.length + ") — Sorted Nearest to Farthest";
-        } else {
-          matches.sort(function (a, b) {
-            return b.score - a.score;
-          });
-          countHeading.textContent = "Matching Providers (" + matches.length + ")";
+        const sortMode = sortSelect.value;
+        function sortFn(a, b) {
+          if (sortMode === "match") return b.score - a.score;
+          if (sortMode === "price") return (a.provider.price || 999999) - (b.provider.price || 999999);
+          if (sortMode === "rating") return (b.provider.rating || 0) - (a.provider.rating || 0);
+          if (sortMode === "verified") return (b.provider.verified ? 1 : 0) - (a.provider.verified ? 1 : 0) || (a.provider.distanceKm - b.provider.distanceKm);
+          return a.provider.distanceKm - b.provider.distanceKm;
         }
+        matches.sort(sortFn);
+        unknownPriceMatches.sort(sortFn);
+        countHeading.textContent = "Nearest Suitable Healthcare (" + matches.length + ")";
 
         bestSlot.innerHTML = "";
         listEl.innerHTML = "";
@@ -462,54 +660,27 @@
           return;
         }
 
-        if (matches.length === 0) {
+        if (matches.length === 0 && unknownPriceMatches.length === 0) {
           emptyEl.innerHTML =
-            '<h3 class="headline-sm">No exact matches for those filters</h3>' +
-            '<p class="body-md mt-sm">Try removing a facility requirement, increasing your budget, or selecting "No distance restriction".</p>' +
+            '<h3 class="headline-sm">No matching providers found</h3>' +
+            '<p class="body-md mt-sm">Try broadening your distance or clearing optional filters.</p>' +
             '<button type="button" id="finder-empty-reset-dyn" class="btn btn-primary mt-md">Reset Preferences</button>';
           emptyEl.classList.remove("hidden");
+          unknownPriceWrap.classList.add("hidden");
           document.getElementById("finder-empty-reset-dyn").addEventListener("click", resetFinder);
           return;
         }
         emptyEl.classList.add("hidden");
 
-        let bestItem = matches[0];
-        for (let i = 1; i < matches.length; i++) {
-          if (matches[i].score > bestItem.score) {
-            bestItem = matches[i];
-          }
-        }
-
-        const bp = bestItem.provider;
-        const bpRating = bp.ratingLabel || (bp.rating ? bp.rating + " ★" : "Information unavailable");
-        const bpDir = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(bp.lat, bp.lng, bp.placeId || bp.id, bp.name) : "#";
-        bestSlot.innerHTML =
-          '<div class="card-mint" style="padding:22px;">' +
-            '<div class="flex-between mb-md">' +
-              '<span class="badge badge-primary">Best Preference Match</span>' +
-              '<span class="label-sm tabular-nums">' + bp.distanceKm + ' km (straight-line) · ' + bpRating + '</span>' +
-            '</div>' +
-            '<div class="flex-between" style="align-items:flex-start;">' +
-              '<div>' +
-                '<h2 class="headline-sm">' + bp.name + '</h2>' +
-                '<p class="body-sm">' + bp.subtitle + ' · ' + bp.locality + '</p>' +
-                '<p class="body-sm mt-sm"><strong>Why this matches:</strong> ' + bestItem.reasons.join(" · ") + '</p>' +
-              '</div>' +
-              '<div class="flex-row">' +
-                '<a href="' + bpDir + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Directions</a>' +
-                '<a href="' + bp.detailPage + '" class="btn btn-primary btn-sm">View Details</a>' +
-                '<button type="button" data-compare-id="' + bp.id + '" class="btn btn-outline btn-sm finder-cmp-btn">Add to Compare</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
-
-        const compareList = getCompareList();
-        for (let i = 0; i < matches.length; i++) {
-          const item = matches[i];
+        function buildFinderCard(item) {
           const p = item.provider;
-          const inCompare = compareList.indexOf(p.id) !== -1;
           const pRating = p.ratingLabel || (p.rating ? p.rating + " ★ (" + p.reviewCount + ")" : "Information unavailable");
           const pDir = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(p.lat, p.lng, p.placeId || p.id, p.name) : "#";
+          const hasPhone = p.phone && p.phone !== "Information unavailable";
+          const feeText = p.price !== null && p.price !== undefined ? "Consultation: ₹" + p.price : "Consultation fee: Information unavailable";
+          const verBadge = p.verified
+            ? '<span class="badge badge-success">Verified Credentials</span>'
+            : '<span class="badge badge-neutral">Not Verified</span>';
           const card = document.createElement("article");
           card.className = "provider-card";
           card.innerHTML =
@@ -517,42 +688,78 @@
               '<img src="' + p.image + '" alt="' + p.name + '" class="provider-card-img">' +
               '<div class="flex-col" style="gap:4px;">' +
                 '<div class="flex-row" style="gap:6px;">' +
-                  '<span class="badge ' + (p.verified ? "badge-success" : "badge-info") + '">' + p.verificationLabel + '</span>' +
-                  '<span class="badge badge-neutral">' + p.categoryLabel + '</span>' +
+                  verBadge +
+                  '<span class="badge badge-info">' + p.categoryLabel + '</span>' +
                   '<span class="label-sm tabular-nums">' + pRating + '</span>' +
                 '</div>' +
                 '<h3 class="title-lg">' + p.name + '</h3>' +
-                '<p class="body-sm">' + p.subtitle + '</p>' +
-                '<p class="body-sm" style="color:var(--text-main);">' + p.locality + ' · ' + p.distanceKm + ' km (straight-line) · Fee: ' + p.priceLabel + ' · Wait: ' + p.waitLabel + '</p>' +
-                '<p class="body-sm" style="color:var(--primary);"><strong>Match reason:</strong> ' + item.reasons.slice(0, 3).join(" · ") + '</p>' +
+                '<p class="body-sm">' + (p.specialization || p.subtitle) + '</p>' +
+                '<p class="body-sm" style="color:var(--text-main);">' + p.locality + ' · ' + p.distanceKm + ' km (straight-line) · ' + feeText + '</p>' +
+                '<p class="body-sm" style="color:var(--primary);">' + item.reasons.slice(0, 3).join(" · ") + '</p>' +
               '</div>' +
             '</div>' +
             '<div class="provider-card-actions">' +
-              '<a href="' + pDir + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Directions</a>' +
-              '<button type="button" data-compare-id="' + p.id + '" class="btn ' + (inCompare ? "btn-soft" : "btn-outline") + ' btn-sm finder-cmp-btn">' + (inCompare ? "In Compare" : "Add to Compare") + '</button>' +
-              '<a href="' + p.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
+              (hasPhone ? '<a href="tel:' + p.phone.replace(/[^\d+]/g, "") + '" class="btn btn-outline btn-sm">Call Provider</a>' : '') +
+              '<a href="' + pDir + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Get Directions</a>' +
+              '<a href="' + p.detailPage + '" class="btn btn-primary btn-sm">View Details</a>' +
             '</div>';
-          listEl.appendChild(card);
+          return card;
         }
 
-        const cmpBtns = document.querySelectorAll(".finder-cmp-btn");
-        for (let i = 0; i < cmpBtns.length; i++) {
-          cmpBtns[i].addEventListener("click", function () {
-            const id = this.getAttribute("data-compare-id");
-            const res = toggleCompareItem(id);
-            if (res.limitReached) {
-              alert("You can compare up to 3 providers at a time. Visit Compare Care to manage your list.");
-              return;
-            }
-            if (res.categoryMismatch) {
-              alert("Please compare providers from the same category (" + res.expected + "), or clear your comparison list on the Compare Care page.");
-              return;
-            }
-            updateFloatingCompareBar();
-            runFinderMatching(cityProviders, fromGoogleApi, errorMsg);
-          });
+        if (matches.length > 0) {
+          const topItem = matches[0];
+          const bp = topItem.provider;
+          const bpRating = bp.ratingLabel || (bp.rating ? bp.rating + " ★" : "Information unavailable");
+          const bpDir = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(bp.lat, bp.lng, bp.placeId || bp.id, bp.name) : "#";
+          const topLabel = sortMode === "match" ? "Matches Your Preferences" : (sortMode === "price" ? "Lowest Reported Consultation Fee" : (sortMode === "verified" ? "Verified Credentials" : "Nearest Suitable Provider"));
+          bestSlot.innerHTML =
+            '<div class="card-mint" style="padding:22px;">' +
+              '<div class="flex-between mb-md">' +
+                '<span class="badge badge-primary">' + topLabel + '</span>' +
+                '<span class="label-sm tabular-nums">' + bp.distanceKm + ' km (straight-line) · ' + bpRating + '</span>' +
+              '</div>' +
+              '<div class="flex-between" style="align-items:flex-start;flex-wrap:wrap;gap:12px;">' +
+                '<div>' +
+                  '<h2 class="headline-sm">' + bp.name + '</h2>' +
+                  '<p class="body-sm">' + bp.subtitle + ' · ' + bp.locality + '</p>' +
+                  '<p class="body-sm mt-sm">' + topItem.reasons.join(" · ") + '</p>' +
+                '</div>' +
+                '<div class="flex-row">' +
+                  '<a href="' + bpDir + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Get Directions</a>' +
+                  '<a href="' + bp.detailPage + '" class="btn btn-primary btn-sm">View Details</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        for (let i = 0; i < matches.length; i++) {
+          listEl.appendChild(buildFinderCard(matches[i]));
+        }
+
+        unknownPriceList.innerHTML = "";
+        if (unknownPriceMatches.length > 0) {
+          unknownPriceWrap.classList.remove("hidden");
+          for (let i = 0; i < unknownPriceMatches.length; i++) {
+            unknownPriceList.appendChild(buildFinderCard(unknownPriceMatches[i]));
+          }
+        } else {
+          unknownPriceWrap.classList.add("hidden");
         }
       }
+
+      for (let i = 0; i < groupBtns.length; i++) {
+        groupBtns[i].addEventListener("click", function () {
+          activeGroup = this.getAttribute("data-group");
+          for (let j = 0; j < groupBtns.length; j++) {
+            groupBtns[j].classList.toggle("active", groupBtns[j] === this);
+          }
+          runFinderMatching(lastProviders, lastFromGoogle, lastErrorMsg);
+        });
+      }
+
+      sortSelect.addEventListener("change", function () {
+        runFinderMatching(lastProviders, lastFromGoogle, lastErrorMsg);
+      });
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -564,6 +771,11 @@
       function resetFinder() {
         form.reset();
         customWrap.classList.add("hidden");
+        customBudgetWrap.classList.add("hidden");
+        activeGroup = "all";
+        for (let j = 0; j < groupBtns.length; j++) {
+          groupBtns[j].classList.toggle("active", groupBtns[j].getAttribute("data-group") === "all");
+        }
         scoreAndFilterProviders();
       }
 

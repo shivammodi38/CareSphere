@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Care Guidance — CareSphere</title>
+  <meta name="description" content="Immediate emergency contact numbers (112) and nearest hospital discovery on CareSphere.">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="index.html" class="brand-link">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+                  <path d="M12 8v6M9 11h6"></path>
+                </svg>
+              </span>
+              <span class="title-lg">CareSphere</span>
+            </a>
+
+            <div class="location-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <select id="nav-location" aria-label="Select city" class="location-select">
+                <option value="pune">Pune, MH</option>
+              </select>
+            </div>
+          </div>
+
+          <nav aria-label="Primary navigation" class="nav-links"></nav>
+
+          <div class="header-actions">
+            <div id="header-auth-area" class="header-auth-links">
+              <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+              <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+            <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="mobile-menu-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden">
+          <select id="mobile-location" aria-label="Select city" class="select-field mb-md">
+            <option value="pune">Pune, Maharashtra</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="section-sm">
+        <div class="container flex-col" style="gap:20px;">
+          <div class="emergency-banner flex-col" style="gap:14px;">
+            <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
+              <div class="flex-row" style="gap:12px;">
+                <span class="icon-circle" style="background:#B42318;color:#FFFFFF;width:44px;height:44px;">
+                  <span class="material-symbols-outlined" aria-hidden="true">ambulance</span>
+                </span>
+                <div>
+                  <h1 class="headline-lg" style="color:#7A271A;">Emergency Care Guidance</h1>
+                  <p class="body-md" style="color:#7A271A;">If someone is experiencing chest pain, severe bleeding, breathing difficulty, unconsciousness, or trauma, call emergency services immediately.</p>
+                </div>
+              </div>
+              <div class="flex-row" style="gap:10px;flex-wrap:wrap;">
+                <a href="tel:112" class="emergency-call-btn">
+                  <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                  <span>Call Emergency Services (112)</span>
+                </a>
+                <a href="tel:108" class="btn btn-outline" style="border-color:#B42318;color:#B42318;background:#FFFFFF;">
+                  <span class="material-symbols-outlined" aria-hidden="true">local_hospital</span>
+                  <span>Call Ambulance (108)</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="flex-between" style="flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid #FECDCA;">
+              <p class="body-sm" style="color:#7A271A;">
+                CareSphere does not provide live ICU, bed, or ambulance availability. Please confirm emergency readiness by phone before travelling when possible.
+              </p>
+              <div class="flex-row" style="gap:8px;">
+                <button type="button" id="emg-detect-gps-btn" class="btn btn-outline btn-sm" style="background:#FFFFFF;">
+                  <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">my_location</span>
+                  <span>Use Current Location</span>
+                </button>
+                <a id="emg-gmaps-fallback" href="https://www.google.com/maps/search/emergency+hospital" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="background:#FFFFFF;">Open Google Maps Emergency Search</a>
+              </div>
+            </div>
+            <div id="emg-geo-msg" class="alert-banner alert-info hidden" style="margin-bottom:0;" role="status"></div>
+          </div>
+
+          <div class="flex-between" style="flex-wrap:wrap;gap:10px;">
+            <div>
+              <h2 id="emg-results-heading" class="headline-md">Nearest Hospitals</h2>
+              <p id="emg-results-sub" class="body-sm">Sorted nearest first using straight-line distance from your selected location.</p>
+            </div>
+            <button type="button" id="emg-change-city-btn" class="btn btn-outline btn-sm">Change Location</button>
+          </div>
+
+          <div id="emg-fallback-banner" class="alert-banner alert-warning hidden" role="status"></div>
+
+          <div id="emg-list" class="flex-col" style="gap:14px;"></div>
+
+          <div class="card" style="padding:16px;">
+            <h3 class="title-md mb-md">Nearby Hospitals Map</h3>
+            <div id="emg-map-box" style="width:100%;min-height:300px;border-radius:var(--radius-sm);overflow:hidden;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <span class="title-lg">CareSphere</span>
+            <p class="body-sm" style="max-width:420px;">
+              CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
+            </p>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Discover</h3>
+            <a href="finder.html" class="footer-link">Find Care</a>
+            <a href="search.html?type=hospitals" class="footer-link">Hospitals</a>
+            <a href="compare.html" class="footer-link">Compare Care</a>
+          </div>
+          <div class="footer-col">
+            <h3 class="label-lg">Emergency</h3>
+            <a href="tel:112" class="footer-link">National Helpline: 112</a>
+            <a href="tel:108" class="footer-link">Ambulance: 108</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const listEl = document.getElementById("emg-list");
+      const headingEl = document.getElementById("emg-results-heading");
+      const fallbackBanner = document.getElementById("emg-fallback-banner");
+      const gmapsFallback = document.getElementById("emg-gmaps-fallback");
+      const geoBtn = document.getElementById("emg-detect-gps-btn");
+      const geoMsg = document.getElementById("emg-geo-msg");
+      let emgSearchSeq = 0;
+
+      function updateFallbackLinks(cityObj) {
+        if (gmapsFallback && cityObj && typeof cityObj.lat === "number") {
+          gmapsFallback.href = "https://www.google.com/maps/search/emergency+hospital/@" + cityObj.lat + "," + cityObj.lng + ",13z";
+        }
+      }
+
+      function renderEmergencyHospitals(providers, cityObj, errorMessage) {
+        listEl.innerHTML = "";
+        headingEl.textContent = "Nearest Hospitals near " + cityObj.name;
+
+        if (errorMessage) {
+          fallbackBanner.textContent = errorMessage + " Use 112 / 108 or Google Maps Emergency Search above immediately.";
+          fallbackBanner.classList.remove("hidden");
+        } else {
+          fallbackBanner.classList.add("hidden");
+        }
+
+        if (!providers || providers.length === 0) {
+          listEl.innerHTML =
+            '<div class="card-cream" style="text-align:center;padding:24px;">' +
+              '<h3 class="title-lg">No nearby hospitals returned for ' + cityObj.name + '</h3>' +
+              '<p class="body-sm mt-sm">Call 112 or 108 immediately for emergency dispatch, or open Google Maps Emergency Search above.</p>' +
+            '</div>';
+          if (typeof renderInteractiveMap === "function") {
+            renderInteractiveMap("emg-map-box", cityObj.lat, cityObj.lng, []);
+          }
+          return;
+        }
+
+        const sorted = providers.slice().sort(function (a, b) {
+          if (a.confirmedEmergency && !b.confirmedEmergency) return -1;
+          if (!a.confirmedEmergency && b.confirmedEmergency) return 1;
+          return (a.distanceKm || 0) - (b.distanceKm || 0);
+        });
+
+        for (let i = 0; i < sorted.length; i++) {
+          const p = sorted[i];
+          const dirUrl = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(p.lat, p.lng, p.placeId || p.id, p.name) : "#";
+          const hasPhone = p.phone && p.phone !== "Information unavailable";
+          const telHref = hasPhone ? "tel:" + p.phone.replace(/[^\d+]/g, "") : "";
+          const emgBadge = p.confirmedEmergency
+            ? '<span class="badge badge-success">Confirmed Emergency Facility</span>'
+            : '<span class="badge badge-warning">Emergency Capability Unconfirmed</span>';
+
+          const card = document.createElement("article");
+          card.className = "provider-card";
+          card.innerHTML =
+            '<div class="provider-card-main">' +
+              '<img src="' + p.image + '" alt="' + p.name + '" class="provider-card-img">' +
+              '<div class="flex-col" style="gap:4px;">' +
+                '<div class="flex-row" style="gap:6px;">' +
+                  emgBadge +
+                  '<span class="label-sm tabular-nums">' + (p.distanceKm !== null && p.distanceKm !== undefined ? p.distanceKm + ' km (straight-line)' : 'Distance unavailable') + '</span>' +
+                '</div>' +
+                '<h3 class="title-lg">' + p.name + '</h3>' +
+                '<p class="body-sm">' + (p.locality || cityObj.name) + '</p>' +
+                '<p class="body-sm" style="color:var(--text-main);">Phone: ' + (p.phone || "Information unavailable") + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="provider-card-actions">' +
+              (hasPhone ? '<a href="' + telHref + '" class="btn btn-primary btn-sm">Call Hospital</a>' : '') +
+              '<a href="' + dirUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Get Directions</a>' +
+              '<a href="' + p.detailPage + '" class="btn btn-outline btn-sm">View Details</a>' +
+            '</div>';
+          listEl.appendChild(card);
+        }
+
+        if (typeof renderInteractiveMap === "function") {
+          renderInteractiveMap("emg-map-box", cityObj.lat, cityObj.lng, sorted);
+        }
+      }
+
+      function fetchEmergencyHospitals(customCityObj) {
+        const cityObj = customCityObj || getActiveCityObject();
+        const reqSeq = ++emgSearchSeq;
+        updateFallbackLinks(cityObj);
+        headingEl.textContent = "Searching nearest hospitals near " + cityObj.name + "...";
+        listEl.innerHTML = "";
+        fallbackBanner.classList.add("hidden");
+
+        if (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && typeof searchGooglePlaces === "function") {
+          searchGooglePlaces("hospitals", "emergency hospital 24x7 trauma", cityObj, { radiusKm: 25 }, function (res) {
+            if (reqSeq !== emgSearchSeq) return;
+            if (!res.ok) {
+              renderEmergencyHospitals([], cityObj, res.message || "Unable to reach Google Places.");
+              return;
+            }
+            renderEmergencyHospitals(res.providers || [], cityObj, "");
+          });
+          return;
+        }
+
+        loadActiveCityProviders(function (localRows) {
+          if (reqSeq !== emgSearchSeq) return;
+          const hosps = localRows.filter(function (p) { return p.category === "hospitals"; });
+          renderEmergencyHospitals(hosps, cityObj, hasGoogleApiKey() ? "" : "Live Google Places key not configured.");
+        });
+      }
+
+      geoBtn.addEventListener("click", function () {
+        if (!navigator.geolocation) {
+          geoMsg.className = "alert-banner alert-warning";
+          geoMsg.textContent = "Geolocation is not supported by your browser. Showing hospitals for " + getActiveCityName() + ".";
+          return;
+        }
+        geoMsg.className = "alert-banner alert-info";
+        geoMsg.textContent = "Detecting your current location...";
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            const nearest = findNearestIndianCity(pos.coords.latitude, pos.coords.longitude);
+            const gpsCity = {
+              name: "Current Location (" + nearest.name + ")",
+              state: nearest.state,
+              code: nearest.code,
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              localities: []
+            };
+            geoMsg.className = "alert-banner alert-success";
+            geoMsg.textContent = "Showing hospitals nearest to your current coordinates.";
+            fetchEmergencyHospitals(gpsCity);
+          },
+          function () {
+            geoMsg.className = "alert-banner alert-warning";
+            geoMsg.textContent = "Location permission denied. Continuing immediately with " + getActiveCityName() + ".";
+          },
+          { timeout: 6000 }
+        );
+      });
+
+      document.getElementById("emg-change-city-btn").addEventListener("click", function () {
+        openLocationModal(handleCitySelected);
+      });
+
+      window.addEventListener("caresphere:citychange", function () {
+        fetchEmergencyHospitals();
+      });
+
+      fetchEmergencyHospitals();
+    });
+  </script>
+</body>
+</html>
