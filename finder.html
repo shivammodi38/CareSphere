@@ -147,9 +147,10 @@
                   <label for="pf-distance" class="form-label">Distance Preference</label>
                   <select id="pf-distance" class="select-field">
                     <option value="none">No distance restriction (Nearest first)</option>
-                    <option value="2">Within 2 km</option>
                     <option value="5">Within 5 km</option>
                     <option value="10">Within 10 km</option>
+                    <option value="25">Within 25 km</option>
+                    <option value="50">Within 50 km</option>
                     <option value="custom">Custom distance (km)</option>
                   </select>
                   <div id="pf-custom-dist-wrap" class="hidden mt-sm">
@@ -271,6 +272,8 @@
         customWrap.classList.toggle("hidden", distSelect.value !== "custom");
       });
 
+      let finderSearchSeq = 0;
+
       function scoreAndFilterProviders() {
         const urgency = urgencySelect.value;
         if (urgency === "emergency") {
@@ -284,29 +287,50 @@
         const category = document.getElementById("pf-category").value;
         const treatment = document.getElementById("pf-treatment").value;
         const spec = document.getElementById("pf-spec").value;
+        const location = document.getElementById("pf-location").value;
         const cityObj = getActiveCityObject();
+        const reqSeq = ++finderSearchSeq;
 
-        if (getDataMode() === "real" && hasGoogleApiKey()) {
+        let maxDist = null;
+        if (distSelect.value === "custom") {
+          const cv = parseFloat(customDistInput.value);
+          if (cv > 0) maxDist = cv;
+        } else if (distSelect.value !== "none") {
+          maxDist = parseFloat(distSelect.value);
+        }
+
+        if (getDataMode() === "real") {
+          if (!hasGoogleApiKey()) {
+            countHeading.textContent = "Google Maps API key required for live matching in " + cityObj.name;
+            runFinderMatching([], true, "Configure your Google Maps API key in js/config.js.");
+            return;
+          }
           const qPhrase = [treatment, spec].filter(Boolean).join(" ");
+          listEl.innerHTML = "";
+          bestSlot.innerHTML = "";
+          emptyEl.classList.add("hidden");
           countHeading.textContent = "Searching Google Places in " + cityObj.name + "...";
-          searchGooglePlaces(category, qPhrase, cityObj, function (res) {
-            if (res.ok && res.providers.length > 0) {
-              runFinderMatching(res.providers, true);
-            } else {
-              loadActiveCityProviders(function (localRows) {
-                runFinderMatching(localRows, false);
-              });
+          searchGooglePlaces(category, qPhrase, cityObj, {
+            radiusKm: maxDist || 25,
+            locality: location
+          }, function (res) {
+            if (reqSeq !== finderSearchSeq) return;
+            if (!res.ok) {
+              runFinderMatching([], true, res.message || "Google Places request failed.");
+              return;
             }
+            runFinderMatching(res.providers || [], true, "");
           });
           return;
         }
 
         loadActiveCityProviders(function (cityProviders) {
-          runFinderMatching(cityProviders, false);
+          if (reqSeq !== finderSearchSeq) return;
+          runFinderMatching(cityProviders, false, "");
         });
       }
 
-      function runFinderMatching(cityProviders, fromGoogleApi) {
+      function runFinderMatching(cityProviders, fromGoogleApi, errorMsg) {
         const urgency = urgencySelect.value;
         const category = document.getElementById("pf-category").value;
         const treatment = document.getElementById("pf-treatment").value;
@@ -523,52 +547,14 @@
               return;
             }
             updateFloatingCompareBar();
-            function populateFinderLocalities() {
-        const cityObj = getActiveCityObject();
-        const sel = document.getElementById("pf-location");
-        sel.innerHTML = '<option value="all">Any ' + cityObj.name + ' locality</option>';
-        const locs = cityObj.localities || [];
-        for (let i = 0; i < locs.length; i++) {
-          const opt = document.createElement("option");
-          opt.value = locs[i].toLowerCase().replace(/\s+/g, "-");
-          opt.textContent = locs[i];
-          sel.appendChild(opt);
-        }
-      }
-
-      window.addEventListener("caresphere:citychange", function () {
-        populateFinderLocalities();
-        scoreAndFilterProviders();
-      });
-      window.addEventListener("caresphere:modechange", scoreAndFilterProviders);
-      populateFinderLocalities();
-      scoreAndFilterProviders();
+            runFinderMatching(cityProviders, fromGoogleApi, errorMsg);
           });
         }
       }
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
-        function populateFinderLocalities() {
-        const cityObj = getActiveCityObject();
-        const sel = document.getElementById("pf-location");
-        sel.innerHTML = '<option value="all">Any ' + cityObj.name + ' locality</option>';
-        const locs = cityObj.localities || [];
-        for (let i = 0; i < locs.length; i++) {
-          const opt = document.createElement("option");
-          opt.value = locs[i].toLowerCase().replace(/\s+/g, "-");
-          opt.textContent = locs[i];
-          sel.appendChild(opt);
-        }
-      }
-
-      window.addEventListener("caresphere:citychange", function () {
-        populateFinderLocalities();
         scoreAndFilterProviders();
-      });
-      window.addEventListener("caresphere:modechange", scoreAndFilterProviders);
-      populateFinderLocalities();
-      scoreAndFilterProviders();
       });
 
       urgencySelect.addEventListener("change", scoreAndFilterProviders);
@@ -576,26 +562,7 @@
       function resetFinder() {
         form.reset();
         customWrap.classList.add("hidden");
-        function populateFinderLocalities() {
-        const cityObj = getActiveCityObject();
-        const sel = document.getElementById("pf-location");
-        sel.innerHTML = '<option value="all">Any ' + cityObj.name + ' locality</option>';
-        const locs = cityObj.localities || [];
-        for (let i = 0; i < locs.length; i++) {
-          const opt = document.createElement("option");
-          opt.value = locs[i].toLowerCase().replace(/\s+/g, "-");
-          opt.textContent = locs[i];
-          sel.appendChild(opt);
-        }
-      }
-
-      window.addEventListener("caresphere:citychange", function () {
-        populateFinderLocalities();
         scoreAndFilterProviders();
-      });
-      window.addEventListener("caresphere:modechange", scoreAndFilterProviders);
-      populateFinderLocalities();
-      scoreAndFilterProviders();
       }
 
       document.getElementById("finder-reset-btn").addEventListener("click", resetFinder);

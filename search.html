@@ -125,8 +125,14 @@
               <div class="filter-group">
                 <span class="label-lg">Distance</span>
                 <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="all" checked><span>Any distance</span></label>
-                <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="2"><span>Within 2 km</span></label>
                 <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="5"><span>Within 5 km</span></label>
+                <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="10"><span>Within 10 km</span></label>
+                <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="25"><span>Within 25 km</span></label>
+                <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="50"><span>Within 50 km</span></label>
+                <label class="check-row"><input type="radio" name="distance" class="filter-dist" value="custom"><span>Custom distance</span></label>
+                <div id="search-custom-dist-wrap" class="hidden mt-sm">
+                  <input id="search-custom-dist" type="number" min="1" max="500" placeholder="Max km (e.g. 15)" class="input-field">
+                </div>
               </div>
 
               <div class="filter-group">
@@ -147,7 +153,7 @@
               <div class="flex-between" style="padding-bottom:14px;border-bottom:1px solid var(--border-light);">
                 <div class="flex-row">
                   <p id="results-count" class="title-lg tabular-nums">Showing results in Pune</p>
-                  <span class="badge badge-success">Simulated Data</span>
+                  <span id="data-source-badge" class="badge badge-success">Live Google Places</span>
                 </div>
 
                 <div class="flex-row">
@@ -308,32 +314,118 @@
         }
       }
 
-      function renderResults() {
+      let activeSearchSeq = 0;
+      let loadedGoogleProviders = [];
+      let currentNextPageToken = null;
+
+      function getSelectedMaxDistance() {
+        const distEl = document.querySelector(".filter-dist:checked");
+        if (!distEl || distEl.value === "all") return null;
+        if (distEl.value === "custom") {
+          const customInput = document.getElementById("search-custom-dist");
+          const cv = customInput ? parseFloat(customInput.value) : NaN;
+          return (cv > 0) ? cv : null;
+        }
+        return parseFloat(distEl.value);
+      }
+
+      function renderResults(loadMoreMode) {
         const cityObj = getActiveCityObject();
         const qText = searchInput.value.trim();
+        const selectedLoc = locSelect ? locSelect.value : "all";
+        const maxDist = getSelectedMaxDistance();
+        const sourceBadge = document.getElementById("data-source-badge");
+        const mode = getDataMode();
 
-        if (getDataMode() === "real" && hasGoogleApiKey()) {
-          resultsCount.textContent = "Searching Google Places in " + cityObj.name + "...";
-          searchGooglePlaces(currentTab, qText, cityObj, function (res) {
-            if (res.ok) {
-              renderProviderList(res.providers, true);
-            } else {
-              loadActiveCityProviders(function (localReal) {
-                renderProviderList(localReal, false);
-              });
+        if (sourceBadge) {
+          sourceBadge.textContent = mode === "demo" ? "Demonstration Data" : "Live Google Places";
+          sourceBadge.className = mode === "demo" ? "badge badge-warning" : "badge badge-success";
+        }
+
+        if (mode === "real") {
+          if (!hasGoogleApiKey()) {
+            resultsCount.textContent = "Google Maps API key required for live search in " + cityObj.name;
+            renderEmptyWithReason("no_key", "Configure your Google Maps API key in js/config.js to search live healthcare providers across India.", cityObj);
+            return;
+          }
+          const reqSeq = ++activeSearchSeq;
+          if (!loadMoreMode) {
+            loadedGoogleProviders = [];
+            currentNextPageToken = null;
+            resultsList.innerHTML = "";
+            mapPinsGrid.innerHTML = "";
+            emptyState.classList.add("hidden");
+            resultsCount.textContent = "Searching Google Places in " + cityObj.name + "...";
+          }
+          searchGooglePlaces(currentTab, qText, cityObj, {
+            radiusKm: maxDist || 25,
+            locality: selectedLoc,
+            pageToken: loadMoreMode ? currentNextPageToken : null
+          }, function (res) {
+            if (reqSeq !== activeSearchSeq) return;
+            if (!res.ok) {
+              renderEmptyWithReason(res.reason || "api_error", res.message || "Google Places request failed.", cityObj);
+              return;
             }
+            const incoming = res.providers || [];
+            const seen = {};
+            for (let i = 0; i < loadedGoogleProviders.length; i++) {
+              seen[loadedGoogleProviders[i].id] = true;
+            }
+            for (let i = 0; i < incoming.length; i++) {
+              if (!seen[incoming[i].id]) {
+                seen[incoming[i].id] = true;
+                loadedGoogleProviders.push(incoming[i]);
+              }
+            }
+            currentNextPageToken = res.nextPageToken || null;
+            renderProviderList(loadedGoogleProviders, true);
           });
           return;
         }
 
+        const reqSeq = ++activeSearchSeq;
+        loadedGoogleProviders = [];
+        currentNextPageToken = null;
         loadActiveCityProviders(function (cityProviders) {
+          if (reqSeq !== activeSearchSeq) return;
           renderProviderList(cityProviders, false);
         });
       }
 
+      function renderEmptyWithReason(reason, detailMsg, cityObj) {
+        resultsList.innerHTML = "";
+        resultsList.classList.add("hidden");
+        mapPinsGrid.innerHTML = "";
+        let title = "No healthcare listings available in " + cityObj.name;
+        let desc = detailMsg || "Try another category, broaden your distance, or select another location.";
+        if (reason === "billing_or_quota") {
+          title = "Google Places Billing or Quota Limit Reached";
+        } else if (reason === "permission_denied") {
+          title = "Google Places API Permission or Key Restriction Error";
+        } else if (reason === "invalid_location") {
+          title = "Invalid Location Selected";
+        } else if (reason === "no_key") {
+          title = "Google Maps API Key Not Configured";
+        } else if (reason === "network_error") {
+          title = "Network Error Contacting Google Places";
+        }
+        emptyState.innerHTML =
+          '<h3 class="headline-sm">' + title + '</h3>' +
+          '<p class="body-md mt-sm">' + desc + '</p>' +
+          '<div class="flex-row mt-md" style="justify-content:center;">' +
+            '<button type="button" id="retry-search-btn" class="btn btn-primary">Retry Search</button>' +
+            '<button type="button" id="change-loc-empty-btn" class="btn btn-outline">Change Location</button>' +
+          '</div>';
+        emptyState.classList.remove("hidden");
+        document.getElementById("retry-search-btn").addEventListener("click", function () { renderResults(false); });
+        document.getElementById("change-loc-empty-btn").addEventListener("click", function () {
+          openLocationModal(handleCitySelected);
+        });
+      }
+
       function renderProviderList(cityProviders, fromGoogleApi) {
-        const distEl = document.querySelector(".filter-dist:checked");
-        const maxDist = distEl && distEl.value !== "all" ? parseFloat(distEl.value) : 999;
+        const maxDist = getSelectedMaxDistance();
         const ratingEl = document.querySelector(".filter-rating:checked");
         const minRating = ratingEl ? parseFloat(ratingEl.value) : 0;
         const verifiedOnly = document.getElementById("filter-verified").checked;
@@ -344,11 +436,16 @@
         const activeCity = getActiveCityName();
         updateTabButtons(fromGoogleApi ? null : cityProviders);
         const filtered = [];
+        let outsideRadiusCount = 0;
+
         for (let i = 0; i < cityProviders.length; i++) {
           const p = cityProviders[i];
           if (!fromGoogleApi && p.category !== currentTab) continue;
           if (!fromGoogleApi && loc !== "all" && p.areaKey !== loc) continue;
-          if (p.distanceKm > maxDist) continue;
+          if (maxDist !== null && p.distanceKm > maxDist) {
+            outsideRadiusCount++;
+            continue;
+          }
           if (minRating > 0 && (p.rating === null || p.rating < minRating)) continue;
           if (verifiedOnly && !p.verified) continue;
           if (todayOnly && !p.availableToday) continue;
@@ -365,38 +462,49 @@
           return a.distanceKm - b.distanceKm;
         });
 
-        resultsCount.textContent = "Showing " + filtered.length + " result" + (filtered.length === 1 ? "" : "s") + " in " + activeCity;
+        resultsCount.textContent = "Showing " + filtered.length + " result" + (filtered.length === 1 ? "" : "s") + " in " + activeCity + (maxDist !== null ? " (within " + maxDist + " km)" : "");
         resultsList.innerHTML = "";
         mapPinsGrid.innerHTML = "";
 
         if (cityProviders.length === 0) {
           emptyState.innerHTML =
             '<h3 class="headline-sm">No healthcare listings found for ' + activeCity + '</h3>' +
-            '<p class="body-md mt-sm">Paste your Google Maps API key in <code>js/config.js</code> for live India-wide search, or switch to a supported city / Demo Data.</p>' +
+            '<p class="body-md mt-sm">' + (fromGoogleApi ? 'Google Places returned 0 listings for this query in ' + activeCity + '. Try another category, remove specific keywords, or change location.' : 'No demonstration listings exist for ' + activeCity + '. Switch to Live Places or select another city.') + '</p>' +
             '<div class="flex-row mt-md" style="justify-content:center;">' +
-              '<button type="button" id="switch-pune-btn" class="btn btn-primary">Switch to Pune</button>' +
-              '<button type="button" id="change-loc-empty-btn" class="btn btn-outline">Change Location</button>' +
+              '<button type="button" id="change-loc-empty-btn" class="btn btn-primary">Change Location</button>' +
+              '<button type="button" id="empty-reset-btn-dyn" class="btn btn-outline">Reset Filters</button>' +
             '</div>';
           emptyState.classList.remove("hidden");
           resultsList.classList.add("hidden");
-          document.getElementById("switch-pune-btn").addEventListener("click", function () {
-            saveCityObject(INDIAN_CITIES[0]);
-            handleCitySelected(INDIAN_CITIES[0]);
-          });
           document.getElementById("change-loc-empty-btn").addEventListener("click", function () {
             openLocationModal(handleCitySelected);
           });
+          document.getElementById("empty-reset-btn-dyn").addEventListener("click", clearAll);
           return;
         }
 
         if (filtered.length === 0) {
-          emptyState.innerHTML =
-            '<h3 class="headline-sm">No matching providers found</h3>' +
-            '<p class="body-md mt-sm">Try broadening your distance filter or clearing your search query.</p>' +
-            '<button type="button" id="empty-reset-btn-dyn" class="btn btn-primary mt-md">Clear all filters</button>';
+          const expandHtml = outsideRadiusCount > 0 && maxDist !== null
+            ? '<p class="body-md mt-sm">' + outsideRadiusCount + ' provider(s) were found outside your ' + maxDist + ' km radius.</p>' +
+              '<div class="flex-row mt-md" style="justify-content:center;">' +
+                (maxDist < 25 ? '<button type="button" id="expand-25-btn" class="btn btn-primary">Expand Radius to 25 km</button>' : '') +
+                (maxDist < 50 ? '<button type="button" id="expand-50-btn" class="btn btn-soft">Expand Radius to 50 km</button>' : '') +
+                '<button type="button" id="expand-any-btn" class="btn btn-outline">Show All Distances</button>' +
+              '</div>'
+            : '<p class="body-md mt-sm">Try broadening your distance or rating filters, or clearing your search query.</p>' +
+              '<button type="button" id="empty-reset-btn-dyn" class="btn btn-primary mt-md">Clear all filters</button>';
+
+          emptyState.innerHTML = '<h3 class="headline-sm">No matching providers within selected filters</h3>' + expandHtml;
           emptyState.classList.remove("hidden");
           resultsList.classList.add("hidden");
-          document.getElementById("empty-reset-btn-dyn").addEventListener("click", clearAll);
+          const b25 = document.getElementById("expand-25-btn");
+          if (b25) b25.addEventListener("click", function () { document.querySelector('.filter-dist[value="25"]').checked = true; renderResults(false); });
+          const b50 = document.getElementById("expand-50-btn");
+          if (b50) b50.addEventListener("click", function () { document.querySelector('.filter-dist[value="50"]').checked = true; renderResults(false); });
+          const bAny = document.getElementById("expand-any-btn");
+          if (bAny) bAny.addEventListener("click", function () { document.querySelector('.filter-dist[value="all"]').checked = true; renderResults(false); });
+          const bRes = document.getElementById("empty-reset-btn-dyn");
+          if (bRes) bRes.addEventListener("click", clearAll);
           return;
         }
         emptyState.classList.add("hidden");
@@ -411,6 +519,7 @@
           const isSaved = savedList.indexOf(p.id) !== -1;
           const ratingDisplay = p.ratingLabel || (p.rating ? p.rating + " ★ (" + p.reviewCount + " reviews)" : "Information unavailable");
           const dirUrl = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(p.lat, p.lng, p.placeId || p.id, p.name) : "#";
+          const outsideBadge = p.isOutsideCity ? '<span class="badge badge-warning">Outside selected city</span>' : '';
 
           const card = document.createElement("article");
           card.className = "provider-card";
@@ -420,6 +529,7 @@
               '<div class="flex-col" style="gap:4px;">' +
                 '<div class="flex-row" style="gap:6px;">' +
                   '<span class="badge ' + (p.verified ? "badge-success" : "badge-info") + '">' + p.verificationLabel + '</span>' +
+                  outsideBadge +
                   '<span class="label-sm tabular-nums">' + ratingDisplay + '</span>' +
                 '</div>' +
                 '<h3 class="title-lg">' + p.name + '</h3>' +
@@ -436,6 +546,18 @@
               '<a href="' + p.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
             '</div>';
           resultsList.appendChild(card);
+        }
+
+        if (fromGoogleApi && currentNextPageToken) {
+          const loadMoreWrap = document.createElement("div");
+          loadMoreWrap.style.cssText = "text-align:center;padding-top:12px;";
+          loadMoreWrap.innerHTML = '<button type="button" id="load-more-places-btn" class="btn btn-outline">Load More Results</button>';
+          resultsList.appendChild(loadMoreWrap);
+          document.getElementById("load-more-places-btn").addEventListener("click", function () {
+            this.disabled = true;
+            this.textContent = "Loading more...";
+            renderResults(true);
+          });
         }
 
         const cityObj = getActiveCityObject();
@@ -457,7 +579,7 @@
               return;
             }
             updateFloatingCompareBar();
-            renderResults();
+            renderProviderList(fromGoogleApi ? loadedGoogleProviders : cityProviders, fromGoogleApi);
           });
         }
 
@@ -465,7 +587,7 @@
         for (let i = 0; i < saveBtns.length; i++) {
           saveBtns[i].addEventListener("click", function () {
             toggleSavedProvider(this.getAttribute("data-save-id"));
-            renderResults();
+            renderProviderList(fromGoogleApi ? loadedGoogleProviders : cityProviders, fromGoogleApi);
           });
         }
       }
@@ -474,31 +596,45 @@
         tabs[i].addEventListener("click", function () {
           currentTab = this.getAttribute("data-tab");
           updateTabButtons();
-          renderResults();
+          renderResults(false);
         });
       }
 
       document.getElementById("results-search-form").addEventListener("submit", function (e) {
         e.preventDefault();
-        renderResults();
+        renderResults(false);
       });
 
-      locSelect.addEventListener("change", renderResults);
-      sortSelect.addEventListener("change", renderResults);
+      locSelect.addEventListener("change", function () { renderResults(false); });
+      sortSelect.addEventListener("change", function () { renderResults(false); });
+
+      const customDistWrap = document.getElementById("search-custom-dist-wrap");
+      const customDistInput = document.getElementById("search-custom-dist");
+      if (customDistInput) {
+        customDistInput.addEventListener("input", function () { renderResults(false); });
+      }
 
       const filterInputs = document.querySelectorAll(".filter-dist, .filter-rating, #filter-verified, #filter-today");
       for (let i = 0; i < filterInputs.length; i++) {
-        filterInputs[i].addEventListener("change", renderResults);
+        filterInputs[i].addEventListener("change", function () {
+          const distEl = document.querySelector(".filter-dist:checked");
+          if (customDistWrap) {
+            customDistWrap.classList.toggle("hidden", !distEl || distEl.value !== "custom");
+          }
+          renderResults(false);
+        });
       }
 
       function clearAll() {
         document.querySelector('.filter-dist[value="all"]').checked = true;
+        if (customDistWrap) customDistWrap.classList.add("hidden");
+        if (customDistInput) customDistInput.value = "";
         document.querySelector('.filter-rating[value="0"]').checked = true;
         document.getElementById("filter-verified").checked = false;
         document.getElementById("filter-today").checked = false;
         locSelect.value = "all";
         searchInput.value = "";
-        renderResults();
+        renderResults(false);
       }
 
       document.getElementById("clear-filters-btn").addEventListener("click", clearAll);
@@ -519,7 +655,11 @@
         resultsList.classList.add("hidden");
         mapBtn.style.background = "var(--surface-white)";
         listBtn.style.background = "transparent";
-        renderResults();
+        if (getDataMode() === "real" && loadedGoogleProviders.length > 0) {
+          renderProviderList(loadedGoogleProviders, true);
+        } else {
+          renderResults(false);
+        }
       });
 
       const sheet = document.getElementById("mobile-filter-sheet");
@@ -532,10 +672,10 @@
       document.getElementById("mobile-apply-btn").addEventListener("click", function () {
         document.getElementById("filter-verified").checked = document.getElementById("mobile-verified-only").checked;
         if (document.getElementById("mobile-within-2km").checked) {
-          document.querySelector('.filter-dist[value="2"]').checked = true;
+          document.querySelector('.filter-dist[value="5"]').checked = true;
         }
         sheet.classList.add("hidden");
-        renderResults();
+        renderResults(false);
       });
       document.getElementById("mobile-clear-btn").addEventListener("click", function () {
         document.getElementById("mobile-verified-only").checked = false;
@@ -546,10 +686,10 @@
 
       window.addEventListener("caresphere:citychange", function () {
         populateLocalitiesDropdown();
-        renderResults();
+        renderResults(false);
       });
-      window.addEventListener("caresphere:modechange", renderResults);
-      renderResults();
+      window.addEventListener("caresphere:modechange", function () { renderResults(false); });
+      renderResults(false);
     });
   </script>
 </body>

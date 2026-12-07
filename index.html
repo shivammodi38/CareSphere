@@ -609,9 +609,12 @@
         });
       }
 
+      let homeSearchSeq = 0;
+
       function syncHomepageCity() {
         const cityObj = getActiveCityObject();
         const city = cityObj.name;
+        const reqSeq = ++homeSearchSeq;
 
         if (locationSelect) {
           locationSelect.innerHTML = '<option value="all">All ' + city + '</option>';
@@ -624,28 +627,41 @@
           }
         }
 
-        if (getDataMode() === "real" && hasGoogleApiKey()) {
-          searchGooglePlaces("doctors", "", cityObj, function (docRes) {
-            searchGooglePlaces("hospitals", "", cityObj, function (hospRes) {
-              const combined = (docRes.providers || []).concat(hospRes.providers || []);
-              if (combined.length > 0) {
-                renderHomepageProviders(combined, city);
-              } else {
-                loadActiveCityProviders(function (localRows) {
-                  renderHomepageProviders(localRows, city);
-                });
+        const docGrid = document.getElementById("home-doctors-grid");
+        const hospGrid = document.getElementById("home-hospitals-grid");
+        const docEmpty = document.getElementById("home-doctors-empty");
+        const docEmptyTitle = document.getElementById("home-doctors-empty-title");
+
+        if (getDataMode() === "real") {
+          if (!hasGoogleApiKey()) {
+            renderHomepageProviders([], city, "Configure your Google Maps API key in js/config.js for live listings.");
+            return;
+          }
+          if (docGrid) docGrid.innerHTML = "";
+          if (hospGrid) hospGrid.innerHTML = "";
+          if (docEmpty) docEmpty.classList.add("hidden");
+          searchGooglePlaces("doctors", "", cityObj, { radiusKm: 25 }, function (docRes) {
+            if (reqSeq !== homeSearchSeq) return;
+            searchGooglePlaces("hospitals", "", cityObj, { radiusKm: 25 }, function (hospRes) {
+              if (reqSeq !== homeSearchSeq) return;
+              if (!docRes.ok && !hospRes.ok) {
+                renderHomepageProviders([], city, docRes.message || hospRes.message || "Google Places request failed.");
+                return;
               }
+              const combined = (docRes.providers || []).concat(hospRes.providers || []);
+              renderHomepageProviders(combined, city, combined.length === 0 ? ("No live healthcare listings found in " + city + ".") : "");
             });
           });
           return;
         }
 
         loadActiveCityProviders(function (cityProviders) {
-          renderHomepageProviders(cityProviders, city);
+          if (reqSeq !== homeSearchSeq) return;
+          renderHomepageProviders(cityProviders, city, "");
         });
       }
 
-      function renderHomepageProviders(cityProviders, city) {
+      function renderHomepageProviders(cityProviders, city, customEmptyMsg) {
         const docs = cityProviders.filter(function (p) { return p.category === "doctors"; }).slice(0, 3);
         const hosps = cityProviders.filter(function (p) { return p.category === "hospitals"; }).slice(0, 2);
 
@@ -661,7 +677,9 @@
             : "Fictional demo practitioners in " + city + " with clear verification labels.";
         }
         if (docEmptyTitle) {
-          docEmptyTitle.textContent = "No sample healthcare listings for " + city + " yet";
+          docEmptyTitle.textContent = customEmptyMsg || (getDataMode() === "real"
+            ? "No live healthcare listings found for " + city
+            : "No sample healthcare listings for " + city + " yet");
         }
 
         const hasData = cityProviders.length > 0;

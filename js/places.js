@@ -30,11 +30,131 @@ function getPlacePhotoUrl(photoName, maxWidth) {
 
 function getCategorySearchPhrase(category) {
   if (category === "hospitals") return "hospitals";
-  if (category === "doctors") return "doctors clinics";
-  if (category === "stores") return "pharmacy medical store";
-  if (category === "diagnostics") return "diagnostic centre pathology laboratory";
-  if (category === "dental") return "dental clinic";
-  return "hospital clinic pharmacy diagnostic";
+  if (category === "doctors") return "doctors and clinics";
+  if (category === "stores") return "medical stores and pharmacies";
+  if (category === "diagnostics") return "diagnostic centres and pathology laboratories";
+  if (category === "dental") return "dental clinics";
+  return "hospitals clinics pharmacies diagnostic centres";
+}
+
+function getStateAbbreviation(stateName) {
+  const map = {
+    "Andaman and Nicobar Islands": "AN",
+    "Andhra Pradesh": "AP",
+    "Arunachal Pradesh": "AR",
+    "Assam": "AS",
+    "Bihar": "BR",
+    "Chandigarh": "CH",
+    "Chhattisgarh": "CG",
+    "Dadra and Nagar Haveli and Daman and Diu": "DD",
+    "Delhi": "DL",
+    "Goa": "GA",
+    "Gujarat": "GJ",
+    "Haryana": "HR",
+    "Himachal Pradesh": "HP",
+    "Jammu and Kashmir": "JK",
+    "Jharkhand": "JH",
+    "Karnataka": "KA",
+    "Kerala": "KL",
+    "Ladakh": "LA",
+    "Lakshadweep": "LD",
+    "Madhya Pradesh": "MP",
+    "Maharashtra": "MH",
+    "Manipur": "MN",
+    "Meghalaya": "ML",
+    "Mizoram": "MZ",
+    "Nagaland": "NL",
+    "Odisha": "OD",
+    "Puducherry": "PY",
+    "Punjab": "PB",
+    "Rajasthan": "RJ",
+    "Sikkim": "SK",
+    "Tamil Nadu": "TN",
+    "Telangana": "TG",
+    "Tripura": "TR",
+    "Uttar Pradesh": "UP",
+    "Uttarakhand": "UK",
+    "West Bengal": "WB"
+  };
+  return map[stateName] || "IN";
+}
+
+function classifyPlacesApiError(status, message) {
+  const msg = String(message || "").toLowerCase();
+  if (status === 429 || msg.indexOf("quota") !== -1 || msg.indexOf("billing") !== -1 || msg.indexOf("resource_exhausted") !== -1) {
+    return "billing_or_quota";
+  }
+  if (status === 401 || status === 403 || msg.indexOf("api key") !== -1 || msg.indexOf("permission") !== -1 || msg.indexOf("denied") !== -1 || msg.indexOf("referer") !== -1) {
+    return "permission_denied";
+  }
+  return "api_error";
+}
+
+function searchIndiaLocations(query, callback) {
+  if (!hasGoogleApiKey() || !query || !query.trim()) {
+    callback({ ok: false, locations: [] });
+    return;
+  }
+  const cleanQuery = query.trim();
+  const textQuery = cleanQuery.toLowerCase().indexOf("india") !== -1 ? cleanQuery : (cleanQuery + ", India");
+  fetch("https://places.googleapis.com/v1/places:searchText", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.addressComponents"
+    },
+    body: JSON.stringify({
+      textQuery: textQuery,
+      regionCode: "IN",
+      maxResultCount: 8
+    })
+  })
+    .then(function (resp) {
+      if (!resp.ok) {
+        throw new Error("Location lookup status " + resp.status);
+      }
+      return resp.json();
+    })
+    .then(function (data) {
+      const raw = data.places || [];
+      const locs = [];
+      for (let i = 0; i < raw.length; i++) {
+        const p = raw[i];
+        if (!p.location) continue;
+        let stateName = "";
+        let districtName = "";
+        const comps = p.addressComponents || [];
+        for (let j = 0; j < comps.length; j++) {
+          const types = comps[j].types || [];
+          if (types.indexOf("administrative_area_level_1") !== -1) {
+            stateName = comps[j].longText || "";
+          }
+          if (types.indexOf("administrative_area_level_2") !== -1 || types.indexOf("administrative_area_level_3") !== -1) {
+            if (!districtName) districtName = comps[j].longText || "";
+          }
+        }
+        const disp = (p.displayName && p.displayName.text) ? p.displayName.text : cleanQuery;
+        locs.push({
+          name: disp,
+          state: stateName || "India",
+          code: getStateAbbreviation(stateName),
+          district: districtName || "",
+          popular: false,
+          hasDemoData: false,
+          isDynamicLocation: true,
+          formattedAddress: p.formattedAddress || disp,
+          localities: [],
+          pincodes: [],
+          lat: p.location.latitude,
+          lng: p.location.longitude
+        });
+      }
+      callback({ ok: true, locations: locs });
+    })
+    .catch(function (err) {
+      callback({ ok: false, error: err.message, locations: [] });
+    });
 }
 
 function inferCategoryFromPlaceTypes(types, requestedCategory) {
@@ -91,6 +211,10 @@ function mapGooglePlaceToProvider(place, requestedCategory, cityObj) {
     });
   }
 
+  const addrLower = (place.formattedAddress || "").toLowerCase();
+  const cityLower = (cityObj.name || "").toLowerCase();
+  const isOutsideCity = !!(cityLower && addrLower && addrLower.indexOf(cityLower) === -1 && dist > 15);
+
   return {
     id: place.id,
     placeId: place.id,
@@ -98,6 +222,7 @@ function mapGooglePlaceToProvider(place, requestedCategory, cityObj) {
     isGooglePlace: true,
     isRealData: true,
     isFictionalDemo: false,
+    isOutsideCity: isOutsideCity,
     category: cat,
     categoryLabel: catLabels[cat] || "Healthcare",
     name: nameText,
@@ -131,31 +256,67 @@ function mapGooglePlaceToProvider(place, requestedCategory, cityObj) {
   };
 }
 
-function searchGooglePlaces(category, queryText, cityObj, callback) {
+function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, maybeCallback) {
+  let options = {};
+  let callback = optionsOrCallback;
+  if (typeof optionsOrCallback === "object" && optionsOrCallback !== null) {
+    options = optionsOrCallback;
+    callback = maybeCallback;
+  }
+
   if (!hasGoogleApiKey()) {
-    callback({ ok: false, reason: "no_key", providers: [] });
+    callback({ ok: false, reason: "no_key", message: "Google Maps API key is not configured in js/config.js.", providers: [], nextPageToken: null });
+    return;
+  }
+
+  if (!cityObj || typeof cityObj.lat !== "number" || typeof cityObj.lng !== "number" || isNaN(cityObj.lat) || isNaN(cityObj.lng)) {
+    callback({ ok: false, reason: "invalid_location", message: "Selected location coordinates are invalid.", providers: [], nextPageToken: null });
     return;
   }
 
   const phrase = (queryText && queryText.trim()) ? queryText.trim() : getCategorySearchPhrase(category);
-  const fullQuery = phrase + " in " + cityObj.name + ", " + cityObj.state + ", India";
-  const cacheKey = category + "|" + fullQuery.toLowerCase();
+  const localityPart = (options.locality && options.locality !== "all") ? (options.locality.replace(/-/g, " ") + ", ") : "";
+  const statePart = (cityObj.state && cityObj.state !== "India") ? (cityObj.state + ", ") : "";
+  const fullQuery = phrase + " in " + localityPart + cityObj.name + ", " + statePart + "India";
+  const radiusKm = (typeof options.radiusKm === "number" && options.radiusKm > 0) ? options.radiusKm : 25;
+  const biasRadiusMeters = Math.min(50000, Math.max(1000, radiusKm * 1000));
+  const pageToken = options.pageToken || null;
+  const cacheKey = category + "|" + fullQuery.toLowerCase() + "|r" + biasRadiusMeters + (pageToken ? "|p" + pageToken : "");
 
-  if (GOOGLE_SEARCH_CACHE[cacheKey]) {
-    callback({ ok: true, providers: GOOGLE_SEARCH_CACHE[cacheKey] });
+  if (!pageToken && GOOGLE_SEARCH_CACHE[cacheKey]) {
+    callback(GOOGLE_SEARCH_CACHE[cacheKey]);
     return;
   }
 
-  try {
-    const cachedRaw = sessionStorage.getItem("caresphere_gp_" + cacheKey);
-    if (cachedRaw) {
-      const parsed = JSON.parse(cachedRaw);
-      GOOGLE_SEARCH_CACHE[cacheKey] = parsed;
-      callback({ ok: true, providers: parsed });
-      return;
+  if (!pageToken) {
+    try {
+      const cachedRaw = sessionStorage.getItem("caresphere_gp_" + cacheKey);
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        if (parsed && Array.isArray(parsed.providers)) {
+          GOOGLE_SEARCH_CACHE[cacheKey] = parsed;
+          callback(parsed);
+          return;
+        }
+      }
+    } catch (e) {
+
     }
-  } catch (e) {
-    
+  }
+
+  const reqBody = {
+    textQuery: fullQuery,
+    regionCode: "IN",
+    maxResultCount: 20,
+    locationBias: {
+      circle: {
+        center: { latitude: cityObj.lat, longitude: cityObj.lng },
+        radius: biasRadiusMeters
+      }
+    }
+  };
+  if (pageToken) {
+    reqBody.pageToken = pageToken;
   }
 
   fetch("https://places.googleapis.com/v1/places:searchText", {
@@ -163,29 +324,22 @@ function searchGooglePlaces(category, queryText, cityObj, callback) {
     headers: {
       "Content-Type": "application/json",
       "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
-      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.types,places.photos"
+      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.types,places.photos,nextPageToken"
     },
-    body: JSON.stringify({
-      textQuery: fullQuery,
-      maxResultCount: 15,
-      locationBias: {
-        circle: {
-          center: { latitude: cityObj.lat, longitude: cityObj.lng },
-          radius: 15000.0
-        }
-      }
-    })
+    body: JSON.stringify(reqBody)
   })
     .then(function (resp) {
       if (!resp.ok) {
         return resp.json().then(function (errData) {
           const msg = (errData && errData.error && errData.error.message) ? errData.error.message : ("Places API status " + resp.status);
-          throw new Error(msg);
+          const err = new Error(msg);
+          err.httpStatus = resp.status;
+          throw err;
         }).catch(function (innerErr) {
-          if (innerErr && innerErr.message && innerErr.message !== "Unexpected end of JSON input") {
-            throw innerErr;
-          }
-          throw new Error("Places API status " + resp.status);
+          if (innerErr && innerErr.httpStatus) throw innerErr;
+          const err = new Error("Places API status " + resp.status);
+          err.httpStatus = resp.status;
+          throw err;
         });
       }
       return resp.json();
@@ -193,19 +347,32 @@ function searchGooglePlaces(category, queryText, cityObj, callback) {
     .then(function (data) {
       const rawPlaces = data.places || [];
       const mapped = [];
+      const seen = {};
       for (let i = 0; i < rawPlaces.length; i++) {
+        const pid = rawPlaces[i].id;
+        if (!pid || seen[pid]) continue;
+        seen[pid] = true;
         mapped.push(mapGooglePlaceToProvider(rawPlaces[i], category, cityObj));
       }
-      GOOGLE_SEARCH_CACHE[cacheKey] = mapped;
-      try {
-        sessionStorage.setItem("caresphere_gp_" + cacheKey, JSON.stringify(mapped));
-      } catch (e) {
-        
+      const resultObj = {
+        ok: true,
+        providers: mapped,
+        nextPageToken: data.nextPageToken || null,
+        queryUsed: fullQuery
+      };
+      if (!pageToken) {
+        GOOGLE_SEARCH_CACHE[cacheKey] = resultObj;
+        try {
+          sessionStorage.setItem("caresphere_gp_" + cacheKey, JSON.stringify(resultObj));
+        } catch (e) {
+
+        }
       }
-      callback({ ok: true, providers: mapped });
+      callback(resultObj);
     })
     .catch(function (err) {
-      callback({ ok: false, reason: "error", message: err.message, providers: [] });
+      const reason = err.httpStatus ? classifyPlacesApiError(err.httpStatus, err.message) : "network_error";
+      callback({ ok: false, reason: reason, message: err.message, providers: [], nextPageToken: null });
     });
 }
 

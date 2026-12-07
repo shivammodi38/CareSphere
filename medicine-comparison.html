@@ -115,8 +115,10 @@
               </select>
               <select id="comp-dist-filter" aria-label="Filter by distance" class="select-field" style="width:auto;min-height:40px;border-radius:var(--radius-full);">
                 <option value="any" selected>Any distance — nearest first</option>
-                <option value="2">Within 2 km</option>
                 <option value="5">Within 5 km</option>
+                <option value="10">Within 10 km</option>
+                <option value="25">Within 25 km</option>
+                <option value="50">Within 50 km</option>
                 <option value="custom">Custom distance</option>
               </select>
               <div id="comp-custom-dist-wrap" class="hidden flex-row" style="gap:6px;">
@@ -268,6 +270,8 @@
         }
       }
 
+      let medSearchSeq = 0;
+
       function renderMedicineTable() {
         const med = MEDICINE_CATALOG[currentMed] || MEDICINE_CATALOG["Metformin 500mg"];
         document.getElementById("med-info-name").textContent = currentMed;
@@ -283,18 +287,21 @@
 
         const mode = typeof getDataMode === "function" ? getDataMode() : "real";
         const cityObj = getActiveCityObject();
+        const reqSeq = ++medSearchSeq;
 
         if (mode === "real") {
           if (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && typeof searchGooglePlaces === "function") {
-            searchGooglePlaces("stores", "", cityObj, function (res) {
+            const maxDist = getMaxDistance();
+            searchGooglePlaces("stores", "", cityObj, { radiusKm: maxDist < 999 ? maxDist : 25 }, function (res) {
+              if (reqSeq !== medSearchSeq) return;
               if (res && res.ok && res.providers) {
                 renderRealPharmacies(res.providers);
-                return;
+              } else {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;"><p class="title-md">Unable to load pharmacies in ' + cityObj.name + '</p><p class="body-sm mt-sm">' + ((res && res.message) || "Google Places request failed.") + '</p></td></tr>';
               }
-              loadActiveCityProviders(renderRealPharmacies);
             });
           } else {
-            loadActiveCityProviders(renderRealPharmacies);
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;"><p class="title-md">Google Maps API key required for live pharmacy discovery</p><p class="body-sm mt-sm">Configure your key in js/config.js or switch to Demo Data.</p></td></tr>';
           }
           return;
         }

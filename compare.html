@@ -454,31 +454,34 @@
           '<p class="body-sm mt-sm">Based on your current priority ("' + prioritySelect.options[prioritySelect.selectedIndex].text + '") and target fee of ₹' + budget + ', ' + bestMatch.name + ' offers ' + bestPriceText + ', ' + bestMatch.distanceKm + ' km distance, and ' + bestRatingText + '. This is a preference summary only, not medical advice.</p>';
       }
 
+      let cmpSearchSeq = 0;
+
       function refreshComparisonData() {
         const mode = typeof getDataMode === "function" ? getDataMode() : "real";
         const cityObj = getActiveCityObject();
         const cat = catSelect.value;
-        if (mode === "real" && typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && typeof searchGooglePlaces === "function") {
-          searchGooglePlaces(cat, "", cityObj, function (res) {
-            if (res && res.ok && res.providers) {
-              activeCityProviders = res.providers;
-              ensureCityDefaults();
-              renderComparison();
-              return;
-            }
-            loadActiveCityProviders(function (list) {
-              activeCityProviders = list;
+        const reqSeq = ++cmpSearchSeq;
+        if (mode === "real") {
+          if (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && typeof searchGooglePlaces === "function") {
+            searchGooglePlaces(cat, "", cityObj, { radiusKm: 25 }, function (res) {
+              if (reqSeq !== cmpSearchSeq) return;
+              activeCityProviders = (res && res.ok && res.providers) ? res.providers : [];
               ensureCityDefaults();
               renderComparison();
             });
-          });
-        } else {
-          loadActiveCityProviders(function (list) {
-            activeCityProviders = list;
+          } else {
+            activeCityProviders = [];
             ensureCityDefaults();
             renderComparison();
-          });
+          }
+          return;
         }
+        loadActiveCityProviders(function (list) {
+          if (reqSeq !== cmpSearchSeq) return;
+          activeCityProviders = list;
+          ensureCityDefaults();
+          renderComparison();
+        });
       }
 
       catSelect.addEventListener("change", function () {

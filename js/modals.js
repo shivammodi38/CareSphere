@@ -570,6 +570,59 @@ function openLocationModal(onSelectCallback) {
     }
   }
 
+  function renderDynamicSearchButton(q) {
+    if (!q || q.length < 2 || typeof searchIndiaLocations !== "function" || typeof hasGoogleApiKey !== "function" || !hasGoogleApiKey()) {
+      return;
+    }
+    const dynWrap = document.createElement("div");
+    dynWrap.className = "mt-sm";
+    dynWrap.style.borderTop = "1px solid var(--border-light)";
+    dynWrap.style.paddingTop = "10px";
+    const dynBtn = document.createElement("button");
+    dynBtn.type = "button";
+    dynBtn.id = "loc-dynamic-search-btn";
+    dynBtn.className = "btn btn-soft btn-sm btn-full";
+    dynBtn.textContent = 'Search anywhere in India for "' + q + '"';
+    const dynResults = document.createElement("div");
+    dynResults.id = "loc-dynamic-results";
+    dynResults.className = "flex-col mt-sm";
+    dynResults.style.gap = "6px";
+
+    dynBtn.addEventListener("click", function () {
+      dynBtn.disabled = true;
+      dynBtn.textContent = "Searching India locations...";
+      searchIndiaLocations(q, function (res) {
+        dynBtn.disabled = false;
+        dynBtn.textContent = 'Search anywhere in India for "' + q + '"';
+        dynResults.innerHTML = "";
+        if (!res.ok || !res.locations || res.locations.length === 0) {
+          dynResults.innerHTML = '<p class="body-sm" style="color:var(--text-muted);text-align:center;">No matching Indian location found for "' + q + '".</p>';
+          return;
+        }
+        for (let i = 0; i < res.locations.length; i++) {
+          const loc = res.locations[i];
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "location-city-item";
+          item.innerHTML =
+            '<div>' +
+              '<p class="title-md">' + loc.name + (loc.code ? ', ' + loc.code : '') + '</p>' +
+              '<p class="body-sm">' + (loc.formattedAddress || loc.state) + '</p>' +
+            '</div>' +
+            '<span class="badge badge-info">India Search</span>';
+          item.addEventListener("click", function () {
+            selectCity(loc);
+          });
+          dynResults.appendChild(item);
+        }
+      });
+    });
+
+    dynWrap.appendChild(dynBtn);
+    dynWrap.appendChild(dynResults);
+    cityListEl.appendChild(dynWrap);
+  }
+
   function renderCityList(resetLimit) {
     if (resetLimit !== false) {
       visibleLimit = 30;
@@ -583,7 +636,8 @@ function openLocationModal(onSelectCallback) {
     cityListEl.innerHTML = "";
 
     if (matches.length === 0) {
-      cityListEl.innerHTML = '<div class="card-cream" style="text-align:center;padding:18px;"><p class="body-sm">No matching Indian city, district, locality, or PIN code found. Try another search or select a state.</p></div>';
+      cityListEl.innerHTML = '<div class="card-cream" style="text-align:center;padding:18px;"><p class="body-sm">No matching city in the built-in 310-city list. Search anywhere in India below or try another term.</p></div>';
+      renderDynamicSearchButton(q);
       return;
     }
 
@@ -603,9 +657,12 @@ function openLocationModal(onSelectCallback) {
           moreBtn.textContent = "Show More Cities (" + (matches.length - visibleLimit) + " remaining)";
           cityListEl.appendChild(moreBtn);
         }
+        renderDynamicSearchButton(q);
       });
       cityListEl.appendChild(moreBtn);
     }
+
+    renderDynamicSearchButton(q);
   }
 
   searchInput.addEventListener("input", function () { renderCityList(true); });

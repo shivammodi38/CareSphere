@@ -1,0 +1,281 @@
+const SB_SESSION_KEY = "caresphere_sb_session";
+
+function hasSupabaseConfig() {
+  return typeof SUPABASE_URL !== "undefined" &&
+    typeof SUPABASE_ANON_KEY !== "undefined" &&
+    SUPABASE_URL &&
+    SUPABASE_ANON_KEY &&
+    SUPABASE_URL !== "PASTE_YOUR_SUPABASE_URL_HERE" &&
+    SUPABASE_ANON_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+}
+
+function sbReadSession() {
+  try {
+    const raw = localStorage.getItem(SB_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function sbSaveSession(session) {
+  try {
+    if (session) {
+      localStorage.setItem(SB_SESSION_KEY, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(SB_SESSION_KEY);
+    }
+  } catch (e) {
+    return;
+  }
+}
+
+function sbHeaders(withAuth) {
+  const headers = {
+    "apikey": SUPABASE_ANON_KEY,
+    "Content-Type": "application/json"
+  };
+  if (withAuth) {
+    const session = sbReadSession();
+    const token = session && session.access_token ? session.access_token : SUPABASE_ANON_KEY;
+    headers["Authorization"] = "Bearer " + token;
+  } else {
+    headers["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+  }
+  return headers;
+}
+
+function sbRequest(path, options) {
+  if (!hasSupabaseConfig()) {
+    return Promise.resolve({ ok: false, error: "Supabase is not configured yet." });
+  }
+  const url = SUPABASE_URL.replace(/\/$/, "") + path;
+  return fetch(url, options)
+    .then(function (resp) {
+      const contentType = resp.headers.get("content-type") || "";
+      const parseBody = contentType.indexOf("application/json") !== -1
+        ? resp.json()
+        : resp.text().then(function (t) { return t ? { message: t } : {}; });
+      return parseBody.then(function (data) {
+        if (!resp.ok) {
+          const errMsg = (data && (data.msg || data.error_description || data.message || data.error)) || ("Request failed (" + resp.status + ")");
+          return { ok: false, status: resp.status, error: errMsg, data: data };
+        }
+        return { ok: true, status: resp.status, data: data };
+      });
+    })
+    .catch(function (err) {
+      return { ok: false, error: err.message || "Network error" };
+    });
+}
+
+function sbSignUp(fullName, email, password) {
+  return sbRequest("/auth/v1/signup", {
+    method: "POST",
+    headers: sbHeaders(false),
+    body: JSON.stringify({
+      email: email,
+      password: password,
+      data: { full_name: fullName }
+    })
+  }).then(function (res) {
+    if (res.ok && res.data && res.data.access_token) {
+      sbSaveSession(res.data);
+    }
+    return res;
+  });
+}
+
+function sbSignIn(email, password) {
+  return sbRequest("/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: sbHeaders(false),
+    body: JSON.stringify({
+      email: email,
+      password: password
+    })
+  }).then(function (res) {
+    if (res.ok && res.data && res.data.access_token) {
+      sbSaveSession(res.data);
+    }
+    return res;
+  });
+}
+
+function sbSignOut() {
+  const session = sbReadSession();
+  if (!session || !session.access_token || !hasSupabaseConfig()) {
+    sbSaveSession(null);
+    return Promise.resolve({ ok: true });
+  }
+  return sbRequest("/auth/v1/logout", {
+    method: "POST",
+    headers: sbHeaders(true)
+  }).then(function () {
+    sbSaveSession(null);
+    return { ok: true };
+  });
+}
+
+function sbRecoverPassword(email) {
+  return sbRequest("/auth/v1/recover", {
+    method: "POST",
+    headers: sbHeaders(false),
+    body: JSON.stringify({ email: email })
+  });
+}
+
+function sbRefreshSession() {
+  const session = sbReadSession();
+  if (!session || !session.refresh_token) {
+    return Promise.resolve({ ok: false });
+  }
+  return sbRequest("/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    headers: sbHeaders(false),
+    body: JSON.stringify({ refresh_token: session.refresh_token })
+  }).then(function (res) {
+    if (res.ok && res.data && res.data.access_token) {
+      sbSaveSession(res.data);
+    } else if (res.status === 400 || res.status === 401) {
+      sbSaveSession(null);
+    }
+    return res;
+  });
+}
+
+function sbGetCurrentUser() {
+  const session = sbReadSession();
+  if (!session || !session.user) return null;
+  return session.user;
+}
+
+function sbGetProfile(userId) {
+  return sbRequest("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=*", {
+    method: "GET",
+    headers: sbHeaders(true)
+  }).then(function (res) {
+    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      return { ok: true, profile: res.data[0] };
+    }
+    return { ok: false, error: res.error || "Profile not found" };
+  });
+}
+
+function sbUpdateProfile(userId, fields) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/profiles?id=eq." + encodeURIComponent(userId), {
+    method: "PATCH",
+    headers: headers,
+    body: JSON.stringify(fields)
+  });
+}
+
+function sbFetchReviews(placeId) {
+  return sbRequest("/rest/v1/caresphere_reviews?place_id=eq." + encodeURIComponent(placeId) + "&status=eq.published&order=created_at.desc", {
+    method: "GET",
+    headers: sbHeaders(false)
+  });
+}
+
+function sbSubmitReview(reviewRow) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/caresphere_reviews", {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(reviewRow)
+  });
+}
+
+function sbFetchSavedProviders(userId) {
+  return sbRequest("/rest/v1/saved_providers?user_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc", {
+    method: "GET",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbSaveProvider(row) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/saved_providers", {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(row)
+  });
+}
+
+function sbRemoveSavedProvider(userId, placeId) {
+  return sbRequest("/rest/v1/saved_providers?user_id=eq." + encodeURIComponent(userId) + "&place_id=eq." + encodeURIComponent(placeId), {
+    method: "DELETE",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbFetchAppointments(userId) {
+  return sbRequest("/rest/v1/appointment_requests?user_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc", {
+    method: "GET",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbCreateAppointment(row) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/appointment_requests", {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(row)
+  });
+}
+
+function sbSubmitReport(row) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/reported_concerns", {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(row)
+  });
+}
+
+function sbFetchEnrichment(placeId) {
+  return sbRequest("/rest/v1/providers_enrichment?place_id=eq." + encodeURIComponent(placeId) + "&select=*", {
+    method: "GET",
+    headers: sbHeaders(false)
+  }).then(function (res) {
+    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      return { ok: true, enrichment: res.data[0] };
+    }
+    return { ok: true, enrichment: null };
+  });
+}
+
+function sbAdminFetchTable(tableName, orderBy) {
+  const order = orderBy || "created_at.desc";
+  return sbRequest("/rest/v1/" + tableName + "?select=*&order=" + encodeURIComponent(order), {
+    method: "GET",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbAdminUpsertEnrichment(row) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "resolution=merge-duplicates,return=representation";
+  return sbRequest("/rest/v1/providers_enrichment", {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(row)
+  });
+}
+
+function sbAdminPatchRow(tableName, id, patchObj) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/" + tableName + "?id=eq." + encodeURIComponent(id), {
+    method: "PATCH",
+    headers: headers,
+    body: JSON.stringify(patchObj)
+  });
+}
