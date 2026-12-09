@@ -35,11 +35,11 @@
           </div>
 
           <nav aria-label="Primary navigation" class="nav-links">
-            <a href="search.html?type=doctors" class="nav-link active" aria-current="page">Find Doctors</a>
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="search.html?type=doctors" class="nav-link">Find Doctors</a>
             <a href="search.html?type=hospitals" class="nav-link">Hospitals</a>
-            <a href="finder.html" class="nav-link">Care Finder</a>
-            <a href="compare.html" class="nav-link">Compare Care</a>
-            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+            <a href="finder.html" class="nav-link">Find Care</a>
+            <a href="compare.html" class="nav-link">Compare</a>
           </nav>
 
           <div class="header-actions">
@@ -58,7 +58,6 @@
           <a href="search.html?type=hospitals" class="mobile-nav-link">Hospitals</a>
           <a href="finder.html" class="mobile-nav-link">Personalized Care Finder</a>
           <a href="compare.html" class="mobile-nav-link">Healthcare Comparison</a>
-          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
         </div>
       </div>
     </header>
@@ -87,7 +86,7 @@
             </div>
             <div class="search-bar-input-wrap">
               <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">search</span>
-              <input id="results-search-input" type="search" aria-label="Search providers" placeholder="Search doctors, hospitals, tests, or pharmacies...">
+              <input id="results-search-input" type="search" aria-label="Search providers" placeholder="Search doctors, hospitals, or diagnostic centres...">
             </div>
             <button type="submit" class="btn btn-primary">Search</button>
           </form>
@@ -104,10 +103,6 @@
             <button type="button" role="tab" aria-selected="false" data-tab="diagnostics" class="tab-btn category-tab">
               <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">biotech</span>
               <span>Diagnostics (2)</span>
-            </button>
-            <button type="button" role="tab" aria-selected="false" data-tab="stores" class="tab-btn category-tab">
-              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">storefront</span>
-              <span>Medical Stores (2)</span>
             </button>
           </div>
         </div>
@@ -237,7 +232,6 @@
           </div>
           <div class="footer-col">
             <h3 class="label-lg">Trust &amp; Access</h3>
-            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
             <a href="login.html" class="footer-link">Patient Login</a>
             <a href="admin-login.html" class="footer-link">Admin Portal</a>
           </div>
@@ -258,7 +252,7 @@
     document.addEventListener("DOMContentLoaded", function () {
       const params = new URLSearchParams(window.location.search);
       let currentTab = params.get("type") || "doctors";
-      if (["doctors", "hospitals", "diagnostics", "stores"].indexOf(currentTab) === -1) {
+      if (["doctors", "hospitals", "diagnostics"].indexOf(currentTab) === -1) {
         currentTab = "doctors";
       }
 
@@ -296,14 +290,14 @@
       }
 
       function updateTabButtons(cityProviders) {
-        const counts = { doctors: 0, hospitals: 0, diagnostics: 0, stores: 0 };
+        const counts = { doctors: 0, hospitals: 0, diagnostics: 0 };
         if (cityProviders) {
           for (let i = 0; i < cityProviders.length; i++) {
             const cat = cityProviders[i].category;
             if (typeof counts[cat] === "number") counts[cat]++;
           }
         }
-        const labels = { doctors: "Doctors", hospitals: "Hospitals", diagnostics: "Diagnostics", stores: "Medical Stores" };
+        const labels = { doctors: "Doctors", hospitals: "Hospitals", diagnostics: "Diagnostics" };
         for (let i = 0; i < tabs.length; i++) {
           const tabCat = tabs[i].getAttribute("data-tab");
           const active = tabCat === currentTab;
@@ -597,10 +591,29 @@
       for (let i = 0; i < tabs.length; i++) {
         tabs[i].addEventListener("click", function () {
           currentTab = this.getAttribute("data-tab");
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set("type", currentTab);
+          history.pushState({ tab: currentTab }, "", nextUrl.toString());
           updateTabButtons();
+          if (typeof updateActiveNavLinks === "function") {
+            updateActiveNavLinks(currentTab);
+          }
           renderResults(false);
         });
       }
+
+      window.addEventListener("popstate", function () {
+        const p = new URLSearchParams(window.location.search);
+        const t = p.get("type") || "doctors";
+        if (["doctors", "hospitals", "diagnostics"].indexOf(t) !== -1 && t !== currentTab) {
+          currentTab = t;
+          updateTabButtons();
+          if (typeof updateActiveNavLinks === "function") {
+            updateActiveNavLinks(currentTab);
+          }
+          renderResults(false);
+        }
+      });
 
       document.getElementById("results-search-form").addEventListener("submit", function (e) {
         e.preventDefault();
@@ -686,11 +699,22 @@
         clearAll();
       });
 
+      function applyDefaultSearchDistance() {
+        const defDist = localStorage.getItem("caresphere_default_distance") || "all";
+        const radio = document.querySelector('.filter-dist[value="' + defDist + '"]');
+        if (radio) radio.checked = true;
+      }
+
       window.addEventListener("caresphere:citychange", function () {
         populateLocalitiesDropdown();
         renderResults(false);
       });
       window.addEventListener("caresphere:modechange", function () { renderResults(false); });
+      window.addEventListener("caresphere:prefschange", function () {
+        applyDefaultSearchDistance();
+        renderResults(false);
+      });
+      applyDefaultSearchDistance();
       renderResults(false);
     });
   </script>

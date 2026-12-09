@@ -1,12 +1,48 @@
-function initGlobalNavigation() {
+function getActiveNavKey(overrideKey) {
+  if (overrideKey) return overrideKey;
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  const params = new URLSearchParams(window.location.search);
+  const typeParam = (params.get("type") || "").toLowerCase();
+
+  if (currentPage === "" || currentPage === "index.html") return "home";
+  if (currentPage === "doctor.html") return "doctors";
+  if (currentPage === "hospital.html") return "hospitals";
+  if (currentPage === "diagnostic.html") return "diagnostics";
+  if (currentPage === "finder.html") return "finder";
+  if (currentPage === "compare.html") return "compare";
+  if (currentPage === "emergency.html") return "emergency";
+  if (currentPage === "search.html") {
+    if (typeParam === "hospitals") return "hospitals";
+    if (typeParam === "diagnostics") return "diagnostics";
+    return "doctors";
+  }
+  return "";
+}
+
+function updateActiveNavLinks(overrideKey) {
+  const activeKey = getActiveNavKey(overrideKey);
+  const allNavItems = document.querySelectorAll("[data-nav-key]");
+  for (let i = 0; i < allNavItems.length; i++) {
+    const el = allNavItems[i];
+    const isMatch = el.getAttribute("data-nav-key") === activeKey;
+    el.classList.toggle("active", isMatch);
+    if (isMatch) {
+      el.setAttribute("aria-current", "page");
+    } else {
+      el.removeAttribute("aria-current");
+    }
+  }
+}
+
+function initGlobalNavigation() {
   const navLinks = document.querySelector(".nav-links");
   if (navLinks) {
     navLinks.innerHTML =
-      '<a href="index.html" class="nav-link' + (currentPage === "index.html" ? " active" : "") + '">Home</a>' +
-      '<a href="finder.html" class="nav-link' + (currentPage === "finder.html" ? " active" : "") + '">Find Care</a>' +
-      '<a href="compare.html" class="nav-link' + (currentPage === "compare.html" ? " active" : "") + '">Compare</a>' +
-      '<a href="medicine-comparison.html" class="nav-link' + (currentPage === "medicine-comparison.html" ? " active" : "") + '">Medicine Comparison</a>';
+      '<a href="index.html" data-nav-key="home" class="nav-link">Home</a>' +
+      '<a href="search.html?type=doctors" data-nav-key="doctors" class="nav-link">Find Doctors</a>' +
+      '<a href="search.html?type=hospitals" data-nav-key="hospitals" class="nav-link">Hospitals</a>' +
+      '<a href="finder.html" data-nav-key="finder" class="nav-link">Find Care</a>' +
+      '<a href="compare.html" data-nav-key="compare" class="nav-link">Compare</a>';
   }
 
   const actions = document.querySelector(".header-actions");
@@ -14,6 +50,7 @@ function initGlobalNavigation() {
     const emgLink = document.createElement("a");
     emgLink.id = "nav-emergency-btn";
     emgLink.href = "emergency.html";
+    emgLink.setAttribute("data-nav-key", "emergency");
     emgLink.className = "btn-emergency-nav";
     emgLink.setAttribute("aria-label", "Emergency healthcare guidance");
     emgLink.innerHTML =
@@ -25,18 +62,24 @@ function initGlobalNavigation() {
   const drawer = document.getElementById("mobile-nav-drawer");
   if (drawer) {
     const mobLoc = drawer.querySelector("#mobile-location-btn, #mobile-location");
-    const mobLang = drawer.querySelector("#mobile-lang-select");
     const linksHtml =
-      '<a href="index.html" class="mobile-nav-link' + (currentPage === "index.html" ? " active" : "") + '">Home</a>' +
-      '<a href="finder.html" class="mobile-nav-link' + (currentPage === "finder.html" ? " active" : "") + '">Find Care</a>' +
-      '<a href="compare.html" class="mobile-nav-link' + (currentPage === "compare.html" ? " active" : "") + '">Compare</a>' +
-      '<a href="medicine-comparison.html" class="mobile-nav-link' + (currentPage === "medicine-comparison.html" ? " active" : "") + '">Medicine Comparison</a>' +
-      '<a href="emergency.html" class="mobile-nav-link" style="color:#B42318;font-weight:700;">Emergency</a>';
+      '<a href="index.html" data-nav-key="home" class="mobile-nav-link">Home</a>' +
+      '<a href="search.html?type=doctors" data-nav-key="doctors" class="mobile-nav-link">Find Doctors</a>' +
+      '<a href="search.html?type=hospitals" data-nav-key="hospitals" class="mobile-nav-link">Hospitals</a>' +
+      '<a href="finder.html" data-nav-key="finder" class="mobile-nav-link">Find Care</a>' +
+      '<a href="compare.html" data-nav-key="compare" class="mobile-nav-link">Compare</a>' +
+      '<a href="emergency.html" data-nav-key="emergency" class="mobile-nav-link" style="color:#B42318;font-weight:700;">Emergency</a>';
     drawer.innerHTML = linksHtml;
     if (mobLoc) drawer.insertBefore(mobLoc, drawer.firstChild);
-    if (mobLang) drawer.appendChild(mobLang);
   }
+
+  updateActiveNavLinks();
 }
+
+window.addEventListener("popstate", function () { updateActiveNavLinks(); });
+window.addEventListener("caresphere:navchange", function (e) { updateActiveNavLinks(e.detail && e.detail.navKey); });
+window.addEventListener("caresphere:citychange", function () { updateActiveNavLinks(); });
+window.addEventListener("caresphere:modechange", function () { updateActiveNavLinks(); });
 
 function initMobileMenu() {
   const menuBtn = document.getElementById("mobile-menu-btn");
@@ -109,139 +152,179 @@ function initCitySelector() {
   }
 }
 
-function initDemoAuthHeader() {
-  const authLinks = document.getElementById("header-auth-area");
-  if (!authLinks || typeof getDemoSession !== "function") return;
-  let activeUser = null;
+function applyUserPreferences() {
+  try {
+    const theme = localStorage.getItem("caresphere_theme") || "light";
+    if (theme === "system") {
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
+    } else {
+      document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+    }
+    const textSize = localStorage.getItem("caresphere_text_size") || "normal";
+    document.documentElement.setAttribute("data-text-size", textSize);
+    const reduced = localStorage.getItem("caresphere_reduced_motion") === "true";
+    document.documentElement.setAttribute("data-reduced-motion", reduced ? "true" : "false");
+  } catch (e) {
+    return;
+  }
+}
+
+function getAuthenticatedDisplayUser() {
   if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
     const sbUser = sbGetCurrentUser();
     if (sbUser) {
       const metaName = (sbUser.user_metadata && sbUser.user_metadata.full_name) ? sbUser.user_metadata.full_name : (sbUser.email ? sbUser.email.split("@")[0] : "Account");
-      activeUser = { name: metaName, email: sbUser.email || "" };
+      return { name: metaName, email: sbUser.email || "" };
     }
   }
-  if (!activeUser) {
-    activeUser = getDemoSession();
+  if (typeof getDemoSession === "function") {
+    const demo = getDemoSession();
+    if (demo && demo.name) return demo;
   }
-  if (activeUser && activeUser.name) {
-    authLinks.innerHTML =
-      '<a href="profile.html" class="btn btn-soft btn-sm">' +
-        '<span class="material-symbols-outlined" style="font-size:18px;">person</span>' +
-        '<span>' + activeUser.name.split(" ")[0] + '</span>' +
-      '</a>' +
-      '<button type="button" id="nav-logout-btn" class="btn btn-ghost btn-sm">Log out</button>';
-    const logoutBtn = document.getElementById("nav-logout-btn");
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", function () {
-        if (typeof sbSignOut === "function") {
-          sbSignOut().then(function () {
-            if (typeof clearDemoSession === "function") clearDemoSession();
-            window.location.href = "index.html";
-          });
-        } else {
+  return null;
+}
+
+function getUserInitials(name) {
+  const parts = String(name || "").trim().split(/\s+/);
+  if (!parts[0]) return "";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function initProfileDropdown() {
+  const authArea = document.getElementById("header-auth-area");
+  if (!authArea) return;
+  const activeUser = getAuthenticatedDisplayUser();
+  const isLoggedIn = !!(activeUser && activeUser.name);
+  const initials = isLoggedIn ? getUserInitials(activeUser.name) : "";
+
+  const btnContent = isLoggedIn
+    ? '<span>' + initials + '</span>'
+    : '<span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">person</span>';
+
+  let menuHtml = "";
+  if (isLoggedIn) {
+    menuHtml =
+      '<div class="profile-dropdown-header">' +
+        '<span class="profile-avatar-circle">' + initials + '</span>' +
+        '<div style="min-width:0;">' +
+          '<p class="title-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + activeUser.name + '</p>' +
+          '<p class="label-sm" style="color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (activeUser.email || "") + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<a href="profile.html#profile" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">person</span><span>My Profile</span></a>' +
+      '<a href="profile.html#saved" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">bookmark</span><span>Saved Providers</span></a>' +
+      '<a href="profile.html#appointments" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">calendar_today</span><span>My Appointments</span></a>' +
+      '<a href="profile.html#reviews" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">rate_review</span><span>My Reviews</span></a>' +
+      '<div class="profile-dropdown-divider"></div>' +
+      '<button type="button" id="menu-open-settings" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">settings</span><span>Settings</span></button>' +
+      '<button type="button" id="menu-open-help" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">help</span><span>Help &amp; Support</span></button>' +
+      '<div class="profile-dropdown-divider"></div>' +
+      '<button type="button" id="nav-logout-btn" role="menuitem" class="profile-dropdown-item" style="color:var(--error);"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">logout</span><span>Log out</span></button>';
+  } else {
+    menuHtml =
+      '<a href="login.html" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">login</span><span>Log in</span></a>' +
+      '<a href="signup.html" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">person_add</span><span>Create Account</span></a>' +
+      '<div class="profile-dropdown-divider"></div>' +
+      '<button type="button" id="menu-open-settings" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">settings</span><span>Settings</span></button>' +
+      '<button type="button" id="menu-open-help" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">help</span><span>Help &amp; Support</span></button>';
+  }
+
+  authArea.innerHTML =
+    '<div class="profile-menu-wrap">' +
+      '<button type="button" id="profile-menu-btn" class="profile-icon-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">' +
+        btnContent +
+      '</button>' +
+      '<div id="profile-dropdown" class="profile-dropdown hidden" role="menu" aria-label="Account options">' +
+        menuHtml +
+      '</div>' +
+    '</div>';
+
+  const trigger = document.getElementById("profile-menu-btn");
+  const menu = document.getElementById("profile-dropdown");
+
+  function closeMenu() {
+    if (!menu.classList.contains("hidden")) {
+      menu.classList.add("hidden");
+      trigger.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  trigger.addEventListener("click", function (e) {
+    e.stopPropagation();
+    const isOpening = menu.classList.contains("hidden");
+    menu.classList.toggle("hidden", !isOpening);
+    trigger.setAttribute("aria-expanded", isOpening ? "true" : "false");
+    if (isOpening) {
+      const firstItem = menu.querySelector('[role="menuitem"]');
+      if (firstItem) firstItem.focus();
+    }
+  });
+
+  menu.addEventListener("click", function (e) {
+    e.stopPropagation();
+  });
+
+  menu.addEventListener("keydown", function (e) {
+    const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
+    const idx = items.indexOf(document.activeElement);
+    if (e.key === "Escape") {
+      closeMenu();
+      trigger.focus();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const next = items[(idx + 1) % items.length];
+      if (next) next.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const prev = items[(idx - 1 + items.length) % items.length];
+      if (prev) prev.focus();
+    }
+  });
+
+  document.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMenu();
+  });
+
+  const settingsBtn = document.getElementById("menu-open-settings");
+  if (settingsBtn) {
+    settingsBtn.addEventListener("click", function () {
+      closeMenu();
+      if (typeof openSettingsModal === "function") openSettingsModal();
+    });
+  }
+
+  const helpBtn = document.getElementById("menu-open-help");
+  if (helpBtn) {
+    helpBtn.addEventListener("click", function () {
+      closeMenu();
+      if (typeof openHelpSupportModal === "function") openHelpSupportModal();
+    });
+  }
+
+  const logoutBtn = document.getElementById("nav-logout-btn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", function () {
+      closeMenu();
+      if (typeof sbSignOut === "function") {
+        sbSignOut().then(function () {
           if (typeof clearDemoSession === "function") clearDemoSession();
           window.location.href = "index.html";
-        }
-      });
-    }
+        });
+      } else {
+        if (typeof clearDemoSession === "function") clearDemoSession();
+        window.location.href = "index.html";
+      }
+    });
   }
 }
 
-function initLanguageSelector() {
-  if (typeof getAvailableLanguages !== "function" || typeof getSavedLanguage !== "function") return;
-  const langs = getAvailableLanguages();
+function initSavedLanguageOnLoad() {
+  if (typeof getSavedLanguage !== "function") return;
   const currentCode = getSavedLanguage();
-  const currentLang = getLanguageObject(currentCode);
-
-  const actions = document.querySelector(".header-actions");
-  if (actions && !document.getElementById("lang-selector-btn")) {
-    const wrap = document.createElement("div");
-    wrap.className = "lang-wrap";
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "lang-selector-btn";
-    btn.className = "lang-trigger-btn";
-    btn.setAttribute("aria-haspopup", "listbox");
-    btn.setAttribute("aria-expanded", "false");
-    btn.setAttribute("aria-label", "Select language");
-    btn.innerHTML =
-      '<span class="material-symbols-outlined" style="font-size:16px;color:var(--primary);" aria-hidden="true">language</span>' +
-      '<span id="lang-current-label">' + currentLang.nativeName + '</span>';
-
-    const menu = document.createElement("div");
-    menu.id = "lang-menu";
-    menu.className = "lang-menu hidden";
-    menu.setAttribute("role", "listbox");
-
-    for (let i = 0; i < langs.length; i++) {
-      const l = langs[i];
-      const opt = document.createElement("button");
-      opt.type = "button";
-      opt.className = "lang-option-btn" + (l.code === currentCode ? " active" : "");
-      opt.setAttribute("data-lang", l.code);
-      opt.innerHTML = '<span>' + l.nativeName + '</span><span class="label-sm" style="color:var(--text-muted);">' + l.code.toUpperCase() + '</span>';
-      opt.addEventListener("click", function () {
-        const chosen = this.getAttribute("data-lang");
-        saveLanguage(chosen);
-        const obj = getLanguageObject(chosen);
-        document.getElementById("lang-current-label").textContent = obj.nativeName;
-        const allOpts = menu.querySelectorAll(".lang-option-btn");
-        for (let j = 0; j < allOpts.length; j++) {
-          allOpts[j].classList.toggle("active", allOpts[j].getAttribute("data-lang") === chosen);
-        }
-        const mobSel = document.getElementById("mobile-lang-select");
-        if (mobSel) mobSel.value = chosen;
-        menu.classList.add("hidden");
-        btn.setAttribute("aria-expanded", "false");
-        applyTranslations(document.body);
-      });
-      menu.appendChild(opt);
-    }
-
-    btn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      const open = menu.classList.contains("hidden");
-      menu.classList.toggle("hidden", !open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-
-    document.addEventListener("click", function () {
-      if (!menu.classList.contains("hidden")) {
-        menu.classList.add("hidden");
-        btn.setAttribute("aria-expanded", "false");
-      }
-    });
-
-    wrap.appendChild(btn);
-    wrap.appendChild(menu);
-    actions.insertBefore(wrap, actions.firstChild);
-  }
-
-  const drawer = document.getElementById("mobile-nav-drawer");
-  if (drawer && !document.getElementById("mobile-lang-select")) {
-    const mobSel = document.createElement("select");
-    mobSel.id = "mobile-lang-select";
-    mobSel.className = "select-field mb-md";
-    mobSel.setAttribute("aria-label", "Select language");
-    for (let i = 0; i < langs.length; i++) {
-      const o = document.createElement("option");
-      o.value = langs[i].code;
-      o.textContent = langs[i].nativeName;
-      if (langs[i].code === currentCode) o.selected = true;
-      mobSel.appendChild(o);
-    }
-    mobSel.addEventListener("change", function () {
-      saveLanguage(this.value);
-      const obj = getLanguageObject(this.value);
-      const lbl = document.getElementById("lang-current-label");
-      if (lbl) lbl.textContent = obj.nativeName;
-      applyTranslations(document.body);
-    });
-    drawer.appendChild(mobSel);
-  }
-
-  if (currentCode !== "en") {
+  if (currentCode !== "en" && typeof applyTranslations === "function") {
     applyTranslations(document.body);
   }
   if (typeof startI18nObserver === "function") {
@@ -250,59 +333,16 @@ function initLanguageSelector() {
 }
 
 function updateFloatingCompareBar() {
-  if (typeof getCompareList !== "function") return;
-  const list = getCompareList();
-  let bar = document.getElementById("floating-compare-bar");
-  const currentPage = window.location.pathname.split("/").pop();
-  if (currentPage === "compare.html" || currentPage === "finder.html" || currentPage === "index.html" || currentPage === "emergency.html" || currentPage === "login.html" || currentPage === "signup.html" || currentPage === "admin-login.html" || currentPage === "admin-dashboard.html") {
-    if (bar) bar.remove();
-    return;
-  }
-
-  if (list.length === 0) {
-    if (bar) bar.remove();
-    return;
-  }
-
-  if (!bar) {
-    bar = document.createElement("div");
-    bar.id = "floating-compare-bar";
-    bar.className = "compare-bar-float";
-    document.body.appendChild(bar);
-  }
-  bar.innerHTML =
-    '<span class="label-md tabular-nums">' + list.length + ' selected to compare</span>' +
-    '<a href="compare.html" class="btn btn-soft btn-sm" style="min-height:34px;padding:4px 14px;">Compare Now →</a>';
-}
-
-function initDataModeSelector() {
-  const actions = document.querySelector(".header-actions");
-  if (!actions || typeof getDataMode !== "function") return;
-  const mode = getDataMode();
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.id = "data-mode-btn";
-  btn.className = "btn btn-outline btn-sm";
-  btn.style.minHeight = "36px";
-  btn.style.padding = "4px 12px";
-  btn.style.fontSize = "12px";
-  btn.title = "Switch between live Google Places API and Demonstration Data";
-  btn.textContent = mode === "demo" ? "Mode: Demo Data" : "Mode: Live Places";
-  btn.addEventListener("click", function () {
-    const next = getDataMode() === "demo" ? "real" : "demo";
-    setDataMode(next);
-    btn.textContent = next === "demo" ? "Mode: Demo Data" : "Mode: Live Places";
-    window.dispatchEvent(new CustomEvent("caresphere:modechange", { detail: next }));
-  });
-  actions.insertBefore(btn, actions.firstChild);
+  const bar = document.getElementById("floating-compare-bar");
+  if (bar) bar.remove();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+  applyUserPreferences();
   initMobileMenu();
   initCitySelector();
   initGlobalNavigation();
-  initLanguageSelector();
-  initDataModeSelector();
-  initDemoAuthHeader();
+  initProfileDropdown();
+  initSavedLanguageOnLoad();
   updateFloatingCompareBar();
 });

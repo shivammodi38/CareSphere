@@ -35,11 +35,11 @@
           </div>
 
           <nav aria-label="Primary navigation" class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
             <a href="search.html?type=doctors" class="nav-link">Find Doctors</a>
             <a href="search.html?type=hospitals" class="nav-link">Hospitals</a>
-            <a href="finder.html" class="nav-link active" aria-current="page">Care Finder</a>
-            <a href="compare.html" class="nav-link">Compare Care</a>
-            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+            <a href="finder.html" class="nav-link active">Find Care</a>
+            <a href="compare.html" class="nav-link">Compare</a>
           </nav>
 
           <div class="header-actions">
@@ -58,7 +58,6 @@
           <a href="search.html?type=hospitals" class="mobile-nav-link">Hospitals</a>
           <a href="finder.html" class="mobile-nav-link active">Personalized Care Finder</a>
           <a href="compare.html" class="mobile-nav-link">Healthcare Comparison</a>
-          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
         </div>
       </div>
     </header>
@@ -96,7 +95,6 @@
                     <option value="hospitals">Hospitals</option>
                     <option value="doctors">Doctors &amp; Clinics</option>
                     <option value="diagnostics">Diagnostic Centres</option>
-                    <option value="stores">Medical Stores</option>
                   </select>
                 </label>
 
@@ -315,7 +313,6 @@
           </div>
           <div class="footer-col">
             <h3 class="label-lg">Trust &amp; Access</h3>
-            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
             <a href="login.html" class="footer-link">Patient Login</a>
             <a href="profile.html" class="footer-link">User Dashboard</a>
           </div>
@@ -795,11 +792,22 @@
         }
       }
 
+      function applyDefaultFinderDistance() {
+        const defDist = localStorage.getItem("caresphere_default_distance") || "all";
+        distSelect.value = (defDist === "all") ? "none" : defDist;
+        customWrap.classList.add("hidden");
+      }
+
       window.addEventListener("caresphere:citychange", function () {
         populateFinderLocalities();
         scoreAndFilterProviders();
       });
       window.addEventListener("caresphere:modechange", scoreAndFilterProviders);
+      window.addEventListener("caresphere:prefschange", function () {
+        applyDefaultFinderDistance();
+        scoreAndFilterProviders();
+      });
+      applyDefaultFinderDistance();
       populateFinderLocalities();
       scoreAndFilterProviders();
     });

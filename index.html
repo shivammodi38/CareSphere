@@ -37,11 +37,11 @@
           </div>
 
           <nav aria-label="Primary navigation" class="nav-links">
+            <a href="index.html" class="nav-link active">Home</a>
             <a href="search.html?type=doctors" class="nav-link">Find Doctors</a>
             <a href="search.html?type=hospitals" class="nav-link">Hospitals</a>
-            <a href="finder.html" class="nav-link">Care Finder</a>
-            <a href="compare.html" class="nav-link">Compare Care</a>
-            <a href="medicine-comparison.html" class="nav-link">Medicine Comparison</a>
+            <a href="finder.html" class="nav-link">Find Care</a>
+            <a href="compare.html" class="nav-link">Compare</a>
           </nav>
 
           <div class="header-actions">
@@ -68,7 +68,6 @@
           <a href="search.html?type=stores" class="mobile-nav-link">Medical Stores</a>
           <a href="finder.html" class="mobile-nav-link">Personalized Care Finder</a>
           <a href="compare.html" class="mobile-nav-link">Healthcare Comparison</a>
-          <a href="medicine-comparison.html" class="mobile-nav-link">Medicine Comparison</a>
           <div class="mobile-nav-auth">
             <a href="login.html" class="btn btn-outline" style="flex:1;">Log in</a>
             <a href="signup.html" class="btn btn-primary" style="flex:1;">Sign Up</a>
@@ -109,7 +108,7 @@
 
                 <div class="search-bar-input-wrap">
                   <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">search</span>
-                  <input id="hero-search-input" type="search" aria-label="Search doctors, hospitals, diagnostics, or medicines" placeholder="Search doctors, hospitals, tests, or medicines...">
+                  <input id="hero-search-input" type="search" aria-label="Search doctors, hospitals, or diagnostic centres" placeholder="Search doctors, hospitals, or diagnostic centres...">
                 </div>
 
                 <button type="submit" class="btn btn-primary">Search Care</button>
@@ -120,7 +119,7 @@
                 <button type="button" data-suggestion="General Physician" class="chip search-suggestion">General Physician</button>
                 <button type="button" data-suggestion="Cardiologist" class="chip search-suggestion">Cardiologist</button>
                 <button type="button" data-suggestion="CBC Blood Test" class="chip search-suggestion">CBC Blood Test</button>
-                <button type="button" data-suggestion="Metformin 500mg" class="chip search-suggestion">Metformin 500mg</button>
+                <button type="button" data-suggestion="Orthopaedics" class="chip search-suggestion">Orthopaedics</button>
               </div>
 
               <div class="flex-row mt-sm">
@@ -141,7 +140,7 @@
                 <div class="hero-photo-caption">
                   <div>
                     <p class="title-md">Clarity before every visit</p>
-                    <p class="body-sm">Check credentials, wait estimates, and local medicine prices.</p>
+                    <p class="body-sm">Check credentials, hospital services, and directions.</p>
                   </div>
                   <span class="badge badge-success" style="flex-shrink:0;">
                     <span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">verified</span>
@@ -163,7 +162,7 @@
             </div>
           </div>
 
-          <div class="grid-4">
+          <div class="grid-3">
             <a href="search.html?type=doctors" class="card card-hover flex-col" style="justify-content:space-between;">
               <div class="flex-between">
                 <span class="icon-circle" style="background:var(--soft-mint);color:var(--primary);">
@@ -173,7 +172,7 @@
               </div>
               <div>
                 <h3 class="title-lg">Find Doctors</h3>
-                <p class="body-sm mt-sm">Verified credentials, clinic timings, and fees.</p>
+                <p class="body-sm mt-sm">Credentials, clinic timings, and consultation details.</p>
               </div>
             </a>
 
@@ -186,7 +185,7 @@
               </div>
               <div>
                 <h3 class="title-lg">Hospitals</h3>
-                <p class="body-sm mt-sm">Departments, cleanliness, and wait estimates.</p>
+                <p class="body-sm mt-sm">Departments, facilities, and nearby emergency access.</p>
               </div>
             </a>
 
@@ -199,20 +198,7 @@
               </div>
               <div>
                 <h3 class="title-lg">Diagnostic Centres</h3>
-                <p class="body-sm mt-sm">Lab tests, sample prices, and home collection.</p>
-              </div>
-            </a>
-
-            <a href="search.html?type=stores" class="card card-hover flex-col" style="justify-content:space-between;">
-              <div class="flex-between">
-                <span class="icon-circle" style="background:rgba(243,195,178,0.55);color:var(--text-main);">
-                  <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
-                </span>
-                <span class="material-symbols-outlined" style="color:var(--text-muted);" aria-hidden="true">arrow_forward</span>
-              </div>
-              <div>
-                <h3 class="title-lg">Medical Stores</h3>
-                <p class="body-sm mt-sm">Local pharmacies, stock status, and price checks.</p>
+                <p class="body-sm mt-sm">Lab tests, sample prices, and pathology centres.</p>
               </div>
             </a>
           </div>
@@ -405,63 +391,6 @@
         </div>
       </section>
 
-      <section id="medicine-comparison" class="section-pad">
-        <div class="container">
-          <div class="card" style="padding:28px;">
-            <div class="grid-2" style="align-items:start;">
-              <div class="flex-col">
-                <span class="badge badge-success" style="align-self:flex-start;">Supporting Feature</span>
-                <h2 class="headline-lg">Compare local medicine prices</h2>
-                <p class="body-md">
-                  Check store-reported prices and availability across nearby pharmacies—always matching exact formulation, strength, and pack size.
-                </p>
-                <div class="alert-banner alert-warning" style="margin-bottom:0;">
-                  <strong>Medical Disclaimer:</strong> Prices and stock are simulated for demonstration and may change. Never alter prescribed medicines without consulting a qualified healthcare professional.
-                </div>
-                <a href="medicine-comparison.html" class="btn btn-primary" style="align-self:flex-start;">Open Medicine Comparison</a>
-              </div>
-
-              <div class="flex-col">
-                <div class="flex-between" style="padding-bottom:10px;border-bottom:1px solid var(--border-light);">
-                  <div>
-                    <h3 class="title-lg">Metformin 500mg</h3>
-                    <p class="body-sm">Tablet · Strip of 15 · Matching formulation only</p>
-                  </div>
-                  <span class="label-sm" style="color:var(--text-muted);">Pune · 3 local stores</span>
-                </div>
-
-                <div class="card-mint flex-between" style="padding:14px;">
-                  <div>
-                    <div class="flex-row" style="gap:6px;">
-                      <span class="title-md">Arogya Seva Medicals</span>
-                      <span class="badge badge-primary">Lowest Reported</span>
-                    </div>
-                    <p class="body-sm mt-sm">1.1 km · In Stock (Reported 2 hrs ago)</p>
-                  </div>
-                  <span class="headline-sm tabular-nums">₹28.50</span>
-                </div>
-
-                <div class="card flex-between" style="padding:14px;box-shadow:none;background:var(--surface);">
-                  <div>
-                    <span class="title-md">Kothrud Jan Aushadhi Kendra</span>
-                    <p class="body-sm mt-sm">1.8 km · In Stock (Reported 4 hrs ago)</p>
-                  </div>
-                  <span class="headline-sm tabular-nums">₹31.00</span>
-                </div>
-
-                <div class="card flex-between" style="padding:14px;box-shadow:none;background:var(--surface);">
-                  <div>
-                    <span class="title-md">Wellness Forever Pharmacy</span>
-                    <p class="body-sm mt-sm">2.2 km · Low Stock (Reported 6 hrs ago)</p>
-                  </div>
-                  <span class="headline-sm tabular-nums">₹34.00</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section id="trust" class="band-sky section-pad">
         <div class="container">
           <div class="section-header">
@@ -523,15 +452,6 @@
               </p>
             </details>
 
-            <details class="faq-item">
-              <summary>
-                <span>Can I compare different brands or strengths of a medicine?</span>
-                <span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span>
-              </summary>
-              <p class="body-md mt-md">
-                To keep comparisons safe and accurate, CareSphere only compares matching medicine formulations, strengths, dosage forms, and pack sizes across local stores.
-              </p>
-            </details>
           </div>
         </div>
       </section>
@@ -552,9 +472,9 @@
             <h3 class="label-lg">Discover</h3>
             <a href="search.html?type=doctors" class="footer-link">Find Doctors</a>
             <a href="search.html?type=hospitals" class="footer-link">Hospitals</a>
+            <a href="search.html?type=diagnostics" class="footer-link">Diagnostic Centres</a>
             <a href="finder.html" class="footer-link">Personalized Care Finder</a>
             <a href="compare.html" class="footer-link">Healthcare Comparison</a>
-            <a href="medicine-comparison.html" class="footer-link">Medicine Comparison</a>
           </div>
 
           <div class="footer-col">
@@ -586,10 +506,6 @@
       for (let i = 0; i < suggestions.length; i++) {
         suggestions[i].addEventListener("click", function () {
           const query = this.getAttribute("data-suggestion") || "";
-          if (query.toLowerCase().indexOf("metformin") !== -1) {
-            window.location.href = "medicine-comparison.html";
-            return;
-          }
           if (searchInput) {
             searchInput.value = query;
             searchInput.focus();
@@ -603,10 +519,6 @@
           e.preventDefault();
           const q = searchInput ? searchInput.value.trim() : "";
           const loc = locationSelect ? locationSelect.value : "all";
-          if (q.toLowerCase().indexOf("metformin") !== -1 || q.toLowerCase().indexOf("paracetamol") !== -1) {
-            window.location.href = "medicine-comparison.html?q=" + encodeURIComponent(q);
-            return;
-          }
           window.location.href = "search.html?q=" + encodeURIComponent(q) + "&loc=" + encodeURIComponent(loc);
         });
       }

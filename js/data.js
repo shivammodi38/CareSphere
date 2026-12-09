@@ -21860,14 +21860,12 @@ function setDataMode(mode) {
 function getCategoryDefaultImage(cat) {
   if (cat === "doctors") return "https://lh3.googleusercontent.com/aida/ALJJyrBzYao7FxtJYmgPAlveuW2RG-Ez_3ku3Apzu7k4hVHHhq6OO3nk34kFeBfUA7T37tguZ0Y-JquOjmRYj8XyI39qILlIsQI8St9_WLArf6qEUrwLU7AOVGHqkParrjJY4xNN_7R6AxFMJYucBaf09_4uekbI2jMkGVHCMZFqsaV-Ad-24ZEJ6xezL5KwmkvxILy5HJ3OQSHyceOwowQQk5_lHmmArDmXDDSKdEyrPLZDCCKXlBsgGS7f";
   if (cat === "hospitals") return "images/hero-care.png";
-  if (cat === "stores") return "https://lh3.googleusercontent.com/aida/ALJJyrCJPAqlifmAOrsJHwADrvp0fchHUBtW5Xfv7qExxaLRn4V1BVkXq_jDugqXRMMKjOxKIKIV3w6x4kN8dDuxPZL4KjGJU5OkwiQKvZ11D-i0ut6emoLC0lTjQrXqGu3nSesHWE_ThV1MjV-UIeAJE79D3U8M2JNDzRB1jv7MZxh9sW3A4WOw4iugfGwJWVP27hyk7r3Guioy2EUzdwByhq3AwF--XW7Qkuo3Njfulf0t1pp1Jora3zqA";
   return "https://lh3.googleusercontent.com/aida/ALJJyrDXUpCq9udKaric8taBdXINXv9HsuVIlDrI3Rf2eynpB7B-qmZwnGhShdHNsjNKCPU2KImo0a2xJO3stqpP7RPMaRN6-E7zYVW8VLTzTN8X5-lOSZvHyDQXRT61Qj94fPy4hWSwhY6z9z0f3ZMtunq7LE_oRkMNoz6myTIjNZtqDGgzruVzuY_l47oDsSqETRtcKaUbAGAfqQtCsi7t2f2ckVU4x7KDrAEtExstiIXEcbYoa3si6WB1";
 }
 
 function getDetailPageForCategory(cat, id) {
   if (cat === "doctors") return "doctor.html?id=" + encodeURIComponent(id);
   if (cat === "hospitals") return "hospital.html?id=" + encodeURIComponent(id);
-  if (cat === "stores") return "medical-store.html?id=" + encodeURIComponent(id);
   return "diagnostic.html?id=" + encodeURIComponent(id);
 }
 
@@ -21932,6 +21930,7 @@ function loadActiveCityProviders(callback) {
     .then(function (rows) {
       const normalized = [];
       for (let i = 0; i < rows.length; i++) {
+        if (rows[i].category === "stores") continue;
         normalized.push(normalizeRealRecord(rows[i], cityObj));
       }
       REAL_CITY_CACHE[cityObj.name] = normalized;
@@ -21947,6 +21946,7 @@ function getDemoProvidersForCity(cityObj) {
   const activeCity = cityObj.name.toLowerCase();
   const list = [];
   for (let i = 0; i < CARE_PROVIDERS.length; i++) {
+    if (CARE_PROVIDERS[i].category === "stores") continue;
     if (CARE_PROVIDERS[i].city.toLowerCase() === activeCity) {
       const copy = Object.assign({}, CARE_PROVIDERS[i]);
       copy.distanceKm = getProviderDistanceKm(copy, cityObj);

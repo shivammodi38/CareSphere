@@ -31,10 +31,9 @@ function getPlacePhotoUrl(photoName, maxWidth) {
 function getCategorySearchPhrase(category) {
   if (category === "hospitals") return "hospitals";
   if (category === "doctors") return "doctors and clinics";
-  if (category === "stores") return "medical stores and pharmacies";
   if (category === "diagnostics") return "diagnostic centres and pathology laboratories";
   if (category === "dental") return "dental clinics";
-  return "hospitals clinics pharmacies diagnostic centres";
+  return "hospitals clinics diagnostic centres";
 }
 
 function getStateAbbreviation(stateName) {
@@ -160,7 +159,6 @@ function searchIndiaLocations(query, callback) {
 function inferCategoryFromPlaceTypes(types, requestedCategory) {
   if (requestedCategory && requestedCategory !== "all") return requestedCategory;
   const t = (types || []).join(" ").toLowerCase();
-  if (t.indexOf("pharmacy") !== -1 || t.indexOf("drugstore") !== -1) return "stores";
   if (t.indexOf("hospital") !== -1) return "hospitals";
   if (t.indexOf("doctor") !== -1 || t.indexOf("dentist") !== -1 || t.indexOf("clinic") !== -1) return "doctors";
   return "diagnostics";
@@ -190,7 +188,6 @@ function mapGooglePlaceToProvider(place, requestedCategory, cityObj) {
   const catLabels = {
     doctors: "Doctor / Clinic",
     hospitals: "Hospital",
-    stores: "Medical Store / Pharmacy",
     diagnostics: "Diagnostic Centre / Lab"
   };
 
@@ -266,6 +263,11 @@ function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, may
 
   if (!hasGoogleApiKey()) {
     callback({ ok: false, reason: "no_key", message: "Google Maps API key is not configured in js/config.js.", providers: [], nextPageToken: null });
+    return;
+  }
+
+  if (category === "stores") {
+    callback({ ok: false, reason: "unsupported_category", message: "Category is not active.", providers: [], nextPageToken: null });
     return;
   }
 

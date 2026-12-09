@@ -38,9 +38,6 @@
           <button type="button" data-tab="doctors" class="dash-nav-btn">
             <span class="flex-row"><span class="material-symbols-outlined">stethoscope</span><span>Doctors</span></span>
           </button>
-          <button type="button" data-tab="stores" class="dash-nav-btn">
-            <span class="flex-row"><span class="material-symbols-outlined">local_pharmacy</span><span>Medical Stores</span></span>
-          </button>
           <button type="button" data-tab="diagnostics" class="dash-nav-btn">
             <span class="flex-row"><span class="material-symbols-outlined">biotech</span><span>Diagnostic Centres</span></span>
           </button>
@@ -58,9 +55,6 @@
           </button>
           <button type="button" data-tab="appointments" class="dash-nav-btn">
             <span class="flex-row"><span class="material-symbols-outlined">calendar_today</span><span>Appointments</span></span>
-          </button>
-          <button type="button" data-tab="medicines" class="dash-nav-btn">
-            <span class="flex-row"><span class="material-symbols-outlined">medication</span><span>Medicine Records</span></span>
           </button>
           <button type="button" data-tab="activity" class="dash-nav-btn">
             <span class="flex-row"><span class="material-symbols-outlined">history</span><span>Activity History</span></span>
@@ -120,7 +114,7 @@
             <article class="card">
               <span class="label-md" style="color:var(--text-muted);">Total healthcare listings</span>
               <p class="headline-lg tabular-nums mt-sm">186</p>
-              <span class="body-sm">Doctors, hospitals, labs &amp; stores</span>
+              <span class="body-sm">Doctors, hospitals &amp; diagnostic centres</span>
             </article>
             <article class="card-cream">
               <span class="label-md" style="color:var(--text-muted);">Credential verification requests</span>
@@ -251,19 +245,6 @@
           </div>
         </section>
 
-        <section id="tab-medicines" class="admin-panel hidden flex-col" style="gap:16px;">
-          <h1 class="headline-md">Medicine Records</h1>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Medicine</th><th>Active Ingredient</th><th>Pack Size</th><th>Store</th><th>Price</th><th>Availability</th></tr></thead>
-              <tbody>
-                <tr><td><strong>Metformin 500mg</strong></td><td>Metformin Hydrochloride</td><td>Strip of 15</td><td>Arogya Seva Medicals</td><td class="tabular-nums">₹28.50</td><td><span class="badge badge-success">In stock</span></td></tr>
-                <tr><td><strong>Dolo 650</strong></td><td>Paracetamol</td><td>Strip of 15</td><td>Kothrud Jan Aushadhi</td><td class="tabular-nums">₹30.00</td><td><span class="badge badge-success">In stock</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
         <section id="tab-users" class="admin-panel hidden flex-col" style="gap:16px;">
           <h1 class="headline-md">Registered Users</h1>
           <div class="table-wrap">
@@ -332,7 +313,7 @@
         <label class="form-group">
           <span class="form-label">Category</span>
           <select id="new-provider-cat" class="select-field">
-            <option>Doctor</option><option>Hospital</option><option>Medical Store</option><option>Diagnostic Centre</option>
+            <option>Doctor</option><option>Hospital</option><option>Diagnostic Centre</option>
           </select>
         </label>
         <label class="form-group"><span class="form-label">Pune Locality</span><input id="new-provider-loc" type="text" required placeholder="e.g. Kothrud, Pune" class="input-field"></label>
@@ -353,8 +334,7 @@
         { id: 1, name: "Dr. Ananya Deshmukh", cat: "Doctor", loc: "Kothrud, Pune", status: "Active" },
         { id: 2, name: "Sahyadri Community Hospital", cat: "Hospital", loc: "Kothrud, Pune", status: "Active" },
         { id: 3, name: "Dr. Rohan Kulkarni", cat: "Doctor", loc: "Erandwane, Pune", status: "Active" },
-        { id: 4, name: "Arogya Seva Medicals", cat: "Medical Store", loc: "Kothrud, Pune", status: "Active" },
-        { id: 5, name: "Sankalp Diagnostics", cat: "Diagnostic Centre", loc: "Kothrud, Pune", status: "Pending Review" }
+        { id: 4, name: "Sankalp Diagnostics", cat: "Diagnostic Centre", loc: "Kothrud, Pune", status: "Pending Review" }
       ];
 
       const verifications = [
@@ -389,10 +369,10 @@
         for (let j = 0; j < panels.length; j++) {
           panels[j].classList.add("hidden");
         }
-        const listingTabs = ["hospitals", "doctors", "stores", "diagnostics"];
+        const listingTabs = ["hospitals", "doctors", "diagnostics"];
         if (listingTabs.indexOf(tab) !== -1) {
           document.getElementById("tab-listings").classList.remove("hidden");
-          const titleMap = { hospitals: "Hospitals", doctors: "Doctors", stores: "Medical Stores", diagnostics: "Diagnostic Centres" };
+          const titleMap = { hospitals: "Hospitals", doctors: "Doctors", diagnostics: "Diagnostic Centres" };
           document.getElementById("listings-title").textContent = titleMap[tab] + " Management";
           renderListings(tab);
         } else {
@@ -418,7 +398,7 @@
       let currentListingTab = "hospitals";
       function renderListings(tab) {
         if (tab) currentListingTab = tab;
-        const catMap = { hospitals: "Hospital", doctors: "Doctor", stores: "Medical Store", diagnostics: "Diagnostic Centre" };
+        const catMap = { hospitals: "Hospital", doctors: "Doctor", diagnostics: "Diagnostic Centre" };
         const catFilter = catMap[currentListingTab] || "all";
         const q = document.getElementById("listing-search").value.toLowerCase();
         const st = document.getElementById("listing-status-filter").value;

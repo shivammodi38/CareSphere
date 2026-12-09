@@ -1,0 +1,646 @@
+{
+  "Adilabad": {
+    "slug": "adilabad",
+    "count": 1
+  },
+  "Ahilyanagar (Ahmednagar)": {
+    "slug": "ahilyanagar-ahmednagar",
+    "count": 70
+  },
+  "Ahmedabad": {
+    "slug": "ahmedabad",
+    "count": 81
+  },
+  "Ajmer": {
+    "slug": "ajmer",
+    "count": 56
+  },
+  "Akola": {
+    "slug": "akola",
+    "count": 78
+  },
+  "Alwar": {
+    "slug": "alwar",
+    "count": 70
+  },
+  "Ambala": {
+    "slug": "ambala",
+    "count": 74
+  },
+  "Amravati": {
+    "slug": "amravati",
+    "count": 99
+  },
+  "Amritsar": {
+    "slug": "amritsar",
+    "count": 80
+  },
+  "Anand": {
+    "slug": "anand",
+    "count": 65
+  },
+  "Anantnag": {
+    "slug": "anantnag",
+    "count": 44
+  },
+  "Arrah": {
+    "slug": "arrah",
+    "count": 10
+  },
+  "Asansol": {
+    "slug": "asansol",
+    "count": 54
+  },
+  "Aurangabad (Bihar)": {
+    "slug": "aurangabad-bihar",
+    "count": 14
+  },
+  "Baharampur": {
+    "slug": "baharampur",
+    "count": 30
+  },
+  "Balasore": {
+    "slug": "balasore",
+    "count": 60
+  },
+  "Baramulla": {
+    "slug": "baramulla",
+    "count": 40
+  },
+  "Bardhaman": {
+    "slug": "bardhaman",
+    "count": 71
+  },
+  "Baripada": {
+    "slug": "baripada",
+    "count": 27
+  },
+  "Bathinda": {
+    "slug": "bathinda",
+    "count": 62
+  },
+  "Begusarai": {
+    "slug": "begusarai",
+    "count": 47
+  },
+  "Belagavi": {
+    "slug": "belagavi",
+    "count": 1
+  },
+  "Berhampur": {
+    "slug": "berhampur",
+    "count": 73
+  },
+  "Bettiah": {
+    "slug": "bettiah",
+    "count": 7
+  },
+  "Bhagalpur": {
+    "slug": "bhagalpur",
+    "count": 43
+  },
+  "Bharatpur": {
+    "slug": "bharatpur",
+    "count": 59
+  },
+  "Bharuch": {
+    "slug": "bharuch",
+    "count": 72
+  },
+  "Bhavnagar": {
+    "slug": "bhavnagar",
+    "count": 70
+  },
+  "Bhilwara": {
+    "slug": "bhilwara",
+    "count": 57
+  },
+  "Bhubaneswar": {
+    "slug": "bhubaneswar",
+    "count": 93
+  },
+  "Bhuj": {
+    "slug": "bhuj",
+    "count": 66
+  },
+  "Bikaner": {
+    "slug": "bikaner",
+    "count": 62
+  },
+  "Bilaspur (HP)": {
+    "slug": "bilaspur-hp",
+    "count": 19
+  },
+  "Bokaro Steel City": {
+    "slug": "bokaro-steel-city",
+    "count": 45
+  },
+  "Buxar": {
+    "slug": "buxar",
+    "count": 8
+  },
+  "Chaibasa": {
+    "slug": "chaibasa",
+    "count": 5
+  },
+  "Chamba": {
+    "slug": "chamba",
+    "count": 21
+  },
+  "Chandigarh": {
+    "slug": "chandigarh",
+    "count": 76
+  },
+  "Chandrapur": {
+    "slug": "chandrapur",
+    "count": 65
+  },
+  "Chhapra": {
+    "slug": "chhapra",
+    "count": 53
+  },
+  "Chhatrapati Sambhajinagar": {
+    "slug": "chhatrapati-sambhajinagar",
+    "count": 79
+  },
+  "Cooch Behar": {
+    "slug": "cooch-behar",
+    "count": 23
+  },
+  "Cuttack": {
+    "slug": "cuttack",
+    "count": 72
+  },
+  "Daltonganj (Medininagar)": {
+    "slug": "daltonganj-medininagar",
+    "count": 48
+  },
+  "Daman": {
+    "slug": "daman",
+    "count": 51
+  },
+  "Darbhanga": {
+    "slug": "darbhanga",
+    "count": 30
+  },
+  "Delhi": {
+    "slug": "delhi",
+    "count": 120
+  },
+  "Deoghar": {
+    "slug": "deoghar",
+    "count": 70
+  },
+  "Dhanbad": {
+    "slug": "dhanbad",
+    "count": 79
+  },
+  "Dharamshala": {
+    "slug": "dharamshala",
+    "count": 64
+  },
+  "Dhule": {
+    "slug": "dhule",
+    "count": 38
+  },
+  "Diu": {
+    "slug": "diu",
+    "count": 43
+  },
+  "Dumka": {
+    "slug": "dumka",
+    "count": 26
+  },
+  "Durgapur": {
+    "slug": "durgapur",
+    "count": 36
+  },
+  "Faridabad": {
+    "slug": "faridabad",
+    "count": 78
+  },
+  "Firozpur": {
+    "slug": "firozpur",
+    "count": 72
+  },
+  "Gandhinagar": {
+    "slug": "gandhinagar",
+    "count": 77
+  },
+  "Gaya": {
+    "slug": "gaya",
+    "count": 55
+  },
+  "Ghaziabad": {
+    "slug": "ghaziabad",
+    "count": 8
+  },
+  "Giridih": {
+    "slug": "giridih",
+    "count": 35
+  },
+  "Gurugram": {
+    "slug": "gurugram",
+    "count": 120
+  },
+  "Hajipur": {
+    "slug": "hajipur",
+    "count": 32
+  },
+  "Hamirpur (HP)": {
+    "slug": "hamirpur-hp",
+    "count": 49
+  },
+  "Hazaribagh": {
+    "slug": "hazaribagh",
+    "count": 66
+  },
+  "Hisar": {
+    "slug": "hisar",
+    "count": 72
+  },
+  "Hoshiarpur": {
+    "slug": "hoshiarpur",
+    "count": 70
+  },
+  "Howrah": {
+    "slug": "howrah",
+    "count": 81
+  },
+  "Hyderabad": {
+    "slug": "hyderabad",
+    "count": 96
+  },
+  "Jaipur": {
+    "slug": "jaipur",
+    "count": 101
+  },
+  "Jaisalmer": {
+    "slug": "jaisalmer",
+    "count": 17
+  },
+  "Jalandhar": {
+    "slug": "jalandhar",
+    "count": 74
+  },
+  "Jalgaon": {
+    "slug": "jalgaon",
+    "count": 70
+  },
+  "Jalpaiguri": {
+    "slug": "jalpaiguri",
+    "count": 77
+  },
+  "Jammu": {
+    "slug": "jammu",
+    "count": 79
+  },
+  "Jamnagar": {
+    "slug": "jamnagar",
+    "count": 71
+  },
+  "Jamshedpur": {
+    "slug": "jamshedpur",
+    "count": 45
+  },
+  "Jehanabad": {
+    "slug": "jehanabad",
+    "count": 12
+  },
+  "Jodhpur": {
+    "slug": "jodhpur",
+    "count": 75
+  },
+  "Junagadh": {
+    "slug": "junagadh",
+    "count": 71
+  },
+  "Kargil": {
+    "slug": "kargil",
+    "count": 3
+  },
+  "Karnal": {
+    "slug": "karnal",
+    "count": 74
+  },
+  "Kathua": {
+    "slug": "kathua",
+    "count": 15
+  },
+  "Katihar": {
+    "slug": "katihar",
+    "count": 20
+  },
+  "Kharagpur": {
+    "slug": "kharagpur",
+    "count": 36
+  },
+  "Kishanganj": {
+    "slug": "kishanganj",
+    "count": 13
+  },
+  "Kolhapur": {
+    "slug": "kolhapur",
+    "count": 61
+  },
+  "Kolkata": {
+    "slug": "kolkata",
+    "count": 120
+  },
+  "Koraput": {
+    "slug": "koraput",
+    "count": 23
+  },
+  "Kota": {
+    "slug": "kota",
+    "count": 73
+  },
+  "Krishnanagar": {
+    "slug": "krishnanagar",
+    "count": 47
+  },
+  "Kullu": {
+    "slug": "kullu",
+    "count": 32
+  },
+  "Kurukshetra": {
+    "slug": "kurukshetra",
+    "count": 70
+  },
+  "Latur": {
+    "slug": "latur",
+    "count": 65
+  },
+  "Leh": {
+    "slug": "leh",
+    "count": 12
+  },
+  "Ludhiana": {
+    "slug": "ludhiana",
+    "count": 107
+  },
+  "Madhubani": {
+    "slug": "madhubani",
+    "count": 51
+  },
+  "Malda": {
+    "slug": "malda",
+    "count": 34
+  },
+  "Mandi": {
+    "slug": "mandi",
+    "count": 54
+  },
+  "Mapusa": {
+    "slug": "mapusa",
+    "count": 111
+  },
+  "Margao": {
+    "slug": "margao",
+    "count": 110
+  },
+  "Mehsana": {
+    "slug": "mehsana",
+    "count": 74
+  },
+  "Moga": {
+    "slug": "moga",
+    "count": 35
+  },
+  "Mohali": {
+    "slug": "mohali",
+    "count": 74
+  },
+  "Motihari": {
+    "slug": "motihari",
+    "count": 51
+  },
+  "Mumbai": {
+    "slug": "mumbai",
+    "count": 120
+  },
+  "Munger": {
+    "slug": "munger",
+    "count": 19
+  },
+  "Muzaffarpur": {
+    "slug": "muzaffarpur",
+    "count": 71
+  },
+  "Nadiad": {
+    "slug": "nadiad",
+    "count": 55
+  },
+  "Nagpur": {
+    "slug": "nagpur",
+    "count": 109
+  },
+  "Nahan": {
+    "slug": "nahan",
+    "count": 15
+  },
+  "Nalanda (Bihar Sharif)": {
+    "slug": "nalanda-bihar-sharif",
+    "count": 28
+  },
+  "Namchi": {
+    "slug": "namchi",
+    "count": 16
+  },
+  "Nanded": {
+    "slug": "nanded",
+    "count": 74
+  },
+  "Nashik": {
+    "slug": "nashik",
+    "count": 84
+  },
+  "Navsari": {
+    "slug": "navsari",
+    "count": 64
+  },
+  "Nawada": {
+    "slug": "nawada",
+    "count": 11
+  },
+  "Noida": {
+    "slug": "noida",
+    "count": 36
+  },
+  "Pali": {
+    "slug": "pali",
+    "count": 29
+  },
+  "Panaji": {
+    "slug": "panaji",
+    "count": 111
+  },
+  "Panchkula": {
+    "slug": "panchkula",
+    "count": 88
+  },
+  "Panipat": {
+    "slug": "panipat",
+    "count": 74
+  },
+  "Pathankot": {
+    "slug": "pathankot",
+    "count": 70
+  },
+  "Patiala": {
+    "slug": "patiala",
+    "count": 72
+  },
+  "Patna": {
+    "slug": "patna",
+    "count": 104
+  },
+  "Porbandar": {
+    "slug": "porbandar",
+    "count": 51
+  },
+  "Pune": {
+    "slug": "pune",
+    "count": 120
+  },
+  "Puri": {
+    "slug": "puri",
+    "count": 37
+  },
+  "Purnia": {
+    "slug": "purnia",
+    "count": 21
+  },
+  "Rajkot": {
+    "slug": "rajkot",
+    "count": 71
+  },
+  "Ranchi": {
+    "slug": "ranchi",
+    "count": 93
+  },
+  "Ratnagiri": {
+    "slug": "ratnagiri",
+    "count": 51
+  },
+  "Rohtak": {
+    "slug": "rohtak",
+    "count": 72
+  },
+  "Rourkela": {
+    "slug": "rourkela",
+    "count": 70
+  },
+  "Saharsa": {
+    "slug": "saharsa",
+    "count": 25
+  },
+  "Samastipur": {
+    "slug": "samastipur",
+    "count": 52
+  },
+  "Sambalpur": {
+    "slug": "sambalpur",
+    "count": 70
+  },
+  "Sangli": {
+    "slug": "sangli",
+    "count": 70
+  },
+  "Sasaram": {
+    "slug": "sasaram",
+    "count": 13
+  },
+  "Satara": {
+    "slug": "satara",
+    "count": 72
+  },
+  "Shimla": {
+    "slug": "shimla",
+    "count": 44
+  },
+  "Sikar": {
+    "slug": "sikar",
+    "count": 64
+  },
+  "Siliguri": {
+    "slug": "siliguri",
+    "count": 110
+  },
+  "Silvassa": {
+    "slug": "silvassa",
+    "count": 43
+  },
+  "Sirsa": {
+    "slug": "sirsa",
+    "count": 68
+  },
+  "Sitamarhi": {
+    "slug": "sitamarhi",
+    "count": 17
+  },
+  "Siwan": {
+    "slug": "siwan",
+    "count": 21
+  },
+  "Solan": {
+    "slug": "solan",
+    "count": 22
+  },
+  "Solapur": {
+    "slug": "solapur",
+    "count": 53
+  },
+  "Sonipat": {
+    "slug": "sonipat",
+    "count": 72
+  },
+  "Sri Ganganagar": {
+    "slug": "sri-ganganagar",
+    "count": 71
+  },
+  "Srinagar": {
+    "slug": "srinagar",
+    "count": 118
+  },
+  "Surat": {
+    "slug": "surat",
+    "count": 80
+  },
+  "Thane": {
+    "slug": "thane",
+    "count": 120
+  },
+  "Udaipur": {
+    "slug": "udaipur",
+    "count": 74
+  },
+  "Udhampur": {
+    "slug": "udhampur",
+    "count": 15
+  },
+  "Una": {
+    "slug": "una",
+    "count": 38
+  },
+  "Vadodara": {
+    "slug": "vadodara",
+    "count": 75
+  },
+  "Valsad": {
+    "slug": "valsad",
+    "count": 70
+  },
+  "Vasco da Gama": {
+    "slug": "vasco-da-gama",
+    "count": 58
+  },
+  "Wardha": {
+    "slug": "wardha",
+    "count": 67
+  },
+  "Yamunanagar": {
+    "slug": "yamunanagar",
+    "count": 42
+  }
+}

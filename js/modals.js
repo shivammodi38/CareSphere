@@ -802,3 +802,225 @@ function openLocationModal(onSelectCallback) {
 
   searchInput.focus();
 }
+
+
+function openSettingsModal() {
+  const overlay = createModalShell("reusable-settings-modal", "settings-modal-title");
+  const currentLang = typeof getSavedLanguage === "function" ? getSavedLanguage() : "en";
+  const currentTheme = localStorage.getItem("caresphere_theme") || "light";
+  const currentDist = localStorage.getItem("caresphere_default_distance") || "all";
+  const currentTextSize = localStorage.getItem("caresphere_text_size") || "normal";
+  const currentReducedMotion = localStorage.getItem("caresphere_reduced_motion") === "true";
+  const currentMode = typeof getDataMode === "function" ? getDataMode() : "real";
+  const langs = typeof getAvailableLanguages === "function" ? getAvailableLanguages() : [{ code: "en", nativeName: "English" }];
+
+  let langOpts = "";
+  for (let i = 0; i < langs.length; i++) {
+    langOpts += '<option value="' + langs[i].code + '"' + (langs[i].code === currentLang ? " selected" : "") + '>' + langs[i].nativeName + '</option>';
+  }
+
+  overlay.innerHTML =
+    '<div class="modal-box" style="max-width:540px;max-height:88vh;overflow-y:auto;">' +
+      '<div class="modal-header">' +
+        '<div class="flex-row" style="gap:10px;">' +
+          '<span class="icon-circle" style="width:36px;height:36px;background:var(--soft-mint);color:var(--primary);"><span class="material-symbols-outlined" style="font-size:20px;">settings</span></span>' +
+          '<h2 id="settings-modal-title" class="headline-sm">Settings</h2>' +
+        '</div>' +
+        '<button type="button" id="close-settings-modal" class="close-circle" aria-label="Close settings"><span class="material-symbols-outlined">close</span></button>' +
+      '</div>' +
+      '<div class="modal-body" style="gap:14px;">' +
+        '<div id="settings-status-banner" class="alert-banner alert-success hidden" style="margin-bottom:0;" role="status"></div>' +
+
+        '<section class="settings-section">' +
+          '<h3 class="title-md">General Preferences</h3>' +
+          '<label class="form-group"><span class="form-label">Language</span><select id="set-lang-select" class="select-field">' + langOpts + '</select></label>' +
+          '<label class="form-group"><span class="form-label">Appearance</span><select id="set-theme-select" class="select-field">' +
+            '<option value="light"' + (currentTheme === "light" ? " selected" : "") + '>Light</option>' +
+            '<option value="dark"' + (currentTheme === "dark" ? " selected" : "") + '>Dark</option>' +
+            '<option value="system"' + (currentTheme === "system" ? " selected" : "") + '>System</option>' +
+          '</select></label>' +
+          '<label class="form-group"><span class="form-label">Default Healthcare Search Distance</span><select id="set-dist-select" class="select-field">' +
+            '<option value="all"' + (currentDist === "all" ? " selected" : "") + '>Any distance</option>' +
+            '<option value="5"' + (currentDist === "5" ? " selected" : "") + '>Within 5 km</option>' +
+            '<option value="10"' + (currentDist === "10" ? " selected" : "") + '>Within 10 km</option>' +
+            '<option value="25"' + (currentDist === "25" ? " selected" : "") + '>Within 25 km</option>' +
+            '<option value="50"' + (currentDist === "50" ? " selected" : "") + '>Within 50 km</option>' +
+          '</select></label>' +
+        '</section>' +
+
+        '<section class="settings-section">' +
+          '<h3 class="title-md">Accessibility</h3>' +
+          '<label class="form-group"><span class="form-label">Text Size</span><select id="set-text-size" class="select-field">' +
+            '<option value="normal"' + (currentTextSize === "normal" ? " selected" : "") + '>Normal</option>' +
+            '<option value="large"' + (currentTextSize === "large" ? " selected" : "") + '>Large</option>' +
+            '<option value="xlarge"' + (currentTextSize === "xlarge" ? " selected" : "") + '>Extra Large</option>' +
+          '</select></label>' +
+          '<label class="check-row"><input id="set-reduced-motion" type="checkbox"' + (currentReducedMotion ? " checked" : "") + '><span>Reduced motion</span></label>' +
+        '</section>' +
+
+        '<section class="settings-section">' +
+          '<h3 class="title-md">Privacy and Permissions</h3>' +
+          '<div class="flex-between" style="gap:8px;flex-wrap:wrap;">' +
+            '<span id="set-geo-perm-status" class="body-sm">Location permission: Checking...</span>' +
+            '<button type="button" id="set-geo-perm-btn" class="btn btn-outline btn-sm">Check Location Access</button>' +
+          '</div>' +
+          '<div class="flex-row" style="gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" id="set-clear-recent-btn" class="btn btn-outline btn-sm">Clear Recent Locations</button>' +
+            '<button type="button" id="set-clear-history-btn" class="btn btn-outline btn-sm">Clear Search History</button>' +
+            '<button type="button" id="set-privacy-toggle" class="btn btn-ghost btn-sm" style="color:var(--primary);">Privacy Policy</button>' +
+          '</div>' +
+          '<div id="set-privacy-box" class="card-cream hidden" style="padding:12px;"><p class="body-sm">CareSphere stores only non-sensitive UI preferences (selected city, language, theme, and accessibility options) in your browser LocalStorage. Passwords and medical records are never stored in LocalStorage.</p></div>' +
+        '</section>' +
+
+        '<section class="settings-section">' +
+          '<h3 class="title-md">Advanced Settings</h3>' +
+          '<label class="form-group"><span class="form-label">Discovery Data Mode</span><select id="set-data-mode" class="select-field">' +
+            '<option value="real"' + (currentMode === "real" ? " selected" : "") + '>Live Places Mode</option>' +
+            '<option value="demo"' + (currentMode === "demo" ? " selected" : "") + '>Demo Mode</option>' +
+          '</select></label>' +
+          '<button type="button" id="set-reset-prefs-btn" class="btn btn-outline btn-sm" style="align-self:flex-start;">Reset Preferences</button>' +
+        '</section>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  attachEscapeClose(overlay);
+  if (typeof applyTranslations === "function") applyTranslations(overlay);
+
+  const banner = overlay.querySelector("#settings-status-banner");
+  function showSettingsNote(msg) {
+    banner.textContent = msg;
+    banner.classList.remove("hidden");
+  }
+
+  overlay.querySelector("#close-settings-modal").addEventListener("click", function () { overlay.remove(); });
+
+  overlay.querySelector("#set-lang-select").addEventListener("change", function () {
+    if (typeof saveLanguage === "function") saveLanguage(this.value);
+    if (typeof applyTranslations === "function") {
+      applyTranslations(document.body);
+      applyTranslations(overlay);
+    }
+    showSettingsNote("Language updated.");
+  });
+
+  overlay.querySelector("#set-theme-select").addEventListener("change", function () {
+    localStorage.setItem("caresphere_theme", this.value);
+    if (typeof applyUserPreferences === "function") applyUserPreferences();
+    showSettingsNote("Appearance updated.");
+  });
+
+  overlay.querySelector("#set-dist-select").addEventListener("change", function () {
+    localStorage.setItem("caresphere_default_distance", this.value);
+    window.dispatchEvent(new CustomEvent("caresphere:prefschange"));
+    showSettingsNote("Default search distance saved.");
+  });
+
+  overlay.querySelector("#set-text-size").addEventListener("change", function () {
+    localStorage.setItem("caresphere_text_size", this.value);
+    if (typeof applyUserPreferences === "function") applyUserPreferences();
+    showSettingsNote("Text size updated.");
+  });
+
+  overlay.querySelector("#set-reduced-motion").addEventListener("change", function () {
+    localStorage.setItem("caresphere_reduced_motion", this.checked ? "true" : "false");
+    if (typeof applyUserPreferences === "function") applyUserPreferences();
+    showSettingsNote("Motion preference updated.");
+  });
+
+  const permStatus = overlay.querySelector("#set-geo-perm-status");
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: "geolocation" }).then(function (res) {
+      permStatus.textContent = "Location permission: " + res.state;
+    }).catch(function () {
+      permStatus.textContent = "Location permission: Managed by browser";
+    });
+  } else {
+    permStatus.textContent = "Location permission: Managed by browser";
+  }
+
+  overlay.querySelector("#set-geo-perm-btn").addEventListener("click", function () {
+    if (!navigator.geolocation) {
+      permStatus.textContent = "Location permission: Not supported";
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      function () { permStatus.textContent = "Location permission: granted"; },
+      function () { permStatus.textContent = "Location permission: denied"; },
+      { timeout: 6000 }
+    );
+  });
+
+  overlay.querySelector("#set-clear-recent-btn").addEventListener("click", function () {
+    localStorage.removeItem("caresphere_recent_cities");
+    showSettingsNote("Recent locations cleared.");
+  });
+
+  overlay.querySelector("#set-clear-history-btn").addEventListener("click", function () {
+    localStorage.removeItem("caresphere_search_history");
+    try {
+      const keys = Object.keys(sessionStorage);
+      for (let i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf("caresphere_gp_") === 0) sessionStorage.removeItem(keys[i]);
+      }
+    } catch (e) {
+
+    }
+    showSettingsNote("Search history cleared.");
+  });
+
+  overlay.querySelector("#set-privacy-toggle").addEventListener("click", function () {
+    overlay.querySelector("#set-privacy-box").classList.toggle("hidden");
+  });
+
+  overlay.querySelector("#set-data-mode").addEventListener("change", function () {
+    if (typeof setDataMode === "function") setDataMode(this.value);
+    window.dispatchEvent(new CustomEvent("caresphere:modechange", { detail: this.value }));
+    showSettingsNote(this.value === "demo" ? "Switched to Demo Mode." : "Switched to Live Places Mode.");
+  });
+
+  overlay.querySelector("#set-reset-prefs-btn").addEventListener("click", function () {
+    localStorage.removeItem("caresphere_theme");
+    localStorage.removeItem("caresphere_text_size");
+    localStorage.removeItem("caresphere_reduced_motion");
+    localStorage.removeItem("caresphere_default_distance");
+    if (typeof saveLanguage === "function") saveLanguage("en");
+    if (typeof setDataMode === "function") setDataMode("real");
+    if (typeof applyUserPreferences === "function") applyUserPreferences();
+    if (typeof applyTranslations === "function") applyTranslations(document.body);
+    window.dispatchEvent(new CustomEvent("caresphere:modechange", { detail: "real" }));
+    overlay.remove();
+    openSettingsModal();
+  });
+}
+
+function openHelpSupportModal() {
+  const overlay = createModalShell("reusable-help-modal", "help-modal-title");
+  overlay.innerHTML =
+    '<div class="modal-box" style="max-width:460px;">' +
+      '<div class="modal-header">' +
+        '<div class="flex-row" style="gap:10px;">' +
+          '<span class="icon-circle" style="width:36px;height:36px;background:var(--soft-mint);color:var(--primary);"><span class="material-symbols-outlined" style="font-size:20px;">help</span></span>' +
+          '<h2 id="help-modal-title" class="headline-sm">Help &amp; Support</h2>' +
+        '</div>' +
+        '<button type="button" id="close-help-modal" class="close-circle" aria-label="Close help"><span class="material-symbols-outlined">close</span></button>' +
+      '</div>' +
+      '<div class="modal-body" style="gap:12px;">' +
+        '<p class="body-sm">Need immediate medical assistance? Call India Emergency Services on <strong>112</strong> or visit the Emergency page.</p>' +
+        '<div class="flex-col" style="gap:8px;">' +
+          '<a href="emergency.html" class="btn btn-outline btn-sm">Open Emergency Care Guidance (112)</a>' +
+          '<a href="index.html#faq" class="btn btn-outline btn-sm">Frequently Asked Questions</a>' +
+          '<button type="button" id="help-report-btn" class="btn btn-soft btn-sm">Report a Concern</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  attachEscapeClose(overlay);
+  if (typeof applyTranslations === "function") applyTranslations(overlay);
+  overlay.querySelector("#close-help-modal").addEventListener("click", function () { overlay.remove(); });
+  overlay.querySelector("#help-report-btn").addEventListener("click", function () {
+    overlay.remove();
+    if (typeof openReportModal === "function") openReportModal("CareSphere Platform");
+  });
+}
