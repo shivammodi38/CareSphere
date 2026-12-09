@@ -545,30 +545,68 @@ button {
 .hero-section {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(253, 232, 211, 0.7) 0%, var(--surface) 50%, rgba(218, 235, 227, 0.6) 100%);
+  background-color: var(--surface);
+  background-image: url("../images/hero-consultation.png");
+  background-size: cover;
+  background-position: right 22%;
+  background-repeat: no-repeat;
   border-bottom: 1px solid var(--border-light);
 }
 
-.hero-shape-top {
+.hero-section::before {
+  content: "";
   position: absolute;
-  top: -90px;
-  right: -90px;
-  width: 360px;
-  height: 360px;
-  border-radius: var(--radius-full);
-  background-color: rgba(218, 235, 227, 0.5);
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(250, 249, 246, 0.98) 0%,
+    rgba(250, 249, 246, 0.94) 38%,
+    rgba(250, 249, 246, 0.78) 54%,
+    rgba(250, 249, 246, 0.16) 76%,
+    rgba(250, 249, 246, 0) 100%
+  );
   pointer-events: none;
+  z-index: 0;
 }
 
-.hero-shape-bottom {
-  position: absolute;
-  bottom: -90px;
-  left: -90px;
-  width: 300px;
-  height: 300px;
-  border-radius: var(--radius-full);
-  background-color: rgba(253, 232, 211, 0.6);
-  pointer-events: none;
+html[data-theme="dark"] .hero-section::before {
+  background: linear-gradient(
+    90deg,
+    rgba(20, 26, 23, 0.98) 0%,
+    rgba(20, 26, 23, 0.94) 38%,
+    rgba(20, 26, 23, 0.80) 55%,
+    rgba(20, 26, 23, 0.28) 78%,
+    rgba(20, 26, 23, 0.12) 100%
+  );
+}
+
+.hero-section > .container {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .hero-section {
+    background-position: 72% center;
+  }
+
+  .hero-section::before {
+    background: linear-gradient(
+      90deg,
+      rgba(250, 249, 246, 0.96) 0%,
+      rgba(250, 249, 246, 0.88) 60%,
+      rgba(250, 249, 246, 0.52) 100%
+    );
+  }
+
+  html[data-theme="dark"] .hero-section::before {
+    background: linear-gradient(
+      90deg,
+      rgba(20, 26, 23, 0.96) 0%,
+      rgba(20, 26, 23, 0.88) 60%,
+      rgba(20, 26, 23, 0.55) 100%
+    );
+  }
 }
 
 .hero-grid {
