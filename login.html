@@ -114,11 +114,6 @@
           <button type="submit" class="btn btn-primary btn-rect btn-full">Sign in</button>
         </form>
 
-        <button type="button" id="try-demo-btn" class="btn btn-outline btn-rect btn-full mt-md demo-account-btn">
-          <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">person</span>
-          <span>Try demo account</span>
-        </button>
-
         <div id="dashboard-cta" class="hidden mt-md">
           <a href="index.html" class="btn btn-soft btn-rect btn-full">Go to Homepage →</a>
         </div>
@@ -180,10 +175,8 @@
       const pwErr = document.getElementById("pw-err");
       const alertBox = document.getElementById("login-alert");
       const dashCta = document.getElementById("dashboard-cta");
-      const demoBtn = document.getElementById("try-demo-btn");
       const resetBox = document.getElementById("reset-pw-box");
       const resetForm = document.getElementById("reset-pw-form");
-      const DEMO_EMAIL = "aarav.kulkarni@example.in";
 
       function getSafeRedirect() {
         const params = new URLSearchParams(window.location.search);
@@ -200,7 +193,6 @@
           token_type: "bearer"
         });
         form.classList.add("hidden");
-        demoBtn.classList.add("hidden");
         resetBox.classList.remove("hidden");
       }
 
@@ -241,13 +233,6 @@
         dashCta.classList.add("hidden");
       }
 
-      demoBtn.addEventListener("click", function () {
-        emailErr.classList.add("hidden");
-        pwErr.classList.add("hidden");
-        emailInput.value = DEMO_EMAIL;
-        showSuccess("Signed into the demonstration account as Aarav Kulkarni.", "Aarav Kulkarni", DEMO_EMAIL, "");
-      });
-
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         const email = emailInput.value.trim().toLowerCase();
@@ -274,7 +259,7 @@
         }
 
         if (!hasSupabaseConfig()) {
-          showError('Supabase is not configured yet in js/config.js. Use "Try demo account" for demonstration mode.');
+          showError("Supabase is not configured yet in js/config.js.");
           return;
         }
 

@@ -537,33 +537,76 @@
         }
       }
 
-      if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbAdminFetchPractitioners === "function") {
+      if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig()) {
         const sbUser = typeof sbGetCurrentUser === "function" ? sbGetCurrentUser() : null;
-        if (sbUser) {
-          sbGetProfile(sbUser.id).then(function (pRes) {
-            if (pRes.ok && pRes.profile && pRes.profile.role === "admin") {
-              sbAdminFetchPractitioners().then(function (prRes) {
-                if (prRes.ok && Array.isArray(prRes.data) && prRes.data.length > 0) {
-                  verifications.length = 0;
-                  for (let i = 0; i < prRes.data.length; i++) {
-                    const pr = prRes.data[i];
-                    const uiStatus = pr.verification_status === "verified" ? "Verified Credentials" : (pr.verification_status === "pending" ? "Verification Pending" : "Not Verified");
-                    verifications.push({
-                      sbId: pr.id,
-                      name: pr.full_name,
-                      qual: pr.qualifications || "Information unavailable",
-                      reg: pr.registration_number || "Information unavailable",
-                      src: pr.verification_source || pr.registering_authority || "Information unavailable",
-                      date: pr.verified_at ? pr.verified_at.slice(0, 10) : "Pending",
-                      status: uiStatus
-                    });
-                  }
-                  renderVerifications();
-                }
-              });
-            }
-          });
+        if (!sbUser) {
+          window.location.href = "admin-login.html";
+          return;
         }
+        sbGetProfile(sbUser.id).then(function (pRes) {
+          if (!pRes.ok || !pRes.profile || pRes.profile.role !== "admin") {
+            if (typeof sbSignOut === "function") sbSignOut();
+            window.location.href = "admin-login.html";
+            return;
+          }
+          if (typeof sbAdminFetchPractitioners === "function") {
+            sbAdminFetchPractitioners().then(function (prRes) {
+              if (prRes.ok && Array.isArray(prRes.data)) {
+                verifications.length = 0;
+                for (let i = 0; i < prRes.data.length; i++) {
+                  const pr = prRes.data[i];
+                  const uiStatus = pr.verification_status === "verified" ? "Verified Credentials" : (pr.verification_status === "pending" ? "Verification Pending" : "Not Verified");
+                  verifications.push({
+                    sbId: pr.id,
+                    name: pr.full_name,
+                    qual: pr.qualifications || "Information unavailable",
+                    reg: pr.registration_number || "Information unavailable",
+                    src: pr.verification_source || pr.registering_authority || "Information unavailable",
+                    date: pr.verified_at ? pr.verified_at.slice(0, 10) : "Pending",
+                    status: uiStatus
+                  });
+                }
+                renderVerifications();
+              }
+            });
+          }
+          if (typeof sbAdminFetchTable === "function") {
+            sbAdminFetchTable("caresphere_reviews", "created_at.desc").then(function (rvRes) {
+              if (rvRes.ok && Array.isArray(rvRes.data)) {
+                reviews.length = 0;
+                for (let i = 0; i < rvRes.data.length; i++) {
+                  const rv = rvRes.data[i];
+                  reviews.push({
+                    sbId: rv.id,
+                    provider: rv.provider_name + " (" + rv.author_name + ")",
+                    rating: rv.overall_rating + ".0 ★",
+                    text: rv.review_text,
+                    status: rv.status
+                  });
+                }
+                renderAdminReviews();
+              }
+            });
+            sbAdminFetchTable("reported_concerns", "created_at.desc").then(function (rpRes) {
+              if (rpRes.ok && Array.isArray(rpRes.data)) {
+                reports.length = 0;
+                for (let i = 0; i < rpRes.data.length; i++) {
+                  const rp = rpRes.data[i];
+                  reports.push({
+                    sbId: rp.id,
+                    id: String(rp.id).slice(0, 8),
+                    provider: rp.provider_name,
+                    cat: rp.issue_type,
+                    date: rp.created_at ? rp.created_at.slice(0, 10) : "",
+                    status: rp.status,
+                    info: rp.details
+                  });
+                }
+                renderReports();
+              }
+            });
+          }
+        });
       }
 
       function renderReports() {
@@ -588,9 +631,18 @@
             const item = reports[Number(this.getAttribute("data-rep-idx"))];
             openDrawer("Report " + item.id,
               "<p><strong>Provider:</strong> " + item.provider + "</p><p><strong>Details:</strong> " + item.info + "</p>",
-              ["Pending Review", "Under Review", "Resolved — Listing Updated", "Closed"],
+              ["Open", "Under Review", "Resolved", "Dismissed"],
               item.status,
-              function (newStatus) { item.status = newStatus; renderReports(); }
+              function (newStatus) {
+                item.status = newStatus;
+                if (item.sbId && typeof sbAdminPatchRow === "function") {
+                  sbAdminPatchRow("reported_concerns", item.sbId, { status: newStatus });
+                  if (typeof sbAdminLogActivity === "function") {
+                    sbAdminLogActivity("update_report", "reported_concerns", item.sbId, newStatus);
+                  }
+                }
+                renderReports();
+              }
             );
           });
         }
@@ -619,14 +671,28 @@
         const appBtns = container.querySelectorAll("[data-app-idx]");
         for (let i = 0; i < appBtns.length; i++) {
           appBtns[i].addEventListener("click", function () {
-            reviews[Number(this.getAttribute("data-app-idx"))].status = "Approved";
+            const rv = reviews[Number(this.getAttribute("data-app-idx"))];
+            rv.status = "published";
+            if (rv.sbId && typeof sbAdminPatchRow === "function") {
+              sbAdminPatchRow("caresphere_reviews", rv.sbId, { status: "published" });
+              if (typeof sbAdminLogActivity === "function") {
+                sbAdminLogActivity("approve_review", "caresphere_reviews", rv.sbId, rv.provider);
+              }
+            }
             renderAdminReviews();
           });
         }
         const hideBtns = container.querySelectorAll("[data-hide-idx]");
         for (let i = 0; i < hideBtns.length; i++) {
           hideBtns[i].addEventListener("click", function () {
-            reviews[Number(this.getAttribute("data-hide-idx"))].status = "Hidden";
+            const rv = reviews[Number(this.getAttribute("data-hide-idx"))];
+            rv.status = "hidden";
+            if (rv.sbId && typeof sbAdminPatchRow === "function") {
+              sbAdminPatchRow("caresphere_reviews", rv.sbId, { status: "hidden" });
+              if (typeof sbAdminLogActivity === "function") {
+                sbAdminLogActivity("hide_review", "caresphere_reviews", rv.sbId, rv.provider);
+              }
+            }
             renderAdminReviews();
           });
         }

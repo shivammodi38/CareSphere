@@ -213,8 +213,11 @@
     </div>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/modals.js"></script>
   <script src="js/i18n.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -247,6 +250,137 @@
       }
 
       if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
+      function renderSupabaseUserDash(sbUser) {
+        Promise.all([
+          typeof sbFetchAppointments === "function" ? sbFetchAppointments(sbUser.id) : Promise.resolve({ ok: false }),
+          typeof sbFetchSavedProviders === "function" ? sbFetchSavedProviders(sbUser.id) : Promise.resolve({ ok: false }),
+          typeof sbFetchUserReviews === "function" ? sbFetchUserReviews(sbUser.id) : Promise.resolve({ ok: false }),
+          typeof sbFetchUserReports === "function" ? sbFetchUserReports(sbUser.id) : Promise.resolve({ ok: false })
+        ]).then(function (allRes) {
+          const appts = (allRes[0].ok && Array.isArray(allRes[0].data)) ? allRes[0].data : [];
+          const saved = (allRes[1].ok && Array.isArray(allRes[1].data)) ? allRes[1].data : [];
+          const reviews = (allRes[2].ok && Array.isArray(allRes[2].data)) ? allRes[2].data : [];
+          const reports = (allRes[3].ok && Array.isArray(allRes[3].data)) ? allRes[3].data : [];
+
+          document.getElementById("stat-appts").textContent = appts.length;
+          document.getElementById("stat-reviews").textContent = reviews.length;
+          document.getElementById("stat-saved").textContent = saved.length;
+
+          const upBox = document.getElementById("overview-upcoming");
+          if (appts.length > 0) {
+            upBox.innerHTML =
+              '<p class="title-md">' + escapeHtmlText(appts[0].provider_name) + '</p>' +
+              '<p class="body-sm">' + escapeHtmlText(appts[0].status) + '</p>' +
+              '<p class="label-md mt-sm" style="color:var(--primary);">' + escapeHtmlText(appts[0].preferred_date + " · " + appts[0].preferred_slot) + '</p>';
+          } else {
+            upBox.innerHTML = '<p class="body-sm">No appointment requests yet.</p>';
+          }
+
+          const apptList = document.getElementById("appt-list");
+          apptList.innerHTML = "";
+          if (appts.length === 0) {
+            apptList.innerHTML = '<div class="card-cream">No appointment requests yet.</div>';
+          } else {
+            for (let i = 0; i < appts.length; i++) {
+              const a = appts[i];
+              const card = document.createElement("article");
+              card.className = "card flex-between";
+              card.innerHTML =
+                '<div>' +
+                  '<div class="flex-row"><h3 class="title-md">' + escapeHtmlText(a.provider_name) + '</h3><span class="badge badge-success">' + escapeHtmlText(a.status) + '</span></div>' +
+                  '<p class="body-sm mt-sm">' + escapeHtmlText(a.preferred_date + " · " + a.preferred_slot) + '</p>' +
+                '</div>';
+              apptList.appendChild(card);
+            }
+          }
+
+          const savedList = document.getElementById("saved-list");
+          savedList.innerHTML = "";
+          if (saved.length === 0) {
+            savedList.innerHTML = '<div class="card-cream">No saved providers yet.</div>';
+          } else {
+            for (let i = 0; i < saved.length; i++) {
+              const s = saved[i];
+              const detailLink = (s.provider_category === "hospitals" ? "hospital.html" : (s.provider_category === "diagnostics" ? "diagnostic.html" : "doctor.html")) + "?id=" + encodeURIComponent(s.place_id);
+              const card = document.createElement("article");
+              card.className = "card flex-between";
+              card.innerHTML =
+                '<div><h3 class="title-md">' + escapeHtmlText(s.provider_name) + '</h3><p class="body-sm">' + escapeHtmlText(s.locality || s.city || "") + '</p></div>' +
+                '<div class="flex-row">' +
+                  '<a href="' + detailLink + '" class="btn btn-primary btn-sm">View Profile</a>' +
+                  '<button type="button" data-unsave-pid="' + escapeHtmlText(s.place_id) + '" class="btn btn-outline btn-sm sb-unsave-btn">Remove</button>' +
+                '</div>';
+              savedList.appendChild(card);
+            }
+            const unsaveBtns = savedList.querySelectorAll(".sb-unsave-btn");
+            for (let i = 0; i < unsaveBtns.length; i++) {
+              unsaveBtns[i].addEventListener("click", function () {
+                const pid = this.getAttribute("data-unsave-pid");
+                if (typeof sbRemoveSavedProvider === "function") {
+                  sbRemoveSavedProvider(sbUser.id, pid).then(function () { renderSupabaseUserDash(sbUser); });
+                }
+              });
+            }
+          }
+
+          const revList = document.getElementById("reviews-list");
+          revList.innerHTML = "";
+          if (reviews.length === 0) {
+            revList.innerHTML = '<div class="card-cream">You have not submitted any reviews yet.</div>';
+          } else {
+            for (let i = 0; i < reviews.length; i++) {
+              const r = reviews[i];
+              const card = document.createElement("article");
+              card.className = "card flex-col";
+              card.innerHTML =
+                '<div class="flex-between"><h3 class="title-md">' + escapeHtmlText(r.provider_name) + '</h3><span class="badge ' + (r.status === "published" ? "badge-success" : "badge-warning") + '">' + escapeHtmlText(r.status) + ' · ' + r.overall_rating + ' ★</span></div>' +
+                '<p class="body-md">"' + escapeHtmlText(r.review_text) + '"</p>' +
+                '<div class="flex-row pt-md border-top" style="gap:8px;">' +
+                  '<button type="button" data-edit-my-rev="' + r.id + '" class="btn btn-outline btn-sm sb-edit-rev-btn">Edit</button>' +
+                  '<button type="button" data-del-my-rev="' + r.id + '" class="btn btn-ghost btn-sm sb-del-rev-btn" style="color:var(--error);">Delete</button>' +
+                '</div>';
+              revList.appendChild(card);
+            }
+            const eBtns = revList.querySelectorAll(".sb-edit-rev-btn");
+            for (let i = 0; i < eBtns.length; i++) {
+              eBtns[i].addEventListener("click", function () {
+                const rid = this.getAttribute("data-edit-my-rev");
+                const target = reviews.filter(function (x) { return x.id === rid; })[0];
+                if (target && typeof openEditReviewModal === "function") {
+                  openEditReviewModal(target, function () { renderSupabaseUserDash(sbUser); });
+                }
+              });
+            }
+            const dBtns = revList.querySelectorAll(".sb-del-rev-btn");
+            for (let i = 0; i < dBtns.length; i++) {
+              dBtns[i].addEventListener("click", function () {
+                const rid = this.getAttribute("data-del-my-rev");
+                if (typeof sbDeleteReview === "function") {
+                  sbDeleteReview(rid).then(function () { renderSupabaseUserDash(sbUser); });
+                }
+              });
+            }
+          }
+
+          const repList = document.getElementById("reports-list");
+          repList.innerHTML = "";
+          if (reports.length === 0) {
+            repList.innerHTML = '<div class="card-cream">No submitted concerns yet.</div>';
+          } else {
+            for (let i = 0; i < reports.length; i++) {
+              const rp = reports[i];
+              const card = document.createElement("article");
+              card.className = "card flex-col";
+              card.innerHTML =
+                '<div class="flex-between"><div><span class="label-sm" style="color:var(--text-muted);">' + escapeHtmlText(rp.issue_type) + '</span><h3 class="title-md">' + escapeHtmlText(rp.provider_name) + '</h3></div><span class="badge badge-info">' + escapeHtmlText(rp.status) + '</span></div>' +
+                '<p class="body-sm">' + escapeHtmlText(rp.details) + '</p>';
+              repList.appendChild(card);
+            }
+          }
+        });
+      }
+
+      if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
         const sbUser = sbGetCurrentUser();
         if (!sbUser) {
           window.location.href = "login.html?redirect=profile.html";
@@ -266,15 +400,24 @@
             }
           }
         });
+        renderSupabaseUserDash(sbUser);
+      } else {
+        const savedCity = getSavedCityObject();
+        document.getElementById("user-top-city").textContent = savedCity.name + ", " + savedCity.code;
+        document.getElementById("prof-city").value = savedCity.name + ", " + savedCity.state;
+        const session = getDemoSession();
+        if (session && session.name) {
+          document.getElementById("user-top-name").textContent = session.name;
+          document.getElementById("welcome-heading").textContent = "Welcome back, " + session.name.split(" ")[0];
+          document.getElementById("prof-name").value = session.name;
+          if (session.email) document.getElementById("prof-email").value = session.email;
+          if (session.city) {
+            document.getElementById("user-top-city").textContent = session.city;
+            document.getElementById("prof-city").value = session.city;
+          }
+        }
+        renderUserDashData();
       }
-
-      const savedCity = getSavedCityObject();
-      document.getElementById("user-top-city").textContent = savedCity.name + ", " + savedCity.code;
-      document.getElementById("prof-city").value = savedCity.name + ", " + savedCity.state;
-
-      const session = getDemoSession();
-      if (session && session.name) {
-        document.getElementById("user-top-name").textContent = session.name;
         document.getElementById("welcome-heading").textContent = "Welcome back, " + session.name.split(" ")[0];
         document.getElementById("prof-name").value = session.name;
         if (session.email) document.getElementById("prof-email").value = session.email;
@@ -425,8 +568,6 @@
         localStorage.clear();
         window.location.href = "index.html";
       });
-
-      renderUserDashData();
     });
   </script>
 </body>

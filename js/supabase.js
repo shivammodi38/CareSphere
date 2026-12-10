@@ -322,6 +322,112 @@ function sbAdminFetchAuditLogs() {
   });
 }
 
+function sbUpdateReview(reviewId, fields) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/caresphere_reviews?id=eq." + encodeURIComponent(reviewId), {
+    method: "PATCH",
+    headers: headers,
+    body: JSON.stringify(fields)
+  });
+}
+
+function sbDeleteReview(reviewId) {
+  return sbRequest("/rest/v1/caresphere_reviews?id=eq." + encodeURIComponent(reviewId), {
+    method: "DELETE",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbFetchUserReviews(userId) {
+  return sbRequest("/rest/v1/caresphere_reviews?user_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc", {
+    method: "GET",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbFetchUserReports(userId) {
+  return sbRequest("/rest/v1/reported_concerns?user_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc", {
+    method: "GET",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbFetchDiagnosticPrices(placeId) {
+  return sbRequest("/rest/v1/diagnostic_test_prices?place_id=eq." + encodeURIComponent(placeId) + "&order=test_name.asc", {
+    method: "GET",
+    headers: sbHeaders(false)
+  });
+}
+
+function sbAdminCreatePractitioner(row) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/practitioners", {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify(row)
+  });
+}
+
+function sbAdminLogActivity(action, targetTable, targetId, details) {
+  const user = sbGetCurrentUser();
+  const headers = sbHeaders(true);
+  return sbRequest("/rest/v1/admin_activity_logs", {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify({
+      admin_id: user ? user.id : null,
+      action: action || "",
+      target_table: targetTable || "",
+      target_id: targetId || "",
+      details: details || ""
+    })
+  });
+}
+
+function sbAdminFetchActivityLogs() {
+  return sbRequest("/rest/v1/admin_activity_logs?select=*&order=created_at.desc&limit=50", {
+    method: "GET",
+    headers: sbHeaders(true)
+  });
+}
+
+function sbFetchAuditLogs() {
+  return sbAdminFetchAuditLogs();
+}
+
+function sbHandleAuthHashRedirect() {
+  try {
+    const hash = window.location.hash || "";
+    if (!hash || hash.indexOf("access_token=") === -1) return null;
+    const params = new URLSearchParams(hash.replace(/^#/, ""));
+    const accessToken = params.get("access_token");
+    const refreshToken = params.get("refresh_token");
+    const type = params.get("type") || "";
+    if (!accessToken) return null;
+    sbSaveSession({
+      access_token: accessToken,
+      refresh_token: refreshToken || "",
+      token_type: "bearer",
+      user: null
+    });
+    sbRequest("/auth/v1/user", {
+      method: "GET",
+      headers: sbHeaders(true)
+    }).then(function (uRes) {
+      if (uRes.ok && uRes.data) {
+        const cur = sbReadSession() || {};
+        cur.user = uRes.data;
+        sbSaveSession(cur);
+      }
+    });
+    return { type: type, accessToken: accessToken };
+  } catch (e) {
+    return null;
+  }
+}
+
 function sbAdminUpdatePractitionerVerification(practitionerId, patchObj, auditObj) {
   const headers = sbHeaders(true);
   headers["Prefer"] = "return=representation";

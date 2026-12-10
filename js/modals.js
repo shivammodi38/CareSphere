@@ -1,3 +1,21 @@
+function escapeHtmlText(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getModalPlaceId() {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    return p.get("id") || window.location.pathname.split("/").pop() || "general";
+  } catch (e) {
+    return "general";
+  }
+}
+
 function createModalShell(id, labelId) {
   let existing = document.getElementById(id);
   if (existing) {
@@ -27,9 +45,14 @@ function attachEscapeClose(overlay) {
   document.addEventListener("keydown", onKeyDown);
 }
 
-function openReviewModal(providerName, providerSub) {
+function openReviewModal(providerName, providerSub, optionsOrCb) {
   const name = providerName || "Healthcare Provider";
-  const sub = providerSub || "Pune, Maharashtra";
+  const sub = providerSub || "Healthcare Provider";
+  const opts = (typeof optionsOrCb === "object" && optionsOrCb !== null) ? optionsOrCb : {};
+  const onDoneCb = typeof optionsOrCb === "function" ? optionsOrCb : (opts.onSubmitted || null);
+  const placeId = opts.placeId || getModalPlaceId();
+  const providerCategory = opts.category || "doctors";
+  const currentUser = (typeof sbGetCurrentUser === "function") ? sbGetCurrentUser() : null;
   const overlay = createModalShell("reusable-review-modal", "review-modal-title");
   overlay.innerHTML =
     '<div class="modal-box">' +
@@ -142,17 +165,120 @@ function openReviewModal(providerName, providerSub) {
     }
     if (!valid) return;
 
-    if (typeof addDemoReview === "function") {
-      addDemoReview({
-        providerName: name,
-        rating: rating + ".0 ★",
-        text: textarea.value.trim(),
-        date: "Today",
-        link: window.location.pathname.split("/").pop() || "index.html"
+    if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig()) {
+      if (!currentUser || typeof sbSubmitReview !== "function") {
+        const errEl = overlay.querySelector("#rev-text-err");
+        errEl.innerHTML = 'Please <a href="login.html?redirect=' + encodeURIComponent(window.location.pathname.split("/").pop() + window.location.search) + '" style="color:var(--primary);text-decoration:underline;">log in</a> to submit a review.';
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const submitBtn = overlay.querySelector('#reusable-review-form button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+      }
+      const authorName = (currentUser.user_metadata && currentUser.user_metadata.full_name)
+        ? currentUser.user_metadata.full_name
+        : (currentUser.email ? currentUser.email.split("@")[0] : "CareSphere User");
+      sbSubmitReview({
+        place_id: placeId,
+        provider_name: name,
+        provider_category: providerCategory,
+        user_id: currentUser.id,
+        author_name: authorName,
+        overall_rating: rating,
+        review_text: textarea.value.trim(),
+        status: "pending"
+      }).then(function (res) {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Review";
+        }
+        if (!res.ok) {
+          const errEl = overlay.querySelector("#rev-text-err");
+          errEl.textContent = res.error || "Could not submit review.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        const msgEl = overlay.querySelector("#rev-success-wrap p.body-md");
+        if (msgEl) {
+          msgEl.textContent = "Your review has been submitted for moderation and will appear publicly once approved.";
+        }
+        overlay.querySelector("#rev-form-wrap").classList.add("hidden");
+        overlay.querySelector("#rev-success-wrap").classList.remove("hidden");
+        if (onDoneCb) onDoneCb(res.data);
       });
+      return;
     }
+
     overlay.querySelector("#rev-form-wrap").classList.add("hidden");
     overlay.querySelector("#rev-success-wrap").classList.remove("hidden");
+  });
+}
+
+function openEditReviewModal(reviewObj, onUpdated) {
+  if (!reviewObj || !reviewObj.id) return;
+  const overlay = createModalShell("reusable-edit-review-modal", "edit-review-modal-title");
+  let rating = Number(reviewObj.overall_rating || 5);
+  overlay.innerHTML =
+    '<div class="modal-box">' +
+      '<div class="modal-header">' +
+        '<div><h2 id="edit-review-modal-title" class="headline-sm">Edit Your Review</h2><p class="body-sm">' + escapeHtmlText(reviewObj.provider_name || "Healthcare Provider") + '</p></div>' +
+        '<button type="button" id="close-edit-rev-modal" class="close-circle" aria-label="Close edit review modal"><span class="material-symbols-outlined">close</span></button>' +
+      '</div>' +
+      '<form id="edit-review-form" class="modal-body" novalidate>' +
+        '<div class="form-group">' +
+          '<span class="form-label">Rating</span>' +
+          '<div class="flex-row" style="gap:6px;">' +
+            [1, 2, 3, 4, 5].map(function (n) {
+              return '<button type="button" data-star="' + n + '" class="star-btn' + (n <= rating ? ' active' : '') + '" aria-label="Rate ' + n + ' stars"><span class="material-symbols-outlined">star</span></button>';
+            }).join("") +
+          '</div>' +
+        '</div>' +
+        '<label class="form-group">' +
+          '<span class="form-label">Review text</span>' +
+          '<textarea id="edit-rev-textarea" class="textarea-field" maxlength="500">' + escapeHtmlText(reviewObj.review_text || "") + '</textarea>' +
+          '<span id="edit-rev-err" class="field-error hidden">Please enter at least 15 characters.</span>' +
+        '</label>' +
+        '<div class="modal-footer" style="padding:14px 0 0;border-top:1px solid var(--border-light);">' +
+          '<button type="button" id="cancel-edit-rev-modal" class="btn btn-outline">Cancel</button>' +
+          '<button type="submit" class="btn btn-primary">Save Changes</button>' +
+        '</div>' +
+      '</form>' +
+    '</div>';
+  document.body.appendChild(overlay);
+  attachEscapeClose(overlay);
+  overlay.querySelector("#close-edit-rev-modal").addEventListener("click", function () { overlay.remove(); });
+  overlay.querySelector("#cancel-edit-rev-modal").addEventListener("click", function () { overlay.remove(); });
+  const stars = overlay.querySelectorAll(".star-btn");
+  for (let i = 0; i < stars.length; i++) {
+    stars[i].addEventListener("click", function () {
+      rating = Number(this.getAttribute("data-star"));
+      for (let j = 0; j < stars.length; j++) {
+        stars[j].classList.toggle("active", Number(stars[j].getAttribute("data-star")) <= rating);
+      }
+    });
+  }
+  overlay.querySelector("#edit-review-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const txt = overlay.querySelector("#edit-rev-textarea").value.trim();
+    const errEl = overlay.querySelector("#edit-rev-err");
+    if (txt.length < 15) {
+      errEl.classList.remove("hidden");
+      return;
+    }
+    errEl.classList.add("hidden");
+    if (typeof sbUpdateReview === "function") {
+      sbUpdateReview(reviewObj.id, { overall_rating: rating, review_text: txt }).then(function (res) {
+        if (!res.ok) {
+          errEl.textContent = res.error || "Could not update review.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        overlay.remove();
+        if (onUpdated) onUpdated();
+      });
+    }
   });
 }
 
@@ -304,15 +430,49 @@ function openAppointmentModal(providerName, providerSub, feeLabel) {
     if (step === 4) {
       const refNum = "#CS-APT-" + Math.floor(100 + Math.random() * 899);
       overlay.querySelector("#appt-ref-out").textContent = "Reference: " + refNum;
-      if (typeof addDemoAppointment === "function") {
-        addDemoAppointment({
-          ref: refNum,
-          providerName: name,
-          location: sub,
-          dateSlot: overlay.querySelector("#appt-date").value + " · " + selectedSlot,
-          status: "Pending (Simulated)",
-          link: window.location.pathname.split("/").pop() || "index.html"
+      const curUser = (typeof sbGetCurrentUser === "function") ? sbGetCurrentUser() : null;
+      if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbCreateAppointment === "function") {
+        if (!curUser) {
+          const warnEl = overlay.querySelector("#appt-step-4 .alert-banner");
+          if (warnEl) {
+            warnEl.className = "alert-banner alert-error";
+            warnEl.innerHTML = 'Please <a href="login.html?redirect=' + encodeURIComponent(window.location.pathname.split("/").pop() + window.location.search) + '" style="text-decoration:underline;">log in</a> to submit an appointment request.';
+          }
+          return;
+        }
+        const nextBtn = overlay.querySelector("#appt-next-btn");
+        if (nextBtn) {
+          nextBtn.disabled = true;
+          nextBtn.textContent = "Submitting...";
+        }
+        sbCreateAppointment({
+          user_id: curUser.id,
+          place_id: getModalPlaceId(),
+          provider_name: name,
+          provider_category: "healthcare",
+          patient_name: overlay.querySelector("#appt-name").value.trim(),
+          patient_phone: overlay.querySelector("#appt-phone").value.replace(/\D/g, ""),
+          preferred_date: overlay.querySelector("#appt-date").value,
+          preferred_slot: selectedSlot,
+          notes: overlay.querySelector("#appt-reason").value.trim(),
+          status: "Requested"
+        }).then(function (res) {
+          if (nextBtn) {
+            nextBtn.disabled = false;
+            nextBtn.textContent = "Submit Request";
+          }
+          if (!res.ok) {
+            const warnEl = overlay.querySelector("#appt-step-4 .alert-banner");
+            if (warnEl) {
+              warnEl.className = "alert-banner alert-error";
+              warnEl.textContent = res.error || "Could not submit appointment request.";
+            }
+            return;
+          }
+          step = 5;
+          renderStep();
         });
+        return;
       }
     }
 
@@ -393,15 +553,35 @@ function openReportModal(providerName) {
     overlay.querySelector("#rep-desc-err").classList.add("hidden");
     const refCode = "#RP-2025-" + Math.floor(1000 + Math.random() * 8999);
     overlay.querySelector("#rep-ref-out").textContent = "Reference: " + refCode;
+    const curUser = (typeof sbGetCurrentUser === "function") ? sbGetCurrentUser() : null;
 
-    if (typeof addDemoReport === "function") {
-      addDemoReport({
-        ref: refCode,
-        title: name + " — " + cat,
-        date: "Today",
-        status: "Submitted"
+    if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbSubmitReport === "function") {
+      if (!curUser) {
+        const errEl = overlay.querySelector("#rep-desc-err");
+        errEl.innerHTML = 'Please <a href="login.html?redirect=' + encodeURIComponent(window.location.pathname.split("/").pop() + window.location.search) + '" style="color:var(--primary);text-decoration:underline;">log in</a> to submit a report.';
+        errEl.classList.remove("hidden");
+        return;
+      }
+      sbSubmitReport({
+        user_id: curUser.id,
+        place_id: getModalPlaceId(),
+        provider_name: name,
+        issue_type: cat,
+        details: desc,
+        status: "Open"
+      }).then(function (res) {
+        if (!res.ok) {
+          const errEl = overlay.querySelector("#rep-desc-err");
+          errEl.textContent = res.error || "Could not submit report.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        overlay.querySelector("#rep-form-wrap").classList.add("hidden");
+        overlay.querySelector("#rep-success-wrap").classList.remove("hidden");
       });
+      return;
     }
+
     overlay.querySelector("#rep-form-wrap").classList.add("hidden");
     overlay.querySelector("#rep-success-wrap").classList.remove("hidden");
   });

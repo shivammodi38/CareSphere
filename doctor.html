@@ -446,27 +446,84 @@
               }
             });
           }
-          if (typeof sbFetchReviews === "function") {
+          function loadCareSphereReviews() {
+            if (typeof sbFetchReviews !== "function") return;
             sbFetchReviews(pid).then(function (rvRes) {
               const csList = document.getElementById("doc-caresphere-reviews-list");
-              if (csList && rvRes.ok && Array.isArray(rvRes.data) && rvRes.data.length > 0) {
-                csList.innerHTML = "";
-                for (let i = 0; i < rvRes.data.length; i++) {
-                  const cr = rvRes.data[i];
-                  const art = document.createElement("article");
-                  art.className = "card";
-                  art.style.cssText = "box-shadow:none;background:var(--surface);";
-                  art.innerHTML =
-                    '<div class="flex-between">' +
-                      '<span class="title-md">' + cr.author_name + '</span>' +
-                      '<span class="label-sm tabular-nums">' + cr.overall_rating + ' ★ · CareSphere Review</span>' +
-                    '</div>' +
-                    '<p class="body-md mt-sm">' + cr.review_text + '</p>';
-                  csList.appendChild(art);
-                }
+              if (!csList) return;
+              const rows = (rvRes.ok && Array.isArray(rvRes.data)) ? rvRes.data : [];
+              const curUser = (typeof sbGetCurrentUser === "function") ? sbGetCurrentUser() : null;
+              if (rows.length === 0) {
+                csList.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">No CareSphere reviews yet.</p>';
+                return;
+              }
+              let sum = 0;
+              const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+              for (let i = 0; i < rows.length; i++) {
+                const rVal = Number(rows[i].overall_rating || 0);
+                sum += rVal;
+                if (counts[rVal] !== undefined) counts[rVal]++;
+              }
+              const avg = (sum / rows.length).toFixed(1);
+              const summaryLine = document.createElement("p");
+              summaryLine.className = "label-md tabular-nums";
+              summaryLine.textContent = "CareSphere Average: " + avg + " ★ (" + rows.length + " review" + (rows.length === 1 ? "" : "s") + ") · 5★:" + counts[5] + " · 4★:" + counts[4] + " · 3★:" + counts[3] + " · 2★:" + counts[2] + " · 1★:" + counts[1];
+
+              csList.innerHTML = "";
+              csList.appendChild(summaryLine);
+              for (let i = 0; i < rows.length; i++) {
+                const cr = rows[i];
+                const isAuthor = !!(curUser && cr.user_id === curUser.id);
+                const statusTag = cr.status === "pending" ? " · Pending Moderation" : "";
+                const safeAuthor = typeof escapeHtmlText === "function" ? escapeHtmlText(cr.author_name) : cr.author_name;
+                const safeText = typeof escapeHtmlText === "function" ? escapeHtmlText(cr.review_text) : cr.review_text;
+                const art = document.createElement("article");
+                art.className = "card";
+                art.style.cssText = "box-shadow:none;background:var(--surface);";
+                art.innerHTML =
+                  '<div class="flex-between">' +
+                    '<span class="title-md">' + safeAuthor + '</span>' +
+                    '<span class="label-sm tabular-nums">' + cr.overall_rating + ' ★ · CareSphere Review' + statusTag + '</span>' +
+                  '</div>' +
+                  '<p class="body-md mt-sm">' + safeText + '</p>' +
+                  '<div class="flex-row mt-sm" style="gap:8px;">' +
+                    (isAuthor
+                      ? '<button type="button" data-edit-rev="' + cr.id + '" class="btn btn-outline btn-sm edit-cs-rev-btn">Edit</button>' +
+                        '<button type="button" data-del-rev="' + cr.id + '" class="btn btn-ghost btn-sm del-cs-rev-btn" style="color:var(--error);">Delete</button>'
+                      : '<button type="button" data-rep-rev="' + cr.id + '" class="btn btn-ghost btn-sm rep-cs-rev-btn">Report</button>') +
+                  '</div>';
+                csList.appendChild(art);
+              }
+              const editBtns = csList.querySelectorAll(".edit-cs-rev-btn");
+              for (let i = 0; i < editBtns.length; i++) {
+                editBtns[i].addEventListener("click", function () {
+                  const rid = this.getAttribute("data-edit-rev");
+                  const target = rows.filter(function (x) { return x.id === rid; })[0];
+                  if (target && typeof openEditReviewModal === "function") {
+                    openEditReviewModal(target, loadCareSphereReviews);
+                  }
+                });
+              }
+              const delBtns = csList.querySelectorAll(".del-cs-rev-btn");
+              for (let i = 0; i < delBtns.length; i++) {
+                delBtns[i].addEventListener("click", function () {
+                  const rid = this.getAttribute("data-del-rev");
+                  if (typeof sbDeleteReview === "function") {
+                    sbDeleteReview(rid).then(function () { loadCareSphereReviews(); });
+                  }
+                });
+              }
+              const repBtns = csList.querySelectorAll(".rep-cs-rev-btn");
+              for (let i = 0; i < repBtns.length; i++) {
+                repBtns[i].addEventListener("click", function () {
+                  if (typeof openReportModal === "function") {
+                    openReportModal(doc.name + " (Review)");
+                  }
+                });
               }
             });
           }
+          loadCareSphereReviews();
         }
 
         const cmpBtn = document.getElementById("doc-compare-btn");
@@ -503,7 +560,10 @@
           openAppointmentModal(doc.name, (doc.specialization || "Clinic") + " · " + (doc.locality || ""), feeText);
         };
         document.getElementById("open-review-btn").onclick = function () {
-          openReviewModal(doc.name, (doc.specialization || "Clinic") + " · " + (doc.locality || ""));
+          openReviewModal(doc.name, (doc.specialization || "Clinic") + " · " + (doc.locality || ""), {
+            placeId: doc.placeId || doc.id,
+            category: "doctors"
+          });
         };
         document.getElementById("open-report-btn").onclick = function () {
           openReportModal(doc.name + " · " + (doc.locality || ""));

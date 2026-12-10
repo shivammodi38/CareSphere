@@ -85,7 +85,7 @@
         </div>
 
         <div class="alert-banner alert-info">
-          CareSphere Administration access. Simulated authentication for demonstration only.
+          Authorized CareSphere Administration access.
         </div>
 
         <div id="admin-alert" class="alert-banner hidden" role="status" aria-live="polite"></div>
@@ -109,7 +109,7 @@
                 <span id="admin-pw-eye" class="material-symbols-outlined" aria-hidden="true">visibility</span>
               </button>
             </div>
-            <span id="admin-pw-err" class="field-error hidden">Please enter your password or use the demo account below.</span>
+            <span id="admin-pw-err" class="field-error hidden">Please enter your password.</span>
           </div>
 
           <div class="flex-between">
@@ -122,11 +122,6 @@
 
           <button type="submit" class="btn btn-primary btn-rect btn-full">Sign In</button>
         </form>
-
-        <button type="button" id="try-admin-demo" class="btn btn-outline btn-rect btn-full mt-md demo-account-btn">
-          <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">shield_person</span>
-          <span>Try Demo Account</span>
-        </button>
 
         <div id="admin-dash-cta" class="hidden mt-md">
           <a href="admin-dashboard.html" class="btn btn-soft btn-rect btn-full">Open Admin Dashboard →</a>
@@ -147,6 +142,8 @@
     </main>
   </div>
 
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/modals.js"></script>
   <script>
@@ -167,8 +164,7 @@
       const pwErr = document.getElementById("admin-pw-err");
       const alertBox = document.getElementById("admin-alert");
       const dashCta = document.getElementById("admin-dash-cta");
-      const demoBtn = document.getElementById("try-admin-demo");
-      const DEMO_EMAIL = "meera.admin@caresphere.in";
+      const submitBtn = form.querySelector('button[type="submit"]');
 
       function showSuccess(msg) {
         alertBox.className = "alert-banner alert-success";
@@ -182,20 +178,13 @@
         dashCta.classList.add("hidden");
       }
 
-      demoBtn.addEventListener("click", function () {
-        emailErr.classList.add("hidden");
-        pwErr.classList.add("hidden");
-        emailInput.value = DEMO_EMAIL;
-        showSuccess("Signed into simulated administrator session as Meera Deshpande.");
-      });
-
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         const email = emailInput.value.trim().toLowerCase();
         const pw = pwInput.value;
         let ok = true;
 
-        if (!email || email.indexOf("@") === -1) {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           emailErr.classList.remove("hidden");
           ok = false;
         } else {
@@ -214,11 +203,36 @@
           return;
         }
 
-        if (email === DEMO_EMAIL) {
-          showSuccess("Signed into simulated administrator session as Meera Deshpande.");
-        } else {
-          showError('No administrator account matches that email in this prototype. Use "Try Demo Account" below.');
+        if (!hasSupabaseConfig()) {
+          showError("Supabase is not configured in js/config.js.");
+          return;
         }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Verifying...";
+        alertBox.classList.add("hidden");
+
+        sbSignIn(email, pw).then(function (res) {
+          if (!res.ok || !res.data || !res.data.user) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign In";
+            showError((res && res.error) ? res.error : "Invalid administrator credentials.");
+            return;
+          }
+          sbGetProfile(res.data.user.id).then(function (pRes) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign In";
+            if (!pRes.ok || !pRes.profile || pRes.profile.role !== "admin") {
+              sbSignOut();
+              showError("Access denied. Administrator role is required.");
+              return;
+            }
+            showSuccess("Administrator verified. Redirecting to Admin Dashboard...");
+            setTimeout(function () {
+              window.location.href = "admin-dashboard.html";
+            }, 600);
+          });
+        });
       });
 
       document.getElementById("open-admin-forgot").addEventListener("click", function () {
