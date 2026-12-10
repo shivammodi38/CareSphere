@@ -6,6 +6,7 @@
   <title>Healthcare Search Results — CareSphere</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem("caresphere_theme")||"light";if(t==="system"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var s=localStorage.getItem("caresphere_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(localStorage.getItem("caresphere_reduced_motion")==="true")document.documentElement.setAttribute("data-reduced-motion","true");}catch(e){}})();</script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -92,17 +93,21 @@
           </form>
 
           <div role="tablist" aria-label="Healthcare categories" class="flex-row">
-            <button type="button" role="tab" aria-selected="true" data-tab="doctors" class="tab-btn active category-tab">
-              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">stethoscope</span>
-              <span>Doctors (3)</span>
+            <button type="button" role="tab" aria-selected="true" data-tab="all" class="tab-btn active category-tab">
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">medical_services</span>
+              <span>All (0)</span>
             </button>
             <button type="button" role="tab" aria-selected="false" data-tab="hospitals" class="tab-btn category-tab">
               <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">local_hospital</span>
-              <span>Hospitals (3)</span>
+              <span>Hospitals (0)</span>
             </button>
-            <button type="button" role="tab" aria-selected="false" data-tab="diagnostics" class="tab-btn category-tab">
-              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">biotech</span>
-              <span>Diagnostics (2)</span>
+            <button type="button" role="tab" aria-selected="false" data-tab="clinics" class="tab-btn category-tab">
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">medical_information</span>
+              <span>Clinics (0)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab="doctors" class="tab-btn category-tab">
+              <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">stethoscope</span>
+              <span>Doctors (0)</span>
             </button>
           </div>
         </div>
@@ -251,9 +256,10 @@
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const params = new URLSearchParams(window.location.search);
-      let currentTab = params.get("type") || "doctors";
-      if (["doctors", "hospitals", "diagnostics"].indexOf(currentTab) === -1) {
-        currentTab = "doctors";
+      const explicitType = params.get("type");
+      let currentTab = explicitType || (params.get("q") && typeof detectHealthcareSearchIntent === "function" ? detectHealthcareSearchIntent(params.get("q")) : "all");
+      if (["all", "hospitals", "clinics", "doctors", "diagnostics"].indexOf(currentTab) === -1) {
+        currentTab = "all";
       }
 
       const searchInput = document.getElementById("results-search-input");
@@ -290,14 +296,17 @@
       }
 
       function updateTabButtons(cityProviders) {
-        const counts = { doctors: 0, hospitals: 0, diagnostics: 0 };
+        const counts = { all: 0, hospitals: 0, clinics: 0, doctors: 0 };
         if (cityProviders) {
           for (let i = 0; i < cityProviders.length; i++) {
             const cat = cityProviders[i].category;
-            if (typeof counts[cat] === "number") counts[cat]++;
+            if (cat === "hospitals" || cat === "clinics" || cat === "doctors") {
+              counts[cat]++;
+              counts.all++;
+            }
           }
         }
-        const labels = { doctors: "Doctors", hospitals: "Hospitals", diagnostics: "Diagnostics" };
+        const labels = { all: "All", hospitals: "Hospitals", clinics: "Clinics", doctors: "Doctors" };
         for (let i = 0; i < tabs.length; i++) {
           const tabCat = tabs[i].getAttribute("data-tab");
           const active = tabCat === currentTab;
@@ -305,14 +314,28 @@
           tabs[i].classList.toggle("active", active);
           const span = tabs[i].querySelector("span:last-child");
           if (span && cityProviders) {
-            span.textContent = labels[tabCat] + " (" + counts[tabCat] + ")";
+            span.textContent = labels[tabCat] + " (" + (counts[tabCat] || 0) + ")";
           }
         }
       }
 
       let activeSearchSeq = 0;
       let loadedGoogleProviders = [];
-      let currentNextPageToken = null;
+      let loadedAllProviders = [];
+      let lastAllQuery = "";
+      let lastAllCity = "";
+      let resolvedDisplayCity = "";
+      let lastResolvedCityObj = null;
+      let lastIsLocationOnly = false;
+      let categoryPageTokens = { hospitals: null, clinics: null, doctors: null, diagnostics: null };
+      let filterDebounceTimer = null;
+
+      function hasMoreForCurrentTab() {
+        if (currentTab === "all") {
+          return !!(categoryPageTokens.hospitals || categoryPageTokens.clinics || categoryPageTokens.doctors);
+        }
+        return !!categoryPageTokens[currentTab];
+      }
 
       function getSelectedMaxDistance() {
         const distEl = document.querySelector(".filter-dist:checked");
@@ -347,16 +370,80 @@
           const reqSeq = ++activeSearchSeq;
           if (!loadMoreMode) {
             loadedGoogleProviders = [];
-            currentNextPageToken = null;
+            categoryPageTokens = { hospitals: null, clinics: null, doctors: null, diagnostics: null };
             resultsList.innerHTML = "";
             mapPinsGrid.innerHTML = "";
             emptyState.classList.add("hidden");
             resultsCount.textContent = "Searching Google Places in " + cityObj.name + "...";
           }
-          searchGooglePlaces(currentTab, qText, cityObj, {
+          if (currentTab === "all" && !loadMoreMode && typeof searchAllHealthcareCategories === "function") {
+            searchAllHealthcareCategories(qText, cityObj, {
+              radiusKm: maxDist || 25,
+              locality: selectedLoc
+            }, function (res) {
+              if (reqSeq !== activeSearchSeq) return;
+              if (!res.ok) {
+                renderEmptyWithReason(res.reason || "api_error", res.message || "Google Places request failed.", cityObj);
+                return;
+              }
+              loadedAllProviders = (res.providers || []).slice();
+              loadedGoogleProviders = loadedAllProviders.slice();
+              lastAllQuery = qText;
+              lastAllCity = cityObj.name;
+              lastResolvedCityObj = res.targetCityObj || cityObj;
+              lastIsLocationOnly = !!res.isLocationOnly;
+              resolvedDisplayCity = (res.targetCityObj && res.targetCityObj.landmarkName)
+                ? res.targetCityObj.landmarkName + ", " + res.targetCityObj.name
+                : ((res.targetCityObj && res.targetCityObj.name) ? res.targetCityObj.name : cityObj.name);
+              categoryPageTokens = res.nextPageTokens || { hospitals: null, clinics: null, doctors: null, diagnostics: null };
+              renderProviderList(loadedGoogleProviders, true);
+            });
+            return;
+          }
+
+          if (currentTab === "all" && loadMoreMode && typeof loadMoreAllHealthcareCategories === "function") {
+            loadMoreAllHealthcareCategories(qText, lastResolvedCityObj || cityObj, {
+              radiusKm: maxDist || 25,
+              locality: selectedLoc,
+              isLocationOnly: lastIsLocationOnly
+            }, categoryPageTokens, function (res) {
+              if (reqSeq !== activeSearchSeq) return;
+              const incoming = res.providers || [];
+              const seen = {};
+              for (let i = 0; i < loadedAllProviders.length; i++) {
+                seen[loadedAllProviders[i].id] = true;
+              }
+              for (let i = 0; i < incoming.length; i++) {
+                if (!seen[incoming[i].id]) {
+                  seen[incoming[i].id] = true;
+                  loadedAllProviders.push(incoming[i]);
+                }
+              }
+              loadedAllProviders.sort(function (a, b) { return (a.distanceKm || 0) - (b.distanceKm || 0); });
+              loadedGoogleProviders = loadedAllProviders.slice();
+              if (res.nextPageTokens) {
+                categoryPageTokens.hospitals = res.nextPageTokens.hospitals || null;
+                categoryPageTokens.clinics = res.nextPageTokens.clinics || null;
+                categoryPageTokens.doctors = res.nextPageTokens.doctors || null;
+              }
+              renderProviderList(loadedGoogleProviders, true);
+            });
+            return;
+          }
+
+          if ((currentTab === "hospitals" || currentTab === "clinics" || currentTab === "doctors") && !loadMoreMode && loadedAllProviders.length > 0 && lastAllQuery === qText && lastAllCity === cityObj.name) {
+            loadedGoogleProviders = loadedAllProviders.filter(function (p) { return p.category === currentTab; });
+            renderProviderList(loadedGoogleProviders, true);
+            return;
+          }
+
+          const fetchCategory = currentTab === "all" ? "hospitals" : currentTab;
+          searchGooglePlaces(fetchCategory, qText, (loadMoreMode && lastResolvedCityObj) ? lastResolvedCityObj : cityObj, {
             radiusKm: maxDist || 25,
             locality: selectedLoc,
-            pageToken: loadMoreMode ? currentNextPageToken : null
+            pageToken: loadMoreMode ? categoryPageTokens[fetchCategory] : null,
+            resolvedTargetCity: loadMoreMode ? lastResolvedCityObj : null,
+            isLocationOnly: loadMoreMode ? lastIsLocationOnly : false
           }, function (res) {
             if (reqSeq !== activeSearchSeq) return;
             if (!res.ok) {
@@ -374,7 +461,25 @@
                 loadedGoogleProviders.push(incoming[i]);
               }
             }
-            currentNextPageToken = res.nextPageToken || null;
+            loadedGoogleProviders.sort(function (a, b) { return (a.distanceKm || 0) - (b.distanceKm || 0); });
+            if (loadMoreMode && loadedAllProviders.length > 0) {
+              const allSeen = {};
+              for (let i = 0; i < loadedAllProviders.length; i++) allSeen[loadedAllProviders[i].id] = true;
+              for (let i = 0; i < incoming.length; i++) {
+                if (!allSeen[incoming[i].id]) {
+                  allSeen[incoming[i].id] = true;
+                  loadedAllProviders.push(incoming[i]);
+                }
+              }
+              loadedAllProviders.sort(function (a, b) { return (a.distanceKm || 0) - (b.distanceKm || 0); });
+            }
+            if (res.targetCityObj) {
+              lastResolvedCityObj = res.targetCityObj;
+              resolvedDisplayCity = res.targetCityObj.landmarkName
+                ? res.targetCityObj.landmarkName + ", " + res.targetCityObj.name
+                : res.targetCityObj.name;
+            }
+            categoryPageTokens[fetchCategory] = res.nextPageToken || null;
             renderProviderList(loadedGoogleProviders, true);
           });
           return;
@@ -429,8 +534,8 @@
         const loc = locSelect.value;
         const q = searchInput.value.trim().toLowerCase();
 
-        const activeCity = getActiveCityName();
-        updateTabButtons(fromGoogleApi ? null : cityProviders);
+        const activeCity = resolvedDisplayCity || getActiveCityName();
+        updateTabButtons(loadedAllProviders.length > 0 ? loadedAllProviders : (fromGoogleApi ? loadedGoogleProviders : cityProviders));
         const filtered = [];
         let outsideRadiusCount = 0;
 
@@ -464,8 +569,8 @@
 
         if (cityProviders.length === 0) {
           emptyState.innerHTML =
-            '<h3 class="headline-sm">No healthcare listings found for ' + activeCity + '</h3>' +
-            '<p class="body-md mt-sm">' + (fromGoogleApi ? 'Google Places returned 0 listings for this query in ' + activeCity + '. Try another category, remove specific keywords, or change location.' : 'No demonstration listings exist for ' + activeCity + '. Switch to Live Places or select another city.') + '</p>' +
+            '<h3 class="headline-sm">No matching healthcare providers found.</h3>' +
+            '<p class="body-md mt-sm">Try searching for a hospital, doctor, clinic, specialization, or select another location.</p>' +
             '<div class="flex-row mt-md" style="justify-content:center;">' +
               '<button type="button" id="change-loc-empty-btn" class="btn btn-primary">Change Location</button>' +
               '<button type="button" id="empty-reset-btn-dyn" class="btn btn-outline">Reset Filters</button>' +
@@ -524,7 +629,8 @@
               '<img src="' + p.image + '" alt="' + p.name + '" class="provider-card-img">' +
               '<div class="flex-col" style="gap:4px;">' +
                 '<div class="flex-row" style="gap:6px;">' +
-                  '<span class="badge ' + (p.verified ? "badge-success" : "badge-info") + '">' + p.verificationLabel + '</span>' +
+                  '<span class="badge badge-neutral">' + (p.categoryLabel || "Healthcare") + '</span>' +
+                  (p.verificationLabel ? '<span class="badge ' + (p.verified ? "badge-success" : "badge-info") + '">' + p.verificationLabel + '</span>' : '') +
                   outsideBadge +
                   '<span class="label-sm tabular-nums">' + ratingDisplay + '</span>' +
                 '</div>' +
@@ -544,7 +650,7 @@
           resultsList.appendChild(card);
         }
 
-        if (fromGoogleApi && currentNextPageToken) {
+        if (fromGoogleApi && hasMoreForCurrentTab()) {
           const loadMoreWrap = document.createElement("div");
           loadMoreWrap.style.cssText = "text-align:center;padding-top:12px;";
           loadMoreWrap.innerHTML = '<button type="button" id="load-more-places-btn" class="btn btn-outline">Load More Results</button>';
@@ -604,8 +710,8 @@
 
       window.addEventListener("popstate", function () {
         const p = new URLSearchParams(window.location.search);
-        const t = p.get("type") || "doctors";
-        if (["doctors", "hospitals", "diagnostics"].indexOf(t) !== -1 && t !== currentTab) {
+        const t = p.get("type") || "all";
+        if (["all", "hospitals", "clinics", "doctors", "diagnostics"].indexOf(t) !== -1 && t !== currentTab) {
           currentTab = t;
           updateTabButtons();
           if (typeof updateActiveNavLinks === "function") {
@@ -617,6 +723,15 @@
 
       document.getElementById("results-search-form").addEventListener("submit", function (e) {
         e.preventDefault();
+        if (typeof detectHealthcareSearchIntent === "function") {
+          currentTab = detectHealthcareSearchIntent(searchInput.value);
+          updateTabButtons();
+          if (typeof updateActiveNavLinks === "function") {
+            updateActiveNavLinks(currentTab);
+          }
+        }
+        loadedAllProviders = [];
+        lastAllQuery = "";
         renderResults(false);
       });
 
@@ -626,7 +741,10 @@
       const customDistWrap = document.getElementById("search-custom-dist-wrap");
       const customDistInput = document.getElementById("search-custom-dist");
       if (customDistInput) {
-        customDistInput.addEventListener("input", function () { renderResults(false); });
+        customDistInput.addEventListener("input", function () {
+          clearTimeout(filterDebounceTimer);
+          filterDebounceTimer = setTimeout(function () { renderResults(false); }, 250);
+        });
       }
 
       const filterInputs = document.querySelectorAll(".filter-dist, .filter-rating, #filter-verified, #filter-today");

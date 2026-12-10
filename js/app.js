@@ -155,18 +155,32 @@ function initCitySelector() {
 function applyUserPreferences() {
   try {
     const theme = localStorage.getItem("caresphere_theme") || "light";
+    let resolved = "light";
     if (theme === "system") {
       const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
+      resolved = prefersDark ? "dark" : "light";
     } else {
-      document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+      resolved = theme === "dark" ? "dark" : "light";
     }
+    document.documentElement.setAttribute("data-theme", resolved);
     const textSize = localStorage.getItem("caresphere_text_size") || "normal";
     document.documentElement.setAttribute("data-text-size", textSize);
     const reduced = localStorage.getItem("caresphere_reduced_motion") === "true";
     document.documentElement.setAttribute("data-reduced-motion", reduced ? "true" : "false");
+    window.dispatchEvent(new CustomEvent("caresphere:themechange", { detail: { theme: resolved } }));
   } catch (e) {
     return;
+  }
+}
+
+if (window.matchMedia) {
+  const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  if (systemThemeQuery && typeof systemThemeQuery.addEventListener === "function") {
+    systemThemeQuery.addEventListener("change", function () {
+      if ((localStorage.getItem("caresphere_theme") || "light") === "system") {
+        applyUserPreferences();
+      }
+    });
   }
 }
 

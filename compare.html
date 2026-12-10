@@ -6,6 +6,7 @@
   <title>Healthcare Comparison — CareSphere</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem("caresphere_theme")||"light";if(t==="system"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var s=localStorage.getItem("caresphere_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(localStorage.getItem("caresphere_reduced_motion")==="true")document.documentElement.setAttribute("data-reduced-motion","true");}catch(e){}})();</script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -322,8 +323,8 @@
           card.innerHTML =
             '<div class="flex-col" style="gap:8px;">' +
               '<div class="flex-between">' +
-                '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + (p.verificationLabel || "Public Listing") + '</span>' +
-                '<button type="button" data-remove="' + p.id + '" class="label-sm" style="color:var(--error);">Remove</button>' +
+                (p.verificationLabel ? '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + p.verificationLabel + '</span>' : '') +
+                '<button type="button" data-remove="' + p.id + '" class="label-sm" style="color:var(--error);' + (p.verificationLabel ? '' : 'margin-left:auto;') + '">Remove</button>' +
               '</div>' +
               '<h3 class="title-lg">' + p.name + '</h3>' +
               '<p class="body-sm">' + (p.subtitle || p.categoryLabel) + '</p>' +
@@ -396,7 +397,7 @@
           }) +
           makeRow("Credentials / License", function (p) {
             const reg = p.regNumber ? " (" + p.regNumber + ")" : "";
-            return (p.verificationLabel || "Public Listing") + reg;
+            return (p.verificationLabel || (p.verified ? "Verified Credentials" : "Not Verified")) + reg;
           }) +
           makeRow("Services / Treatments", function (p) {
             return (p.treatmentTypes && p.treatmentTypes.length) ? p.treatmentTypes.join(", ") : "Information unavailable";

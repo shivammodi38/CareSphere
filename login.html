@@ -6,6 +6,7 @@
   <title>Sign in — CareSphere</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem("caresphere_theme")||"light";if(t==="system"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var s=localStorage.getItem("caresphere_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(localStorage.getItem("caresphere_reduced_motion")==="true")document.documentElement.setAttribute("data-reduced-motion","true");}catch(e){}})();</script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -113,7 +114,7 @@
           <button type="submit" class="btn btn-primary btn-rect btn-full">Sign in</button>
         </form>
 
-        <button type="button" id="try-demo-btn" class="btn btn-outline btn-rect btn-full mt-md" style="background:rgba(253,232,211,0.65);">
+        <button type="button" id="try-demo-btn" class="btn btn-outline btn-rect btn-full mt-md demo-account-btn">
           <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">person</span>
           <span>Try demo account</span>
         </button>
@@ -244,7 +245,6 @@
         emailErr.classList.add("hidden");
         pwErr.classList.add("hidden");
         emailInput.value = DEMO_EMAIL;
-        if (typeof setDataMode === "function") setDataMode("demo");
         showSuccess("Signed into the demonstration account as Aarav Kulkarni.", "Aarav Kulkarni", DEMO_EMAIL, "");
       });
 

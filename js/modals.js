@@ -811,7 +811,6 @@ function openSettingsModal() {
   const currentDist = localStorage.getItem("caresphere_default_distance") || "all";
   const currentTextSize = localStorage.getItem("caresphere_text_size") || "normal";
   const currentReducedMotion = localStorage.getItem("caresphere_reduced_motion") === "true";
-  const currentMode = typeof getDataMode === "function" ? getDataMode() : "real";
   const langs = typeof getAvailableLanguages === "function" ? getAvailableLanguages() : [{ code: "en", nativeName: "English" }];
 
   let langOpts = "";
@@ -872,14 +871,9 @@ function openSettingsModal() {
           '<div id="set-privacy-box" class="card-cream hidden" style="padding:12px;"><p class="body-sm">CareSphere stores only non-sensitive UI preferences (selected city, language, theme, and accessibility options) in your browser LocalStorage. Passwords and medical records are never stored in LocalStorage.</p></div>' +
         '</section>' +
 
-        '<section class="settings-section">' +
-          '<h3 class="title-md">Advanced Settings</h3>' +
-          '<label class="form-group"><span class="form-label">Discovery Data Mode</span><select id="set-data-mode" class="select-field">' +
-            '<option value="real"' + (currentMode === "real" ? " selected" : "") + '>Live Places Mode</option>' +
-            '<option value="demo"' + (currentMode === "demo" ? " selected" : "") + '>Demo Mode</option>' +
-          '</select></label>' +
-          '<button type="button" id="set-reset-prefs-btn" class="btn btn-outline btn-sm" style="align-self:flex-start;">Reset Preferences</button>' +
-        '</section>' +
+        '<div class="flex-between" style="padding-top:4px;">' +
+          '<button type="button" id="set-reset-prefs-btn" class="btn btn-outline btn-sm">Reset Preferences</button>' +
+        '</div>' +
       '</div>' +
     '</div>';
 
@@ -961,7 +955,7 @@ function openSettingsModal() {
     try {
       const keys = Object.keys(sessionStorage);
       for (let i = 0; i < keys.length; i++) {
-        if (keys[i].indexOf("caresphere_gp_") === 0) sessionStorage.removeItem(keys[i]);
+        if (keys[i].indexOf("caresphere_gp") === 0) sessionStorage.removeItem(keys[i]);
       }
     } catch (e) {
 
@@ -971,12 +965,6 @@ function openSettingsModal() {
 
   overlay.querySelector("#set-privacy-toggle").addEventListener("click", function () {
     overlay.querySelector("#set-privacy-box").classList.toggle("hidden");
-  });
-
-  overlay.querySelector("#set-data-mode").addEventListener("change", function () {
-    if (typeof setDataMode === "function") setDataMode(this.value);
-    window.dispatchEvent(new CustomEvent("caresphere:modechange", { detail: this.value }));
-    showSettingsNote(this.value === "demo" ? "Switched to Demo Mode." : "Switched to Live Places Mode.");
   });
 
   overlay.querySelector("#set-reset-prefs-btn").addEventListener("click", function () {

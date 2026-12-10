@@ -6,6 +6,7 @@
   <title>Admin Login — CareSphere</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem("caresphere_theme")||"light";if(t==="system"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var s=localStorage.getItem("caresphere_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(localStorage.getItem("caresphere_reduced_motion")==="true")document.documentElement.setAttribute("data-reduced-motion","true");}catch(e){}})();</script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -58,7 +59,7 @@
 
       <div style="padding-top:24px;">
         <div style="max-width:460px;">
-          <span class="badge badge-neutral mb-md" style="background:rgba(255,255,255,0.8);border:1px solid var(--border-light);">
+          <span class="badge badge-neutral mb-md auth-pill-badge">
             <span class="material-symbols-outlined" style="font-size:15px;color:var(--primary);" aria-hidden="true">admin_panel_settings</span>
             <span>CareSphere Governance Portal</span>
           </span>
@@ -122,7 +123,7 @@
           <button type="submit" class="btn btn-primary btn-rect btn-full">Sign In</button>
         </form>
 
-        <button type="button" id="try-admin-demo" class="btn btn-outline btn-rect btn-full mt-md" style="background:rgba(253,232,211,0.65);">
+        <button type="button" id="try-admin-demo" class="btn btn-outline btn-rect btn-full mt-md demo-account-btn">
           <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">shield_person</span>
           <span>Try Demo Account</span>
         </button>

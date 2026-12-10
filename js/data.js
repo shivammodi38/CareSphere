@@ -21841,17 +21841,12 @@ function getProviderDistanceKm(provider, cityObj) {
 const REAL_CITY_CACHE = {};
 
 function getDataMode() {
-  try {
-    const m = localStorage.getItem("caresphere_data_mode");
-    return m === "demo" ? "demo" : "real";
-  } catch (e) {
-    return "real";
-  }
+  return "real";
 }
 
-function setDataMode(mode) {
+function setDataMode() {
   try {
-    localStorage.setItem("caresphere_data_mode", mode === "demo" ? "demo" : "real");
+    localStorage.setItem("caresphere_data_mode", "real");
   } catch (e) {
     return;
   }

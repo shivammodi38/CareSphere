@@ -7,6 +7,7 @@
   <meta name="description" content="CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem("caresphere_theme")||"light";if(t==="system"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var s=localStorage.getItem("caresphere_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(localStorage.getItem("caresphere_reduced_motion")==="true")document.documentElement.setAttribute("data-reduced-motion","true");}catch(e){}})();</script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -81,11 +82,6 @@
         <div class="container">
           <div class="hero-grid">
             <div class="hero-copy">
-              <div class="badge badge-neutral" style="background:var(--surface-white);border:1px solid var(--border-light);align-self:flex-start;padding:6px 14px;">
-                <span class="material-symbols-outlined" style="font-size:16px;color:var(--primary);" aria-hidden="true">verified_user</span>
-                <span>Transparent healthcare discovery prototype</span>
-              </div>
-
               <h1 class="display-lg">Find the right care, closer to you.</h1>
 
               <p class="body-lg" style="max-width:56ch;">
@@ -124,7 +120,7 @@
                   <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">tune</span>
                   <span>Try Personalized Care Finder</span>
                 </a>
-                <a href="emergency.html" class="btn btn-outline btn-sm" style="border-color:#FECDCA;color:#B42318;">
+                <a href="emergency.html" class="btn btn-outline btn-sm hero-emergency-btn">
                   <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">ambulance</span>
                   <span>Emergency Care (112)</span>
                 </a>
@@ -595,8 +591,8 @@
                   '<img src="' + d.image + '" alt="' + d.name + '" class="doctor-thumb">' +
                   '<div style="flex:1;min-width:0;">' +
                     '<div class="flex-between" style="gap:4px;">' +
-                      '<span class="badge ' + (d.verified ? "badge-success" : "badge-info") + '">' + d.verificationLabel + '</span>' +
-                      '<span class="label-sm tabular-nums">' + (d.ratingLabel || (d.rating ? d.rating + ' ★ (' + d.reviewCount + ')' : 'Information unavailable')) + '</span>' +
+                      (d.verificationLabel ? '<span class="badge ' + (d.verified ? "badge-success" : "badge-info") + '">' + d.verificationLabel + '</span>' : '') +
+                      '<span class="label-sm tabular-nums"' + (d.verificationLabel ? '' : ' style="margin-left:auto;"') + '>' + (d.ratingLabel || (d.rating ? d.rating + ' ★ (' + d.reviewCount + ')' : 'Information unavailable')) + '</span>' +
                     '</div>' +
                     '<h3 class="title-lg mt-sm">' + d.name + '</h3>' +
                     '<p class="body-sm">' + d.subtitle + '</p>' +
