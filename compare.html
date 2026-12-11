@@ -259,7 +259,6 @@
         }
         let score = rating * 15 - dist * 5 - (wait * 0.4);
         if (p.price !== null && p.price !== undefined && p.price <= budget) score += 20;
-        if (p.verified) score += 10;
         return score;
       }
 
@@ -323,8 +322,8 @@
           card.innerHTML =
             '<div class="flex-col" style="gap:8px;">' +
               '<div class="flex-between">' +
-                (p.verificationLabel ? '<span class="badge ' + (p.verified ? "badge-success" : "badge-warning") + '">' + p.verificationLabel + '</span>' : '') +
-                '<button type="button" data-remove="' + p.id + '" class="label-sm" style="color:var(--error);' + (p.verificationLabel ? '' : 'margin-left:auto;') + '">Remove</button>' +
+                '<span class="badge badge-neutral">' + (p.categoryLabel || "Healthcare") + '</span>' +
+                '<button type="button" data-remove="' + p.id + '" class="label-sm" style="color:var(--error);">Remove</button>' +
               '</div>' +
               '<h3 class="title-lg">' + p.name + '</h3>' +
               '<p class="body-sm">' + (p.subtitle || p.categoryLabel) + '</p>' +
@@ -394,10 +393,6 @@
               return p.category === "stores" ? "Counter service (~" + p.waitMinutes + " mins)" : p.waitLabel;
             }
             return "Information unavailable";
-          }) +
-          makeRow("Credentials / License", function (p) {
-            const reg = p.regNumber ? " (" + p.regNumber + ")" : "";
-            return (p.verificationLabel || (p.verified ? "Verified Credentials" : "Not Verified")) + reg;
           }) +
           makeRow("Services / Treatments", function (p) {
             return (p.treatmentTypes && p.treatmentTypes.length) ? p.treatmentTypes.join(", ") : "Information unavailable";

@@ -80,10 +80,6 @@
                 <img id="doc-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBzYao7FxtJYmgPAlveuW2RG-Ez_3ku3Apzu7k4hVHHhq6OO3nk34kFeBfUA7T37tguZ0Y-JquOjmRYj8XyI39qILlIsQI8St9_WLArf6qEUrwLU7AOVGHqkParrjJY4xNN_7R6AxFMJYucBaf09_4uekbI2jMkGVHCMZFqsaV-Ad-24ZEJ6xezL5KwmkvxILy5HJ3OQSHyceOwowQQk5_lHmmArDmXDDSKdEyrPLZDCCKXlBsgGS7f" alt="Doctor portrait" style="width:130px;height:130px;border-radius:var(--radius-lg);object-fit:cover;border:1px solid var(--border-light);flex-shrink:0;">
                 <div class="flex-col" style="flex:1;gap:8px;">
                   <div class="flex-row" style="gap:8px;">
-                    <span id="doc-ver-badge" class="badge badge-success">
-                      <span class="material-symbols-outlined" style="font-size:14px;">verified</span>
-                      <span id="doc-ver-text">Verified Credential</span>
-                    </span>
                     <span id="doc-rating-text" class="label-md tabular-nums">4.8 ★ (142 patient reviews)</span>
                   </div>
                   <h1 id="doc-name" class="headline-lg">Dr. Ananya Deshmukh</h1>
@@ -109,57 +105,16 @@
               </div>
             </div>
 
-            <section aria-labelledby="verification-heading" class="card-mint">
-              <div class="flex-between mb-md">
-                <div class="flex-row">
-                  <span class="icon-circle" style="width:40px;height:40px;background:var(--surface-white);color:var(--primary);">
-                    <span class="material-symbols-outlined">verified_user</span>
-                  </span>
-                  <div>
-                    <h2 id="verification-heading" class="title-lg">Credential Verification</h2>
-                    <p id="doc-ver-subtitle" class="body-sm">Authoritative medical council registration status</p>
-                  </div>
-                </div>
-                <span id="doc-ver-pill" class="badge badge-neutral">Not Verified</span>
-              </div>
-              <div class="grid-3 card" style="padding:14px;box-shadow:none;">
-                <div>
-                  <span class="label-sm" style="color:var(--text-muted);display:block;">Registration Number</span>
-                  <span id="doc-reg" class="title-md tabular-nums">Information unavailable</span>
-                </div>
-                <div>
-                  <span class="label-sm" style="color:var(--text-muted);display:block;">Verification Source</span>
-                  <span id="doc-source" class="body-sm">Information unavailable</span>
-                </div>
-                <div>
-                  <span class="label-sm" style="color:var(--text-muted);display:block;">Last Checked Date</span>
-                  <span id="doc-last-checked" class="body-sm tabular-nums">Information unavailable</span>
-                </div>
-              </div>
-              <p class="body-sm mt-sm" style="color:var(--text-muted);">
-                Verification confirms registration details against an authoritative council record. An unverified listing does not imply fraud, and verified credentials do not replace personal medical judgment.
-              </p>
-            </section>
-
-            <section id="doc-practitioners-section" class="card flex-col hidden" style="gap:12px;">
-              <h2 class="headline-sm">Practitioners at this Practice Location</h2>
-              <div id="doc-practitioners-wrap" class="flex-col" style="gap:10px;"></div>
-            </section>
+            <div class="alert-banner alert-info" style="margin-bottom:0;">
+              <strong>Credential Notice:</strong> Professional credentials, degrees, and medical registrations are not independently verified by CareSphere. Listing details are sourced from Google Places; please confirm qualifications directly with the provider.
+            </div>
 
             <section class="card flex-col">
               <h2 class="headline-sm">About &amp; Services</h2>
               <p id="doc-about-text" class="body-md">Information unavailable</p>
-              <div class="grid-2 pt-md border-top">
-                <div>
-                  <h3 class="title-md mb-md">Education &amp; Qualifications</h3>
-                  <ul id="doc-edu-list" class="flex-col body-sm" style="gap:6px;">
-                    <li>Information unavailable</li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 class="title-md mb-md">Available Services</h3>
-                  <div id="doc-services" class="flex-row" style="gap:6px;"></div>
-                </div>
+              <div class="pt-md border-top">
+                <h3 class="title-md mb-md">Available Services</h3>
+                <div id="doc-services" class="flex-row" style="gap:6px;"></div>
               </div>
             </section>
 
@@ -284,63 +239,6 @@
 
       const NEUTRAL_DOCTOR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none"><rect width="120" height="120" rx="16" fill="#DAEBE3"/><circle cx="60" cy="44" r="20" fill="#657166"/><path d="M24 102c0-19.882 16.118-36 36-36s36 16.118 36 36" fill="#657166"/></svg>');
 
-      function renderVerificationStatus(status, regNumber, source, lastChecked) {
-        const badge = document.getElementById("doc-ver-badge");
-        const verText = document.getElementById("doc-ver-text");
-        const verPill = document.getElementById("doc-ver-pill");
-        const regEl = document.getElementById("doc-reg");
-        const srcEl = document.getElementById("doc-source");
-        const dateEl = document.getElementById("doc-last-checked");
-
-        const hasAuthoritative = status === "verified" && regNumber && regNumber !== "Information unavailable" && source && source !== "Information unavailable" && source !== "Google Places API";
-        if (hasAuthoritative) {
-          badge.className = "badge badge-success";
-          verText.textContent = "Verified Credentials";
-          verPill.className = "badge badge-success";
-          verPill.textContent = "Verified Credentials";
-        } else if (status === "pending") {
-          badge.className = "badge badge-warning";
-          verText.textContent = "Verification Pending";
-          verPill.className = "badge badge-warning";
-          verPill.textContent = "Verification Pending";
-        } else {
-          badge.className = "badge badge-neutral";
-          verText.textContent = "Not Verified";
-          verPill.className = "badge badge-neutral";
-          verPill.textContent = "Not Verified";
-        }
-        regEl.textContent = regNumber || "Information unavailable";
-        srcEl.textContent = (source && source !== "Google Places API") ? source : "Information unavailable";
-        dateEl.textContent = lastChecked || "Information unavailable";
-      }
-
-      function renderPractitionersList(list) {
-        const sec = document.getElementById("doc-practitioners-section");
-        const wrap = document.getElementById("doc-practitioners-wrap");
-        if (!sec || !wrap || !list || list.length === 0) return;
-        sec.classList.remove("hidden");
-        wrap.innerHTML = "";
-        for (let i = 0; i < list.length; i++) {
-          const pr = list[i];
-          const isVer = pr.verification_status === "verified" && pr.registration_number && pr.verification_source;
-          const stLabel = isVer ? "Verified Credentials" : (pr.verification_status === "pending" ? "Verification Pending" : "Not Verified");
-          const stClass = isVer ? "badge-success" : (pr.verification_status === "pending" ? "badge-warning" : "badge-neutral");
-          const card = document.createElement("div");
-          card.className = "card-cream";
-          card.style.padding = "14px";
-          card.innerHTML =
-            '<div class="flex-between" style="flex-wrap:wrap;gap:8px;">' +
-              '<div>' +
-                '<h3 class="title-md">' + pr.full_name + '</h3>' +
-                '<p class="body-sm">' + (pr.specialization || "Medical Practitioner") + (pr.qualifications ? ' · ' + pr.qualifications : '') + (pr.years_experience ? ' · ' + pr.years_experience + ' yrs exp' : '') + '</p>' +
-              '</div>' +
-              '<span class="badge ' + stClass + '">' + stLabel + '</span>' +
-            '</div>' +
-            '<p class="body-sm mt-sm">Reg: ' + (pr.registration_number || "Information unavailable") + ' · Council: ' + (pr.registering_authority || "Information unavailable") + ' · Fee: ' + (pr.consultation_fee ? '₹' + pr.consultation_fee : 'Information unavailable') + '</p>';
-          wrap.appendChild(card);
-        }
-      }
-
       function renderDoctor(doc) {
         if (!doc) return;
         const isClinicListing = doc.isRealData && (doc.name || "").toLowerCase().indexOf("dr.") !== 0 && (doc.name || "").toLowerCase().indexOf("dr ") !== 0;
@@ -365,21 +263,9 @@
           document.getElementById("doc-big-rating").textContent = "N/A";
         }
 
-        const verStatus = doc.verified ? "verified" : (doc.verificationStatus || "not_verified");
-        renderVerificationStatus(verStatus, doc.regNumber, doc.regSource, doc.lastCheckedDate || (doc.isFictionalDemo ? "Demo Record" : "Information unavailable"));
-
         document.getElementById("doc-about-text").textContent = doc.isFictionalDemo
           ? ("Provides outpatient consultations in " + (doc.locality || doc.city || "your city") + " (Demonstration record).")
-          : (isClinicListing ? ("Clinic / practice listing at " + (doc.locality || "this location") + ". Individual practitioner credentials are shown when verified.") : "Information unavailable");
-
-        const eduList = document.getElementById("doc-edu-list");
-        if (doc.qualifications) {
-          eduList.innerHTML = "<li>• " + doc.qualifications + "</li>";
-        } else if (doc.isFictionalDemo && doc.subtitle) {
-          eduList.innerHTML = "<li>• " + doc.subtitle + "</li>";
-        } else {
-          eduList.innerHTML = "<li>Information unavailable</li>";
-        }
+          : (isClinicListing ? ("Clinic / practice listing at " + (doc.locality || "this location") + ".") : "Practice listing sourced from Google Places.");
 
         const feeText = (doc.price !== null && doc.price !== undefined) ? "₹" + doc.price : "Information unavailable";
         document.getElementById("doc-fee").textContent = feeText;
@@ -439,13 +325,6 @@
 
         if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && (doc.placeId || doc.id)) {
           const pid = doc.placeId || doc.id;
-          if (typeof sbFetchPractitionersByPlace === "function") {
-            sbFetchPractitionersByPlace(pid).then(function (prRes) {
-              if (prRes.ok && Array.isArray(prRes.data) && prRes.data.length > 0) {
-                renderPractitionersList(prRes.data);
-              }
-            });
-          }
           function loadCareSphereReviews() {
             if (typeof sbFetchReviews !== "function") return;
             sbFetchReviews(pid).then(function (rvRes) {

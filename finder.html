@@ -263,7 +263,6 @@
                     <option value="match">Sort: Matches Your Preferences</option>
                     <option value="price">Sort: Lowest Reported Consultation Fee</option>
                     <option value="rating">Sort: Patient Ratings</option>
-                    <option value="verified">Sort: Verified Credentials</option>
                   </select>
                 </div>
 
@@ -273,6 +272,7 @@
                   <button type="button" data-group="clinics" class="chip finder-grp-btn">Nearby Clinics</button>
                   <button type="button" data-group="doctors" class="chip finder-grp-btn">Nearby Doctors</button>
                 </div>
+                <p class="body-sm" style="color:var(--text-muted);">Professional credentials are not independently verified by CareSphere.</p>
 
                 <div id="finder-list" class="flex-col" style="gap:14px;"></div>
 
@@ -604,10 +604,6 @@
               reasons.push("Relevant to " + spec);
             }
           }
-          if (p.verified) {
-            score += 15;
-            reasons.push("Verified Credentials");
-          }
           score += Math.round((p.rating || 3) * 2) - Math.round(p.distanceKm);
 
           if (budgetRange !== null) {
@@ -628,7 +624,6 @@
           if (sortMode === "match") return b.score - a.score;
           if (sortMode === "price") return (a.provider.price || 999999) - (b.provider.price || 999999);
           if (sortMode === "rating") return (b.provider.rating || 0) - (a.provider.rating || 0);
-          if (sortMode === "verified") return (b.provider.verified ? 1 : 0) - (a.provider.verified ? 1 : 0) || (a.provider.distanceKm - b.provider.distanceKm);
           return a.provider.distanceKm - b.provider.distanceKm;
         }
         matches.sort(sortFn);
@@ -676,9 +671,6 @@
           const pDir = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(p.lat, p.lng, p.placeId || p.id, p.name) : "#";
           const hasPhone = p.phone && p.phone !== "Information unavailable";
           const feeText = p.price !== null && p.price !== undefined ? "Consultation: ₹" + p.price : "Consultation fee: Information unavailable";
-          const verBadge = p.verified
-            ? '<span class="badge badge-success">Verified Credentials</span>'
-            : '<span class="badge badge-neutral">Not Verified</span>';
           const card = document.createElement("article");
           card.className = "provider-card";
           card.innerHTML =
@@ -686,7 +678,6 @@
               '<img src="' + p.image + '" alt="' + p.name + '" class="provider-card-img">' +
               '<div class="flex-col" style="gap:4px;">' +
                 '<div class="flex-row" style="gap:6px;">' +
-                  verBadge +
                   '<span class="badge badge-info">' + p.categoryLabel + '</span>' +
                   '<span class="label-sm tabular-nums">' + pRating + '</span>' +
                 '</div>' +
@@ -709,7 +700,7 @@
           const bp = topItem.provider;
           const bpRating = bp.ratingLabel || (bp.rating ? bp.rating + " ★" : "Information unavailable");
           const bpDir = typeof buildDirectionsUrl === "function" ? buildDirectionsUrl(bp.lat, bp.lng, bp.placeId || bp.id, bp.name) : "#";
-          const topLabel = sortMode === "match" ? "Matches Your Preferences" : (sortMode === "price" ? "Lowest Reported Consultation Fee" : (sortMode === "verified" ? "Verified Credentials" : "Nearest Suitable Provider"));
+          const topLabel = sortMode === "match" ? "Matches Your Preferences" : (sortMode === "price" ? "Lowest Reported Consultation Fee" : "Nearest Suitable Provider");
           bestSlot.innerHTML =
             '<div class="card-mint" style="padding:22px;">' +
               '<div class="flex-between mb-md">' +

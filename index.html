@@ -187,7 +187,7 @@
           <div class="section-header">
             <div>
               <h2 class="headline-lg">Explore nearby doctors</h2>
-              <p id="home-doctors-sub" class="body-md mt-sm">Practitioners in Pune with clear credential verification status.</p>
+              <p id="home-doctors-sub" class="body-md mt-sm">Healthcare practitioners and clinics near Pune.</p>
             </div>
             <a href="search.html?type=doctors" class="label-lg" style="color:var(--primary);display:inline-flex;align-items:center;gap:4px;">
               <span>View all doctors</span>
@@ -208,8 +208,7 @@
                   <img src="https://lh3.googleusercontent.com/aida/ALJJyrBzYao7FxtJYmgPAlveuW2RG-Ez_3ku3Apzu7k4hVHHhq6OO3nk34kFeBfUA7T37tguZ0Y-JquOjmRYj8XyI39qILlIsQI8St9_WLArf6qEUrwLU7AOVGHqkParrjJY4xNN_7R6AxFMJYucBaf09_4uekbI2jMkGVHCMZFqsaV-Ad-24ZEJ6xezL5KwmkvxILy5HJ3OQSHyceOwowQQk5_lHmmArDmXDDSKdEyrPLZDCCKXlBsgGS7f" alt="Portrait of Dr. Ananya Deshmukh" class="doctor-thumb">
                   <div style="flex:1;min-width:0;">
                     <div class="flex-between" style="gap:4px;">
-                      <span class="badge badge-success"><span class="material-symbols-outlined" style="font-size:14px;">verified</span>Verified</span>
-                      <span class="label-sm tabular-nums">4.8 ★ (142)</span>
+                      <span class="label-sm tabular-nums" style="margin-left:auto;">4.8 ★ (142)</span>
                     </div>
                     <h3 class="title-lg mt-sm">Dr. Ananya Deshmukh</h3>
                     <p class="body-sm">General Physician · 11 yrs exp</p>
@@ -232,8 +231,7 @@
                   <img src="https://lh3.googleusercontent.com/aida/ALJJyrBshuk-sXgwF07OPXDsjWX2oE7tDE3i7uEon3FdFm7LRhHR3lUfAJWrkYM3EdB52ITcpjeglzCYGwtUjGJw5m6pjOFx_i23Hds-Zlg3BI6VO_QNOPWmj34pQR7P4h3s5HMrrahxXOTvsxRAIyVtGh3tsKU9YqeGajTmTwdkvossd7NQox2DWlAuuOptRwQ91sc0G-ZpQI4y75ccLrZiN-tQlvNI2X63Ey9JlEwp6xf9PETMZ-S5cQ" alt="Portrait of Dr. Rohan Kulkarni" class="doctor-thumb">
                   <div style="flex:1;min-width:0;">
                     <div class="flex-between" style="gap:4px;">
-                      <span class="badge badge-success"><span class="material-symbols-outlined" style="font-size:14px;">verified</span>Verified</span>
-                      <span class="label-sm tabular-nums">4.9 ★ (98)</span>
+                      <span class="label-sm tabular-nums" style="margin-left:auto;">4.9 ★ (98)</span>
                     </div>
                     <h3 class="title-lg mt-sm">Dr. Rohan Kulkarni</h3>
                     <p class="body-sm">Cardiologist · 16 yrs exp</p>
@@ -380,10 +378,10 @@
           <div class="grid-3">
             <article class="card flex-col">
               <span class="icon-circle" style="background:var(--soft-mint);color:var(--primary);">
-                <span class="material-symbols-outlined">verified</span>
+                <span class="material-symbols-outlined">info</span>
               </span>
-              <h3 class="title-lg">1. Credential checks</h3>
-              <p class="body-md">Doctor profiles clearly separate verified medical council registrations from pending or unverified submissions.</p>
+              <h3 class="title-lg">1. Transparent provider details</h3>
+              <p class="body-md">View addresses, hours, contact details, and patient reviews. Professional credentials are not independently verified by CareSphere.</p>
             </article>
 
             <article class="card flex-col">
@@ -421,11 +419,11 @@
 
             <details class="faq-item">
               <summary>
-                <span>How does credential verification work?</span>
+                <span>Are professional credentials verified by CareSphere?</span>
                 <span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span>
               </summary>
               <p class="body-md mt-md">
-                Each practitioner profile displays a verification badge—Verified, Pending Check, or Unverified—along with the verification source (such as State Medical Council) and review date.
+                Professional credentials and medical registrations are not independently verified by CareSphere. Please confirm qualifications directly with the clinic or hospital.
               </p>
             </details>
 
@@ -456,7 +454,7 @@
 
           <div class="footer-col">
             <h3 class="label-lg">Trust &amp; Access</h3>
-            <a href="index.html#trust" class="footer-link">Verification Standards</a>
+            <a href="index.html#trust" class="footer-link">Trust &amp; Transparency</a>
             <a href="login.html" class="footer-link">Patient Login</a>
             <a href="profile.html" class="footer-link">User Dashboard</a>
             <a href="admin-login.html" class="footer-link">Admin Portal</a>
@@ -565,7 +563,7 @@
         if (docSub) {
           docSub.textContent = getDataMode() === "real"
             ? "Clinics and practitioners in " + city + " from public map listings."
-            : "Fictional demo practitioners in " + city + " with clear verification labels.";
+            : "Healthcare practitioners and clinics near " + city + ".";
         }
         if (docEmptyTitle) {
           docEmptyTitle.textContent = customEmptyMsg || (getDataMode() === "real"
@@ -591,8 +589,7 @@
                   '<img src="' + d.image + '" alt="' + d.name + '" class="doctor-thumb">' +
                   '<div style="flex:1;min-width:0;">' +
                     '<div class="flex-between" style="gap:4px;">' +
-                      (d.verificationLabel ? '<span class="badge ' + (d.verified ? "badge-success" : "badge-info") + '">' + d.verificationLabel + '</span>' : '') +
-                      '<span class="label-sm tabular-nums"' + (d.verificationLabel ? '' : ' style="margin-left:auto;"') + '>' + (d.ratingLabel || (d.rating ? d.rating + ' ★ (' + d.reviewCount + ')' : 'Information unavailable')) + '</span>' +
+                      '<span class="label-sm tabular-nums" style="margin-left:auto;">' + (d.ratingLabel || (d.rating ? d.rating + ' ★ (' + d.reviewCount + ')' : 'Information unavailable')) + '</span>' +
                     '</div>' +
                     '<h3 class="title-lg mt-sm">' + d.name + '</h3>' +
                     '<p class="body-sm">' + d.subtitle + '</p>' +

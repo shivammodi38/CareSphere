@@ -190,20 +190,13 @@
         </div>
 
         <div id="panel-reviews" class="hosp-panel flex-col hidden">
-          <article class="card">
-            <div class="flex-between mb-md">
-              <span class="title-md">Meenakshi Kulkarni</span>
-              <span class="label-sm tabular-nums" style="color:var(--text-muted);">4.8 ★ · 1 week ago</span>
+          <div id="hosp-google-reviews-wrap" class="flex-col" style="gap:12px;"></div>
+          <div class="flex-col pt-md border-top" style="gap:10px;margin-top:12px;">
+            <h3 class="title-md">CareSphere Patient Reviews</h3>
+            <div id="hosp-caresphere-reviews-list" class="flex-col" style="gap:10px;">
+              <p class="body-sm" style="color:var(--text-muted);">No CareSphere reviews yet.</p>
             </div>
-            <p class="body-md">Clean waiting area and clear billing breakdown before discharge. Nursing staff was very polite.</p>
-          </article>
-          <article class="card">
-            <div class="flex-between mb-md">
-              <span class="title-md">Rohan Patwardhan</span>
-              <span class="label-sm tabular-nums" style="color:var(--text-muted);">4.4 ★ · 3 weeks ago</span>
-            </div>
-            <p class="body-md">OPD waiting time was about 20 minutes on a weekday morning. Easy parking nearby.</p>
-          </article>
+          </div>
         </div>
 
         <div id="panel-location" class="hosp-panel card-mint hidden">
@@ -311,10 +304,10 @@
           }
         }
 
-        const reviewsPanel = document.getElementById("panel-reviews");
-        if (reviewsPanel) {
+        const googleReviewsWrap = document.getElementById("hosp-google-reviews-wrap");
+        if (googleReviewsWrap) {
+          googleReviewsWrap.innerHTML = "";
           if (hosp.reviews && hosp.reviews.length > 0) {
-            reviewsPanel.innerHTML = "";
             for (let i = 0; i < hosp.reviews.length; i++) {
               const rv = hosp.reviews[i];
               const art = document.createElement("article");
@@ -325,12 +318,73 @@
                   '<span class="label-sm tabular-nums" style="color:var(--text-muted);">' + (rv.rating || "-") + ' ★ · ' + (rv.time || "") + '</span>' +
                 '</div>' +
                 '<p class="body-md">' + (rv.text || "") + '</p>';
-              reviewsPanel.appendChild(art);
+              googleReviewsWrap.appendChild(art);
             }
           } else if (hosp.isRealData) {
-            reviewsPanel.innerHTML = '<article class="card"><p class="body-sm" style="color:var(--text-muted);">Reviews unavailable for this listing.</p></article>';
+            googleReviewsWrap.innerHTML = '<article class="card"><p class="body-sm" style="color:var(--text-muted);">Google reviews unavailable for this listing.</p></article>';
           }
         }
+
+        function loadHospitalCareSphereReviews() {
+          const pid = hosp.placeId || hosp.id;
+          const csList = document.getElementById("hosp-caresphere-reviews-list");
+          if (!csList || typeof sbFetchReviews !== "function" || !pid) return;
+          sbFetchReviews(pid).then(function (rvRes) {
+            const rows = (rvRes.ok && Array.isArray(rvRes.data)) ? rvRes.data : [];
+            const curUser = (typeof sbGetCurrentUser === "function") ? sbGetCurrentUser() : null;
+            if (rows.length === 0) {
+              csList.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">No CareSphere reviews yet.</p>';
+              return;
+            }
+            let sum = 0;
+            for (let i = 0; i < rows.length; i++) sum += Number(rows[i].overall_rating || 0);
+            const avg = (sum / rows.length).toFixed(1);
+            csList.innerHTML = '<p class="label-md tabular-nums">CareSphere Average: ' + avg + ' ★ (' + rows.length + ' review' + (rows.length === 1 ? '' : 's') + ')</p>';
+            for (let i = 0; i < rows.length; i++) {
+              const cr = rows[i];
+              const isAuthor = !!(curUser && cr.user_id === curUser.id);
+              const safeAuthor = typeof escapeHtmlText === "function" ? escapeHtmlText(cr.author_name) : cr.author_name;
+              const safeText = typeof escapeHtmlText === "function" ? escapeHtmlText(cr.review_text) : cr.review_text;
+              const art = document.createElement("article");
+              art.className = "card";
+              art.innerHTML =
+                '<div class="flex-between mb-sm">' +
+                  '<span class="title-md">' + safeAuthor + '</span>' +
+                  '<span class="label-sm tabular-nums">' + cr.overall_rating + ' ★ · CareSphere Review' + (cr.status === "pending" ? " · Pending Moderation" : "") + '</span>' +
+                '</div>' +
+                '<p class="body-md">' + safeText + '</p>' +
+                '<div class="flex-row mt-sm" style="gap:8px;">' +
+                  (isAuthor
+                    ? '<button type="button" data-edit-rev="' + cr.id + '" class="btn btn-outline btn-sm hosp-edit-rev">Edit</button>' +
+                      '<button type="button" data-del-rev="' + cr.id + '" class="btn btn-ghost btn-sm hosp-del-rev" style="color:var(--error);">Delete</button>'
+                    : '<button type="button" data-rep-rev="' + cr.id + '" class="btn btn-ghost btn-sm hosp-rep-rev">Report</button>') +
+                '</div>';
+              csList.appendChild(art);
+            }
+            const eBtns = csList.querySelectorAll(".hosp-edit-rev");
+            for (let i = 0; i < eBtns.length; i++) {
+              eBtns[i].addEventListener("click", function () {
+                const rid = this.getAttribute("data-edit-rev");
+                const target = rows.filter(function (x) { return x.id === rid; })[0];
+                if (target && typeof openEditReviewModal === "function") openEditReviewModal(target, loadHospitalCareSphereReviews);
+              });
+            }
+            const dBtns = csList.querySelectorAll(".hosp-del-rev");
+            for (let i = 0; i < dBtns.length; i++) {
+              dBtns[i].addEventListener("click", function () {
+                const rid = this.getAttribute("data-del-rev");
+                if (typeof sbDeleteReview === "function") sbDeleteReview(rid).then(loadHospitalCareSphereReviews);
+              });
+            }
+            const rBtns = csList.querySelectorAll(".hosp-rep-rev");
+            for (let i = 0; i < rBtns.length; i++) {
+              rBtns[i].addEventListener("click", function () {
+                openReportModal(hosp.name + " (Review)");
+              });
+            }
+          });
+        }
+        loadHospitalCareSphereReviews();
 
         const cmpBtn = document.getElementById("hosp-compare-btn");
         function refreshCmp() {
@@ -351,7 +405,11 @@
           openAppointmentModal(hosp.name, hosp.locality || hosp.address || "", hosp.priceLabel || "Information unavailable");
         };
         document.getElementById("hosp-review-btn").onclick = function () {
-          openReviewModal(hosp.name, (hosp.subtitle || "Hospital") + " · " + (hosp.locality || ""));
+          openReviewModal(hosp.name, (hosp.subtitle || "Hospital") + " · " + (hosp.locality || ""), {
+            placeId: hosp.placeId || hosp.id,
+            category: "hospitals",
+            onSubmitted: loadHospitalCareSphereReviews
+          });
         };
         document.getElementById("hosp-report-btn").onclick = function () {
           openReportModal(hosp.name + " · " + (hosp.locality || ""));

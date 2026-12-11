@@ -42,10 +42,6 @@
           <button type="button" data-tab="diagnostics" class="dash-nav-btn">
             <span class="flex-row"><span class="material-symbols-outlined">biotech</span><span>Diagnostic Centres</span></span>
           </button>
-          <button type="button" data-tab="verification" class="dash-nav-btn">
-            <span class="flex-row"><span class="material-symbols-outlined">verified_user</span><span>Verification</span></span>
-            <span class="badge badge-warning">4</span>
-          </button>
           <button type="button" data-tab="reviews" class="dash-nav-btn">
             <span class="flex-row"><span class="material-symbols-outlined">rate_review</span><span>Reviews</span></span>
             <span class="badge badge-success">3</span>
@@ -117,11 +113,6 @@
               <p class="headline-lg tabular-nums mt-sm">186</p>
               <span class="body-sm">Doctors, hospitals &amp; diagnostic centres</span>
             </article>
-            <article class="card-cream">
-              <span class="label-md" style="color:var(--text-muted);">Credential verification requests</span>
-              <p class="headline-lg tabular-nums mt-sm">4</p>
-              <button type="button" data-jump="verification" class="label-sm mt-sm" style="text-decoration:underline;">Review queue →</button>
-            </article>
             <article class="card-peach">
               <span class="label-md" style="color:var(--text-muted);">Pending reports</span>
               <p class="headline-lg tabular-nums mt-sm">3</p>
@@ -142,10 +133,6 @@
           <div class="grid-2">
             <section class="card flex-col">
               <h2 class="title-lg">Priority administrative tasks</h2>
-              <div class="flex-between pt-md border-top">
-                <div><p class="label-lg">Verify Dr. Kavita Joshi's MMC registration</p><p class="body-sm">Pending Review · Submitted 2 days ago</p></div>
-                <button type="button" data-jump="verification" class="btn btn-soft btn-sm">Review</button>
-              </div>
               <div class="flex-between pt-md border-top">
                 <div><p class="label-lg">Inspect concern REP-2025-104 (Clinic timings)</p><p class="body-sm">Reported for Kothrud Care Clinic</p></div>
                 <button type="button" data-jump="reports" class="btn btn-outline btn-sm">Inspect</button>
@@ -191,21 +178,6 @@
                 <tr><th>Provider</th><th>Category</th><th>Locality</th><th>Status</th><th style="text-align:right;">Actions</th></tr>
               </thead>
               <tbody id="listings-tbody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="tab-verification" class="admin-panel hidden flex-col" style="gap:16px;">
-          <div>
-            <h1 class="headline-md">Credential Verification</h1>
-            <p class="body-sm">Review fictional demonstration credentials. Statuses below are simulated for prototype evaluation only.</p>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr><th>Doctor Name</th><th>Qualifications</th><th>Registration No.</th><th>Source</th><th>Last Check</th><th>Status</th><th style="text-align:right;">Action</th></tr>
-              </thead>
-              <tbody id="verification-tbody"></tbody>
             </table>
           </div>
         </section>
@@ -462,81 +434,6 @@
 
       const auditLogEntries = [];
 
-      function renderVerifications() {
-        const tbody = document.getElementById("verification-tbody");
-        tbody.innerHTML = "";
-        for (let i = 0; i < verifications.length; i++) {
-          const v = verifications[i];
-          const badgeCls = v.status === "Verified Credentials" ? "badge-success" : (v.status === "Verification Pending" ? "badge-warning" : "badge-neutral");
-          const tr = document.createElement("tr");
-          tr.innerHTML =
-            '<td><strong>' + v.name + '</strong></td>' +
-            '<td>' + v.qual + '</td>' +
-            '<td class="tabular-nums">' + v.reg + '</td>' +
-            '<td>' + v.src + '</td>' +
-            '<td class="tabular-nums">' + v.date + '</td>' +
-            '<td><span class="badge ' + badgeCls + '">' + v.status + '</span></td>' +
-            '<td style="text-align:right;"><button type="button" data-ver-idx="' + i + '" class="btn btn-outline btn-sm">Review Details</button></td>';
-          tbody.appendChild(tr);
-        }
-
-        const btns = tbody.querySelectorAll("[data-ver-idx]");
-        for (let i = 0; i < btns.length; i++) {
-          btns[i].addEventListener("click", function () {
-            const item = verifications[Number(this.getAttribute("data-ver-idx"))];
-            openDrawer("Credential Verification · " + item.name,
-              '<p><strong>Qualifications:</strong> ' + item.qual + '</p>' +
-              '<p><strong>Registration No.:</strong> ' + item.reg + '</p>' +
-              '<p><strong>Authority Source:</strong> ' + item.src + '</p>' +
-              '<label class="form-group mt-sm"><span class="form-label">Verification Source</span>' +
-              '<input id="drawer-ver-source" type="text" value="' + item.src + '" class="input-field"></label>',
-              ["Verified Credentials", "Verification Pending", "Not Verified"],
-              item.status,
-              function (newStatus) {
-                const prevStatus = item.status;
-                const srcInput = document.getElementById("drawer-ver-source");
-                const chosenSource = srcInput ? srcInput.value.trim() : item.src;
-                if (newStatus === "Verified Credentials" && (!item.reg || item.reg === "Information unavailable" || !chosenSource)) {
-                  alert("Cannot approve Verified Credentials without a registration number and authoritative source.");
-                  return;
-                }
-                const today = new Date().toISOString().slice(0, 10);
-                item.status = newStatus;
-                item.src = chosenSource || item.src;
-                item.date = today;
-                auditLogEntries.unshift({
-                  name: item.name,
-                  prev: prevStatus,
-                  next: newStatus,
-                  src: item.src,
-                  date: today
-                });
-                if (item.sbId && typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbAdminUpdatePractitionerVerification === "function") {
-                  const statusMap = {
-                    "Verified Credentials": "verified",
-                    "Verification Pending": "pending",
-                    "Not Verified": "not_verified"
-                  };
-                  const dbStatus = statusMap[newStatus] || "not_verified";
-                  sbAdminUpdatePractitionerVerification(item.sbId, {
-                    verification_status: dbStatus,
-                    verification_source: item.src,
-                    verified_at: dbStatus === "verified" ? new Date().toISOString() : null
-                  }, {
-                    practitioner_id: item.sbId,
-                    previous_status: statusMap[prevStatus] || "not_verified",
-                    new_status: dbStatus,
-                    verification_source: item.src,
-                    notes: document.getElementById("drawer-note") ? document.getElementById("drawer-note").value : ""
-                  });
-                }
-                renderVerifications();
-              }
-            );
-          });
-        }
-      }
-
       if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig()) {
         const sbUser = typeof sbGetCurrentUser === "function" ? sbGetCurrentUser() : null;
         if (!sbUser) {
@@ -549,28 +446,71 @@
             window.location.href = "admin-login.html";
             return;
           }
-          if (typeof sbAdminFetchPractitioners === "function") {
-            sbAdminFetchPractitioners().then(function (prRes) {
-              if (prRes.ok && Array.isArray(prRes.data)) {
-                verifications.length = 0;
-                for (let i = 0; i < prRes.data.length; i++) {
-                  const pr = prRes.data[i];
-                  const uiStatus = pr.verification_status === "verified" ? "Verified Credentials" : (pr.verification_status === "pending" ? "Verification Pending" : "Not Verified");
-                  verifications.push({
-                    sbId: pr.id,
-                    name: pr.full_name,
-                    qual: pr.qualifications || "Information unavailable",
-                    reg: pr.registration_number || "Information unavailable",
-                    src: pr.verification_source || pr.registering_authority || "Information unavailable",
-                    date: pr.verified_at ? pr.verified_at.slice(0, 10) : "Pending",
-                    status: uiStatus
-                  });
+          if (typeof sbAdminFetchTable === "function") {
+            sbAdminFetchTable("profiles", "created_at.desc").then(function (uRes) {
+              if (uRes.ok && Array.isArray(uRes.data)) {
+                const uEl = document.querySelector("#tab-overview .kpi-grid article:first-child .headline-lg");
+                if (uEl) uEl.textContent = uRes.data.length;
+                const uTbody = document.querySelector("#tab-users tbody");
+                if (uTbody) {
+                  uTbody.innerHTML = "";
+                  for (let i = 0; i < uRes.data.length; i++) {
+                    const u = uRes.data[i];
+                    const tr = document.createElement("tr");
+                    tr.innerHTML =
+                      '<td><strong>' + (u.full_name || "CareSphere User") + '</strong></td>' +
+                      '<td>' + (u.email || "") + '</td>' +
+                      '<td>' + (u.city || "Pune") + '</td>' +
+                      '<td><span class="badge ' + (u.role === "admin" ? "badge-success" : "badge-neutral") + '">' + (u.role || "user") + '</span></td>' +
+                      '<td style="text-align:right;"><span class="label-sm">' + (u.created_at ? u.created_at.slice(0, 10) : "") + '</span></td>';
+                    uTbody.appendChild(tr);
+                  }
                 }
-                renderVerifications();
               }
             });
-          }
-          if (typeof sbAdminFetchTable === "function") {
+            sbAdminFetchTable("providers_enrichment", "updated_at.desc").then(function (pRes) {
+              if (pRes.ok && Array.isArray(pRes.data)) {
+                listings = pRes.data.map(function (p) {
+                  return { id: p.place_id, name: p.name || p.place_id, cat: p.category || "doctors", loc: p.city || "", status: "Active" };
+                });
+                renderListings();
+              }
+            });
+            sbAdminFetchTable("appointment_requests", "created_at.desc").then(function (aRes) {
+              if (aRes.ok && Array.isArray(aRes.data)) {
+                const aTbody = document.querySelector("#tab-appointments tbody");
+                if (aTbody) {
+                  aTbody.innerHTML = "";
+                  for (let i = 0; i < aRes.data.length; i++) {
+                    const a = aRes.data[i];
+                    const tr = document.createElement("tr");
+                    tr.innerHTML =
+                      '<td><strong>' + (a.patient_name || "") + '</strong></td>' +
+                      '<td>' + (a.provider_name || "") + '</td>' +
+                      '<td>' + (a.preferred_date || "") + ' · ' + (a.preferred_slot || "") + '</td>' +
+                      '<td><span class="badge badge-info">' + (a.status || "Requested") + '</span></td>' +
+                      '<td style="text-align:right;"><span class="label-sm">' + (a.patient_phone || "") + '</span></td>';
+                    aTbody.appendChild(tr);
+                  }
+                }
+              }
+            });
+            if (typeof sbAdminFetchActivityLogs === "function") {
+              sbAdminFetchActivityLogs().then(function (lRes) {
+                if (lRes.ok && Array.isArray(lRes.data)) {
+                  const actList = document.querySelector("#tab-activity ul, #tab-overview ul");
+                  if (actList && lRes.data.length > 0) {
+                    actList.innerHTML = "";
+                    for (let i = 0; i < Math.min(10, lRes.data.length); i++) {
+                      const l = lRes.data[i];
+                      const li = document.createElement("li");
+                      li.textContent = "• " + l.action + (l.details ? ": " + l.details : "") + " (" + (l.created_at ? l.created_at.slice(0, 10) : "") + ")";
+                      actList.appendChild(li);
+                    }
+                  }
+                }
+              });
+            }
             sbAdminFetchTable("caresphere_reviews", "created_at.desc").then(function (rvRes) {
               if (rvRes.ok && Array.isArray(rvRes.data)) {
                 reviews.length = 0;
@@ -716,7 +656,6 @@
         switchTab("hospitals");
       });
 
-      renderVerifications();
       renderReports();
       renderAdminReviews();
     });

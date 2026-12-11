@@ -143,10 +143,10 @@
               </div>
 
               <div class="filter-group">
-                <span class="label-lg">Availability &amp; Trust</span>
-                <label class="check-row"><input type="checkbox" id="filter-today"><span>Available today (Demo)</span></label>
-                <label class="check-row"><input type="checkbox" id="filter-verified"><span>Verified credentials only</span></label>
+                <span class="label-lg">Availability</span>
+                <label class="check-row"><input type="checkbox" id="filter-today"><span>Available today</span></label>
               </div>
+              <p class="body-sm" style="color:var(--text-muted);margin-top:8px;">Professional credentials are not independently verified by CareSphere.</p>
             </aside>
 
             <div class="flex-col" style="gap:18px;">
@@ -208,7 +208,7 @@
           </button>
         </div>
         <div class="modal-body">
-          <label class="check-row"><input type="checkbox" id="mobile-verified-only"><span>Verified credentials only</span></label>
+          <label class="check-row"><input type="checkbox" id="mobile-today-only"><span>Available today</span></label>
           <label class="check-row"><input type="checkbox" id="mobile-within-2km"><span>Within 2 km</span></label>
         </div>
         <div class="modal-footer">
@@ -529,7 +529,6 @@
         const maxDist = getSelectedMaxDistance();
         const ratingEl = document.querySelector(".filter-rating:checked");
         const minRating = ratingEl ? parseFloat(ratingEl.value) : 0;
-        const verifiedOnly = document.getElementById("filter-verified").checked;
         const todayOnly = document.getElementById("filter-today").checked;
         const loc = locSelect.value;
         const q = searchInput.value.trim().toLowerCase();
@@ -548,7 +547,6 @@
             continue;
           }
           if (minRating > 0 && (p.rating === null || p.rating < minRating)) continue;
-          if (verifiedOnly && !p.verified) continue;
           if (todayOnly && !p.availableToday) continue;
 
           const searchable = (p.name + " " + p.subtitle + " " + p.locality + " " + p.treatmentTypes.join(" ")).toLowerCase();
@@ -630,7 +628,6 @@
               '<div class="flex-col" style="gap:4px;">' +
                 '<div class="flex-row" style="gap:6px;">' +
                   '<span class="badge badge-neutral">' + (p.categoryLabel || "Healthcare") + '</span>' +
-                  (p.verificationLabel ? '<span class="badge ' + (p.verified ? "badge-success" : "badge-info") + '">' + p.verificationLabel + '</span>' : '') +
                   outsideBadge +
                   '<span class="label-sm tabular-nums">' + ratingDisplay + '</span>' +
                 '</div>' +
@@ -747,7 +744,7 @@
         });
       }
 
-      const filterInputs = document.querySelectorAll(".filter-dist, .filter-rating, #filter-verified, #filter-today");
+      const filterInputs = document.querySelectorAll(".filter-dist, .filter-rating, #filter-today");
       for (let i = 0; i < filterInputs.length; i++) {
         filterInputs[i].addEventListener("change", function () {
           const distEl = document.querySelector(".filter-dist:checked");
@@ -763,7 +760,6 @@
         if (customDistWrap) customDistWrap.classList.add("hidden");
         if (customDistInput) customDistInput.value = "";
         document.querySelector('.filter-rating[value="0"]').checked = true;
-        document.getElementById("filter-verified").checked = false;
         document.getElementById("filter-today").checked = false;
         locSelect.value = "all";
         searchInput.value = "";
@@ -803,7 +799,8 @@
         sheet.classList.add("hidden");
       });
       document.getElementById("mobile-apply-btn").addEventListener("click", function () {
-        document.getElementById("filter-verified").checked = document.getElementById("mobile-verified-only").checked;
+        const mobToday = document.getElementById("mobile-today-only");
+        if (mobToday) document.getElementById("filter-today").checked = mobToday.checked;
         if (document.getElementById("mobile-within-2km").checked) {
           document.querySelector('.filter-dist[value="5"]').checked = true;
         }
@@ -811,7 +808,8 @@
         renderResults(false);
       });
       document.getElementById("mobile-clear-btn").addEventListener("click", function () {
-        document.getElementById("mobile-verified-only").checked = false;
+        const mobToday = document.getElementById("mobile-today-only");
+        if (mobToday) mobToday.checked = false;
         document.getElementById("mobile-within-2km").checked = false;
         sheet.classList.add("hidden");
         clearAll();

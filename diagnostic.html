@@ -175,13 +175,12 @@
               </div>
 
               <div id="panel-reviews" class="diag-panel card hidden">
-                <div class="grid-3">
-                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Cleanliness</span><span class="title-lg tabular-nums">4.8 / 5</span></div>
-                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Staff behaviour</span><span class="title-lg tabular-nums">4.7 / 5</span></div>
-                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Waiting time</span><span class="title-lg tabular-nums">4.5 / 5</span></div>
-                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Service experience</span><span class="title-lg tabular-nums">4.7 / 5</span></div>
-                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Pricing transparency</span><span class="title-lg tabular-nums">4.6 / 5</span></div>
-                  <div><span class="label-sm" style="color:var(--text-muted);display:block;">Overall experience</span><span class="title-lg tabular-nums">4.7 / 5</span></div>
+                <div id="diag-google-reviews-wrap" class="flex-col" style="gap:12px;"></div>
+                <div class="flex-col pt-md border-top" style="gap:12px;margin-top:12px;">
+                  <h3 class="title-md">CareSphere Patient Reviews</h3>
+                  <div id="diag-caresphere-reviews-list" class="flex-col" style="gap:10px;">
+                    <p class="body-sm" style="color:var(--text-muted);">No CareSphere reviews yet.</p>
+                  </div>
                 </div>
               </div>
 
@@ -297,7 +296,7 @@
           testsPanel.innerHTML = '<div class="card-cream"><p class="body-md">Test pricing and packages: Information unavailable for this diagnostic centre.</p></div>';
         }
 
-        const reviewsPanel = document.getElementById("panel-reviews");
+        const reviewsPanel = document.getElementById("diag-google-reviews-wrap");
         if (reviewsPanel) {
           if (diag.reviews && diag.reviews.length > 0) {
             reviewsPanel.innerHTML = "";
@@ -314,7 +313,7 @@
               reviewsPanel.appendChild(art);
             }
           } else if (diag.isRealData) {
-            reviewsPanel.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">Reviews unavailable for this listing.</p>';
+            reviewsPanel.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">Google reviews unavailable for this listing.</p>';
           }
         }
 
@@ -340,8 +339,74 @@
         document.getElementById("mobile-diag-btn").onclick = function () {
           openAppointmentModal(diag.name + " (" + selInput.value + ")", diag.locality || diag.address || "", diag.priceLabel || "Information unavailable");
         };
+        function loadDiagCareSphereReviews() {
+          const pid = diag.placeId || diag.id;
+          const csList = document.getElementById("diag-caresphere-reviews-list");
+          if (!csList || typeof sbFetchReviews !== "function" || !pid) return;
+          sbFetchReviews(pid).then(function (rvRes) {
+            const rows = (rvRes.ok && Array.isArray(rvRes.data)) ? rvRes.data : [];
+            const curUser = (typeof sbGetCurrentUser === "function") ? sbGetCurrentUser() : null;
+            if (rows.length === 0) {
+              csList.innerHTML = '<p class="body-sm" style="color:var(--text-muted);">No CareSphere reviews yet.</p>';
+              return;
+            }
+            let sum = 0;
+            for (let i = 0; i < rows.length; i++) sum += Number(rows[i].overall_rating || 0);
+            const avg = (sum / rows.length).toFixed(1);
+            csList.innerHTML = '<p class="label-md tabular-nums">CareSphere Average: ' + avg + ' ★ (' + rows.length + ' review' + (rows.length === 1 ? '' : 's') + ')</p>';
+            for (let i = 0; i < rows.length; i++) {
+              const cr = rows[i];
+              const isAuthor = !!(curUser && cr.user_id === curUser.id);
+              const safeAuthor = typeof escapeHtmlText === "function" ? escapeHtmlText(cr.author_name) : cr.author_name;
+              const safeText = typeof escapeHtmlText === "function" ? escapeHtmlText(cr.review_text) : cr.review_text;
+              const art = document.createElement("article");
+              art.className = "card";
+              art.style.cssText = "box-shadow:none;background:var(--surface);";
+              art.innerHTML =
+                '<div class="flex-between mb-sm">' +
+                  '<span class="title-md">' + safeAuthor + '</span>' +
+                  '<span class="label-sm tabular-nums">' + cr.overall_rating + ' ★ · CareSphere Review' + (cr.status === "pending" ? " · Pending Moderation" : "") + '</span>' +
+                '</div>' +
+                '<p class="body-md">' + safeText + '</p>' +
+                '<div class="flex-row mt-sm" style="gap:8px;">' +
+                  (isAuthor
+                    ? '<button type="button" data-edit-rev="' + cr.id + '" class="btn btn-outline btn-sm diag-edit-rev">Edit</button>' +
+                      '<button type="button" data-del-rev="' + cr.id + '" class="btn btn-ghost btn-sm diag-del-rev" style="color:var(--error);">Delete</button>'
+                    : '<button type="button" data-rep-rev="' + cr.id + '" class="btn btn-ghost btn-sm diag-rep-rev">Report</button>') +
+                '</div>';
+              csList.appendChild(art);
+            }
+            const eBtns = csList.querySelectorAll(".diag-edit-rev");
+            for (let i = 0; i < eBtns.length; i++) {
+              eBtns[i].addEventListener("click", function () {
+                const rid = this.getAttribute("data-edit-rev");
+                const target = rows.filter(function (x) { return x.id === rid; })[0];
+                if (target && typeof openEditReviewModal === "function") openEditReviewModal(target, loadDiagCareSphereReviews);
+              });
+            }
+            const dBtns = csList.querySelectorAll(".diag-del-rev");
+            for (let i = 0; i < dBtns.length; i++) {
+              dBtns[i].addEventListener("click", function () {
+                const rid = this.getAttribute("data-del-rev");
+                if (typeof sbDeleteReview === "function") sbDeleteReview(rid).then(loadDiagCareSphereReviews);
+              });
+            }
+            const rBtns = csList.querySelectorAll(".diag-rep-rev");
+            for (let i = 0; i < rBtns.length; i++) {
+              rBtns[i].addEventListener("click", function () {
+                openReportModal(diag.name + " (Review)");
+              });
+            }
+          });
+        }
+        loadDiagCareSphereReviews();
+
         document.getElementById("diag-review-btn").onclick = function () {
-          openReviewModal(diag.name, diag.locality || diag.address || "");
+          openReviewModal(diag.name, diag.locality || diag.address || "", {
+            placeId: diag.placeId || diag.id,
+            category: "diagnostics",
+            onSubmitted: loadDiagCareSphereReviews
+          });
         };
         document.getElementById("diag-report-btn").onclick = function () {
           openReportModal(diag.name + " · " + (diag.locality || diag.address || ""));
