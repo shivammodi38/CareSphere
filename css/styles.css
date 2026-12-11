@@ -2309,6 +2309,28 @@ html[data-theme="dark"] .alert-info {
   color: #F1F5F2;
 }
 
+html[data-theme="dark"] .alert-warning {
+  background-color: #362B1D;
+  border-color: #54422B;
+  color: #F4C987;
+}
+
+html[data-theme="dark"] .alert-error {
+  background-color: #3B1F22;
+  border-color: #6B3338;
+  color: #FFD6D6;
+}
+
+html[data-theme="dark"] .btn-soft {
+  background-color: #263831;
+  color: #A8D5BA;
+  border-color: #34463D;
+}
+
+html[data-theme="dark"] .btn-soft:hover {
+  background-color: #2E4239;
+}
+
 html[data-theme="dark"] .data-table thead,
 html[data-theme="dark"] .compare-table thead {
   background-color: #15231E;

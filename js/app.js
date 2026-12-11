@@ -10,6 +10,7 @@ function getActiveNavKey(overrideKey) {
   if (currentPage === "diagnostic.html") return "diagnostics";
   if (currentPage === "finder.html") return "finder";
   if (currentPage === "compare.html") return "compare";
+  if (currentPage === "medicine.html") return "medicine";
   if (currentPage === "emergency.html") return "emergency";
   if (currentPage === "search.html") {
     if (typeParam === "hospitals") return "hospitals";
@@ -42,7 +43,8 @@ function initGlobalNavigation() {
       '<a href="search.html?type=doctors" data-nav-key="doctors" class="nav-link">Find Doctors</a>' +
       '<a href="search.html?type=hospitals" data-nav-key="hospitals" class="nav-link">Hospitals</a>' +
       '<a href="finder.html" data-nav-key="finder" class="nav-link">Find Care</a>' +
-      '<a href="compare.html" data-nav-key="compare" class="nav-link">Compare</a>';
+      '<a href="compare.html" data-nav-key="compare" class="nav-link">Compare</a>' +
+      '<a href="medicine.html" data-nav-key="medicine" class="nav-link">Medicine Lens</a>';
   }
 
   const actions = document.querySelector(".header-actions");
@@ -68,6 +70,7 @@ function initGlobalNavigation() {
       '<a href="search.html?type=hospitals" data-nav-key="hospitals" class="mobile-nav-link">Hospitals</a>' +
       '<a href="finder.html" data-nav-key="finder" class="mobile-nav-link">Find Care</a>' +
       '<a href="compare.html" data-nav-key="compare" class="mobile-nav-link">Compare</a>' +
+      '<a href="medicine.html" data-nav-key="medicine" class="mobile-nav-link">Medicine Lens</a>' +
       '<a href="emergency.html" data-nav-key="emergency" class="mobile-nav-link" style="color:#B42318;font-weight:700;">Emergency</a>';
     drawer.innerHTML = linksHtml;
     if (mobLoc) drawer.insertBefore(mobLoc, drawer.firstChild);

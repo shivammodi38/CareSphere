@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Lens — CareSphere</title>
+  <meta name="description" content="Scan medicine packaging or search by brand and generic name to view sourced medicine safety information.">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem("caresphere_theme")||"light";if(t==="system"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var s=localStorage.getItem("caresphere_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(localStorage.getItem("caresphere_reduced_motion")==="true")document.documentElement.setAttribute("data-reduced-motion","true");}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="index.html" class="brand-link">
+              <span class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.5 2.8 5.5 6.5 4.5c2.1-.6 4.2.2 5.5 1.8 1.3-1.6 3.4-2.4 5.5-1.8 3.7 1 5.3 5 3.5 8-2.5 4.15-9 8.5-9 8.5z"></path>
+                  <path d="M12 8v6M9 11h6"></path>
+                </svg>
+              </span>
+              <span class="title-lg">CareSphere</span>
+            </a>
+
+            <div class="location-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <select id="nav-location" aria-label="Select city" class="location-select"></select>
+            </div>
+          </div>
+
+          <nav aria-label="Main navigation" class="nav-links"></nav>
+
+          <div class="header-actions">
+            <div id="header-auth-area" class="header-auth-links">
+              <a href="login.html" class="btn btn-ghost btn-sm">Log in</a>
+              <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+            </div>
+            <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="mobile-menu-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="mobile-nav-drawer hidden"></div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="band-cream" style="padding:28px 0;">
+        <div class="container">
+          <nav aria-label="Breadcrumb" class="breadcrumb mb-md">
+            <a href="index.html">Home</a>
+            <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
+            <span style="color:var(--text-main);font-weight:600;">Medicine Lens</span>
+          </nav>
+          <span class="badge badge-info mb-md">Packaging Scan &amp; Sourced Drug Information</span>
+          <h1 class="headline-lg">Medicine Lens</h1>
+          <p class="body-md mt-sm" style="max-width:68ch;">
+            Search medicines by brand or generic name, or scan clearly printed medicine strip and box packaging to read visible text and view sourced drug safety information.
+          </p>
+        </div>
+      </section>
+
+      <section class="section-pad">
+        <div class="container flex-col" style="gap:24px;">
+          <div class="alert-banner alert-warning" style="margin-bottom:0;">
+            <strong>Medical Safety Notice:</strong> Educational information only. Do not consume unidentified medicines. Packaging recognition does not confirm authenticity, and CareSphere does not provide personalized dosages, diagnoses, prescriptions, or automatic alternatives. Always consult a qualified doctor or pharmacist before starting, stopping, or changing any medication.
+          </div>
+
+          <div class="grid-2" style="align-items:start;gap:24px;">
+            <section class="card flex-col" style="gap:16px;">
+              <div class="flex-row" style="gap:10px;">
+                <span class="icon-circle" style="background:var(--soft-mint);color:var(--primary);width:40px;height:40px;">
+                  <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                </span>
+                <div>
+                  <h2 class="headline-sm">Search Medicine by Name</h2>
+                  <p class="body-sm">Enter a brand name, generic ingredient, or combination medicine.</p>
+                </div>
+              </div>
+
+              <form id="med-search-form" class="flex-row" style="gap:8px;flex-wrap:wrap;">
+                <input id="med-search-input" type="search" class="input-field" style="flex:1;min-width:200px;" placeholder="e.g. Paracetamol, Ibuprofen, Amoxicillin">
+                <button type="submit" id="med-search-btn" class="btn btn-primary">Search</button>
+              </form>
+
+              <div class="chip-row">
+                <span class="label-sm" style="color:var(--text-muted);">Examples:</span>
+                <button type="button" data-med-q="Paracetamol" class="chip med-example-chip">Paracetamol</button>
+                <button type="button" data-med-q="Ibuprofen" class="chip med-example-chip">Ibuprofen</button>
+                <button type="button" data-med-q="Amoxicillin" class="chip med-example-chip">Amoxicillin</button>
+                <button type="button" data-med-q="Metformin" class="chip med-example-chip">Metformin</button>
+              </div>
+
+              <div id="med-source-notice" class="card-cream" style="padding:12px;">
+                <p class="body-sm" id="med-abdm-status-text">
+                  Checking medicine information sources...
+                </p>
+              </div>
+            </section>
+
+            <section class="card flex-col" style="gap:16px;">
+              <div class="flex-row" style="gap:10px;">
+                <span class="icon-circle" style="background:var(--warm-cream);color:var(--text-main);width:40px;height:40px;">
+                  <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+                </span>
+                <div>
+                  <h2 class="headline-sm">Scan Medicine Packaging</h2>
+                  <p class="body-sm">Upload or capture a clear photo of a medicine strip or box. Loose tablets cannot be identified by colour, shape, or size.</p>
+                </div>
+              </div>
+
+              <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">upload_file</span>
+                  <span>Upload Packaging Photo</span>
+                  <input id="med-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="hidden">
+                </label>
+                <button type="button" id="med-camera-btn" class="btn btn-soft btn-sm">
+                  <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">videocam</span>
+                  <span>Use Device Camera</span>
+                </button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">smartphone</span>
+                  <span>Mobile Camera</span>
+                  <input id="med-mobile-camera-input" type="file" accept="image/*" capture="environment" class="hidden">
+                </label>
+              </div>
+
+              <div id="med-camera-wrap" class="hidden flex-col" style="gap:10px;">
+                <video id="med-video" autoplay playsinline style="width:100%;max-height:240px;border-radius:var(--radius-md);background:#000;object-fit:cover;"></video>
+                <div class="flex-row" style="gap:8px;">
+                  <button type="button" id="med-capture-btn" class="btn btn-primary btn-sm">Capture Photo</button>
+                  <button type="button" id="med-stop-camera-btn" class="btn btn-outline btn-sm">Close Camera</button>
+                </div>
+              </div>
+
+              <div id="med-camera-error" class="alert-banner alert-error hidden" style="margin-bottom:0;" role="status"></div>
+
+              <div id="med-preview-wrap" class="hidden flex-col" style="gap:10px;">
+                <p class="body-sm" style="color:var(--text-muted);">Drag across the image to crop out personal details before scanning.</p>
+                <canvas id="med-crop-canvas" style="max-width:100%;border-radius:var(--radius-md);border:1px solid var(--border-light);cursor:crosshair;touch-action:none;"></canvas>
+                <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="med-apply-crop-btn" class="btn btn-outline btn-sm">Apply Crop</button>
+                  <button type="button" id="med-reset-crop-btn" class="btn btn-ghost btn-sm">Reset Image</button>
+                  <button type="button" id="med-remove-img-btn" class="btn btn-ghost btn-sm" style="color:var(--error);">Remove Photo</button>
+                </div>
+
+                <label class="check-row" style="margin-top:4px;">
+                  <input id="med-ai-consent" type="checkbox">
+                  <span class="body-sm">I consent to sending this cropped packaging image to CareSphere's secure server for AI text extraction (images are not stored).</span>
+                </label>
+
+                <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="med-scan-local-btn" class="btn btn-primary btn-sm">Scan Text (Local OCR)</button>
+                  <button type="button" id="med-scan-ai-btn" class="btn btn-outline btn-sm hidden">Extract via Secure AI</button>
+                </div>
+              </div>
+
+              <div id="med-ocr-status" class="alert-banner alert-info hidden" style="margin-bottom:0;" role="status"></div>
+            </section>
+          </div>
+
+          <section id="med-ocr-summary" class="card hidden flex-col" style="gap:12px;">
+            <div class="flex-between" style="flex-wrap:wrap;gap:8px;">
+              <h2 class="headline-sm">Extracted Packaging Text</h2>
+              <span id="med-expiry-badge" class="badge badge-neutral">Expiry: Not clearly readable</span>
+            </div>
+            <div id="med-ocr-warning" class="alert-banner alert-error hidden" style="margin-bottom:0;"></div>
+            <div class="grid-3">
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Detected Brand / Name</span><strong id="ocr-brand">—</strong></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Detected Ingredients</span><strong id="ocr-generic">—</strong></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Detected Strength</span><strong id="ocr-strength">—</strong></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Dosage Form</span><strong id="ocr-form">—</strong></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Manufacturer</span><strong id="ocr-mfg">—</strong></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Expiry Date</span><strong id="ocr-expiry">—</strong></div>
+            </div>
+            <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+              <button type="button" id="med-search-from-ocr-btn" class="btn btn-primary btn-sm">Find Matching Medicine</button>
+            </div>
+          </section>
+
+          <section id="med-candidates-section" class="hidden flex-col" style="gap:14px;">
+            <div>
+              <h2 class="headline-sm">Confirm Matching Medicine</h2>
+              <p class="body-sm">Select the exact medicine matching your packaging or query before viewing product details.</p>
+            </div>
+            <div id="med-candidates-status" class="alert-banner alert-info hidden" style="margin-bottom:0;"></div>
+            <div id="med-candidates-list" class="grid-2" style="gap:14px;"></div>
+          </section>
+
+          <section id="med-details-section" class="card hidden flex-col" style="gap:18px;">
+            <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <span id="det-source-badge" class="badge badge-info">openFDA (US FDA Drug Label — US Jurisdiction)</span>
+                <h2 id="det-brand-name" class="headline-lg mt-sm">—</h2>
+                <p id="det-generic-name" class="title-md" style="color:var(--primary);">—</p>
+              </div>
+              <div class="flex-col" style="align-items:flex-end;gap:4px;">
+                <span id="det-rx-badge" class="badge badge-neutral">—</span>
+                <span id="det-effective-date" class="label-sm tabular-nums" style="color:var(--text-muted);">Effective date: —</span>
+              </div>
+            </div>
+
+            <div class="grid-3 card-cream" style="padding:16px;box-shadow:none;">
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Active Ingredients</span><p id="det-active" class="body-sm mt-xs">—</p></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Strength</span><p id="det-strength" class="body-sm mt-xs">—</p></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Dosage Form</span><p id="det-dosage-form" class="body-sm mt-xs">—</p></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Manufacturer</span><p id="det-manufacturer" class="body-sm mt-xs">—</p></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Prescription Status</span><p id="det-rx" class="body-sm mt-xs">—</p></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Source Reference</span><a id="det-source-link" href="#" target="_blank" rel="noopener noreferrer" class="label-sm" style="color:var(--primary);text-decoration:underline;">View Official Label →</a></div>
+            </div>
+
+            <div class="grid-2" style="gap:16px;">
+              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Approved Uses</h3><p id="det-uses" class="body-sm mt-sm">—</p></div>
+              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Common Side Effects</h3><p id="det-common-se" class="body-sm mt-sm">—</p></div>
+              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Serious Side Effects &amp; Warnings</h3><p id="det-serious-se" class="body-sm mt-sm">—</p></div>
+              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Contraindications</h3><p id="det-contra" class="body-sm mt-sm">—</p></div>
+              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Safety Precautions</h3><p id="det-precautions" class="body-sm mt-sm">—</p></div>
+              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Drug Interactions</h3><p id="det-interactions" class="body-sm mt-sm">—</p></div>
+              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Pregnancy &amp; Breastfeeding</h3><p id="det-pregnancy" class="body-sm mt-sm">—</p></div>
+              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Storage Instructions</h3><p id="det-storage" class="body-sm mt-sm">—</p></div>
+            </div>
+
+            <div class="alert-banner alert-info" style="margin-bottom:0;">
+              Educational information only. Do not start, stop, or change any medication without consulting a licensed doctor or pharmacist. CareSphere does not store your uploaded medicine images or search queries.
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="flex-col" style="gap:10px;">
+            <span class="title-lg">CareSphere</span>
+            <p class="body-sm" style="max-width:36ch;">
+              CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
+            </p>
+          </div>
+          <div>
+            <p class="title-sm mb-md">Discover</p>
+            <div class="footer-links">
+              <a href="search.html?type=doctors" class="footer-link">Find Doctors</a>
+              <a href="search.html?type=hospitals" class="footer-link">Hospitals</a>
+              <a href="finder.html" class="footer-link">Personalized Care Finder</a>
+              <a href="medicine.html" class="footer-link">Medicine Lens</a>
+            </div>
+          </div>
+          <div>
+            <p class="title-sm mb-md">Trust &amp; Access</p>
+            <div class="footer-links">
+              <a href="emergency.html" class="footer-link">Emergency Care (112)</a>
+              <a href="login.html" class="footer-link">Patient Login</a>
+              <a href="profile.html" class="footer-link">User Dashboard</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="js/config.js"></script>
+  <script src="js/cities.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/medicine.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchForm = document.getElementById("med-search-form");
+      const searchInput = document.getElementById("med-search-input");
+      const exampleChips = document.querySelectorAll(".med-example-chip");
+      const abdmStatusEl = document.getElementById("med-abdm-status-text");
+
+      const fileInput = document.getElementById("med-file-input");
+      const mobCameraInput = document.getElementById("med-mobile-camera-input");
+      const cameraBtn = document.getElementById("med-camera-btn");
+      const cameraWrap = document.getElementById("med-camera-wrap");
+      const videoEl = document.getElementById("med-video");
+      const captureBtn = document.getElementById("med-capture-btn");
+      const stopCameraBtn = document.getElementById("med-stop-camera-btn");
+      const cameraErrEl = document.getElementById("med-camera-error");
+
+      const previewWrap = document.getElementById("med-preview-wrap");
+      const canvas = document.getElementById("med-crop-canvas");
+      const ctx = canvas.getContext("2d");
+      const applyCropBtn = document.getElementById("med-apply-crop-btn");
+      const resetCropBtn = document.getElementById("med-reset-crop-btn");
+      const removeImgBtn = document.getElementById("med-remove-img-btn");
+      const aiConsentCheck = document.getElementById("med-ai-consent");
+      const scanLocalBtn = document.getElementById("med-scan-local-btn");
+      const scanAiBtn = document.getElementById("med-scan-ai-btn");
+      const ocrStatusEl = document.getElementById("med-ocr-status");
+
+      const ocrSummarySec = document.getElementById("med-ocr-summary");
+      const ocrWarningEl = document.getElementById("med-ocr-warning");
+      const candidatesSec = document.getElementById("med-candidates-section");
+      const candidatesStatusEl = document.getElementById("med-candidates-status");
+      const candidatesListEl = document.getElementById("med-candidates-list");
+      const detailsSec = document.getElementById("med-details-section");
+
+      let mediaStream = null;
+      let originalImg = null;
+      let workingDataUrl = "";
+      let dragStart = null;
+      let dragRect = null;
+      let lastParsedOcr = null;
+
+      checkAbdmRegistryStatus().then(function (abdmRes) {
+        if (abdmStatusEl) {
+          abdmStatusEl.textContent = "Data Sources: openFDA Drug Label API (US Jurisdiction, Active) · ABDM Drug Registry (" + (abdmRes.ok ? "Connected" : "Requires authorized NHA partner credentials") + ")";
+        }
+      });
+
+      function stopCamera() {
+        if (mediaStream) {
+          const tracks = mediaStream.getTracks();
+          for (let i = 0; i < tracks.length; i++) tracks[i].stop();
+          mediaStream = null;
+        }
+        cameraWrap.classList.add("hidden");
+      }
+
+      function drawImageToCanvas(imgObj) {
+        const maxW = 560;
+        const scale = imgObj.width > maxW ? (maxW / imgObj.width) : 1;
+        canvas.width = Math.round(imgObj.width * scale);
+        canvas.height = Math.round(imgObj.height * scale);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+        workingDataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      }
+
+      function loadImageFromDataUrl(dataUrl) {
+        const img = new Image();
+        img.onload = function () {
+          originalImg = img;
+          dragRect = null;
+          drawImageToCanvas(img);
+          previewWrap.classList.remove("hidden");
+          ocrStatusEl.classList.add("hidden");
+          ocrSummarySec.classList.add("hidden");
+        };
+        img.src = dataUrl;
+      }
+
+      function handleSelectedFile(file) {
+        if (!file) return;
+        cameraErrEl.classList.add("hidden");
+        if (file.size > 4 * 1024 * 1024) {
+          cameraErrEl.textContent = "Please choose an image smaller than 4 MB.";
+          cameraErrEl.classList.remove("hidden");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          loadImageFromDataUrl(ev.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      fileInput.addEventListener("change", function () {
+        if (this.files && this.files[0]) handleSelectedFile(this.files[0]);
+      });
+      mobCameraInput.addEventListener("change", function () {
+        if (this.files && this.files[0]) handleSelectedFile(this.files[0]);
+      });
+
+      cameraBtn.addEventListener("click", function () {
+        cameraErrEl.classList.add("hidden");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          cameraErrEl.textContent = "Live camera is not supported in this browser. Please upload a packaging photograph instead.";
+          cameraErrEl.classList.remove("hidden");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+          .then(function (stream) {
+            mediaStream = stream;
+            videoEl.srcObject = stream;
+            cameraWrap.classList.remove("hidden");
+          })
+          .catch(function () {
+            cameraErrEl.textContent = "Camera permission denied or unavailable. You can still upload a medicine packaging photo.";
+            cameraErrEl.classList.remove("hidden");
+          });
+      });
+
+      stopCameraBtn.addEventListener("click", stopCamera);
+
+      captureBtn.addEventListener("click", function () {
+        if (!videoEl.videoWidth) return;
+        const tmp = document.createElement("canvas");
+        tmp.width = videoEl.videoWidth;
+        tmp.height = videoEl.videoHeight;
+        tmp.getContext("2d").drawImage(videoEl, 0, 0);
+        const url = tmp.toDataURL("image/jpeg", 0.9);
+        stopCamera();
+        loadImageFromDataUrl(url);
+      });
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: Math.max(0, Math.min(canvas.width, (clientX - rect.left) * (canvas.width / rect.width))),
+          y: Math.max(0, Math.min(canvas.height, (clientY - rect.top) * (canvas.height / rect.height)))
+        };
+      }
+
+      function redrawWithSelection() {
+        if (!originalImg) return;
+        drawImageToCanvas(originalImg);
+        if (dragRect && dragRect.w > 8 && dragRect.h > 8) {
+          ctx.strokeStyle = "#657166";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(dragRect.x, dragRect.y, dragRect.w, dragRect.h);
+        }
+      }
+
+      canvas.addEventListener("mousedown", function (e) {
+        dragStart = getCanvasPoint(e);
+        dragRect = null;
+      });
+      canvas.addEventListener("mousemove", function (e) {
+        if (!dragStart) return;
+        const pt = getCanvasPoint(e);
+        dragRect = {
+          x: Math.min(dragStart.x, pt.x),
+          y: Math.min(dragStart.y, pt.y),
+          w: Math.abs(pt.x - dragStart.x),
+          h: Math.abs(pt.y - dragStart.y)
+        };
+        redrawWithSelection();
+      });
+      window.addEventListener("mouseup", function () { dragStart = null; });
+
+      applyCropBtn.addEventListener("click", function () {
+        if (!dragRect || dragRect.w < 15 || dragRect.h < 15) return;
+        const tmp = document.createElement("canvas");
+        tmp.width = Math.round(dragRect.w);
+        tmp.height = Math.round(dragRect.h);
+        drawImageToCanvas(originalImg);
+        tmp.getContext("2d").drawImage(canvas, dragRect.x, dragRect.y, dragRect.w, dragRect.h, 0, 0, tmp.width, tmp.height);
+        loadImageFromDataUrl(tmp.toDataURL("image/jpeg", 0.9));
+      });
+
+      resetCropBtn.addEventListener("click", function () {
+        if (originalImg) {
+          dragRect = null;
+          drawImageToCanvas(originalImg);
+        }
+      });
+
+      removeImgBtn.addEventListener("click", function () {
+        originalImg = null;
+        workingDataUrl = "";
+        dragRect = null;
+        fileInput.value = "";
+        mobCameraInput.value = "";
+        previewWrap.classList.add("hidden");
+        ocrSummarySec.classList.add("hidden");
+        ocrStatusEl.classList.add("hidden");
+      });
+
+      aiConsentCheck.addEventListener("change", function () {
+        scanAiBtn.classList.toggle("hidden", !this.checked);
+      });
+
+      function displayParsedOcr(parsed) {
+        lastParsedOcr = parsed;
+        document.getElementById("ocr-brand").textContent = parsed.brandName || "Unreadable";
+        document.getElementById("ocr-generic").textContent = parsed.genericIngredients || "Not clearly readable";
+        document.getElementById("ocr-strength").textContent = parsed.strength || "Not clearly readable";
+        document.getElementById("ocr-form").textContent = parsed.dosageForm || "Not clearly readable";
+        document.getElementById("ocr-mfg").textContent = parsed.manufacturer || "Not clearly readable";
+        document.getElementById("ocr-expiry").textContent = parsed.expiryDate || "Not clearly readable";
+
+        const expBadge = document.getElementById("med-expiry-badge");
+        if (parsed.isExpired) {
+          expBadge.className = "badge badge-error";
+          expBadge.textContent = "Expired Packaging (" + parsed.expiryDate + ")";
+        } else if (parsed.expiryDate && parsed.expiryDate !== "Not clearly readable") {
+          expBadge.className = "badge badge-success";
+          expBadge.textContent = "Expiry: " + parsed.expiryDate;
+        } else {
+          expBadge.className = "badge badge-neutral";
+          expBadge.textContent = "Expiry: Not clearly readable";
+        }
+
+        if (parsed.isUnclear) {
+          ocrWarningEl.textContent = "Unable to read clear medicine packaging text. Please upload a clearer photograph of the strip or box. CareSphere never identifies loose tablets by colour, shape, or size.";
+          ocrWarningEl.classList.remove("hidden");
+        } else if (parsed.isExpired) {
+          ocrWarningEl.textContent = "Warning: This packaging shows a past expiry date (" + parsed.expiryDate + "). Do not consume expired medicines; consult a pharmacist or doctor.";
+          ocrWarningEl.classList.remove("hidden");
+        } else {
+          ocrWarningEl.classList.add("hidden");
+        }
+
+        ocrSummarySec.classList.remove("hidden");
+      }
+
+      scanLocalBtn.addEventListener("click", function () {
+        if (!workingDataUrl) return;
+        ocrStatusEl.className = "alert-banner alert-info";
+        ocrStatusEl.textContent = "Extracting visible text locally with Tesseract.js...";
+        ocrStatusEl.classList.remove("hidden");
+        scanLocalBtn.disabled = true;
+
+        runLocalTesseractOcr(workingDataUrl, function (st, prog) {
+          ocrStatusEl.textContent = "OCR: " + st + " (" + Math.round((prog || 0) * 100) + "%)";
+        })
+          .then(function (txt) {
+            scanLocalBtn.disabled = false;
+            ocrStatusEl.classList.add("hidden");
+            const parsed = parseMedicinePackagingText(txt);
+            displayParsedOcr(parsed);
+          })
+          .catch(function (err) {
+            scanLocalBtn.disabled = false;
+            ocrStatusEl.className = "alert-banner alert-error";
+            ocrStatusEl.textContent = err.message || "Could not extract packaging text locally.";
+            ocrStatusEl.classList.remove("hidden");
+          });
+      });
+
+      scanAiBtn.addEventListener("click", function () {
+        if (!workingDataUrl || !aiConsentCheck.checked) return;
+        const b64 = workingDataUrl.split(",")[1] || "";
+        ocrStatusEl.className = "alert-banner alert-info";
+        ocrStatusEl.textContent = "Sending cropped packaging photo securely for text extraction...";
+        ocrStatusEl.classList.remove("hidden");
+        scanAiBtn.disabled = true;
+
+        runConsentedEdgeOcr(b64, "image/jpeg").then(function (res) {
+          scanAiBtn.disabled = false;
+          if (!res.ok || !res.extracted) {
+            ocrStatusEl.className = "alert-banner alert-error";
+            ocrStatusEl.textContent = res.error || "Secure AI text extraction unavailable. Use Local OCR or manual search.";
+            return;
+          }
+          ocrStatusEl.classList.add("hidden");
+          const ex = res.extracted;
+          const parsed = parseMedicinePackagingText(ex.rawText || (ex.brandName || ""));
+          if (ex.brandName) parsed.brandName = ex.brandName;
+          if (ex.genericIngredients) parsed.genericIngredients = ex.genericIngredients;
+          if (ex.strength) parsed.strength = ex.strength;
+          if (ex.dosageForm) parsed.dosageForm = ex.dosageForm;
+          if (ex.manufacturer) parsed.manufacturer = ex.manufacturer;
+          if (ex.expiryDate) parsed.expiryDate = ex.expiryDate;
+          if (ex.isLooseOrUnreadable) parsed.isUnclear = true;
+          if (ex.brandName && !ex.isLooseOrUnreadable) parsed.suggestedQuery = ex.brandName;
+          displayParsedOcr(parsed);
+        });
+      });
+
+      document.getElementById("med-search-from-ocr-btn").addEventListener("click", function () {
+        if (!lastParsedOcr || lastParsedOcr.isUnclear || !lastParsedOcr.suggestedQuery) {
+          candidatesStatusEl.className = "alert-banner alert-warning";
+          candidatesStatusEl.textContent = "Cannot search from unclear packaging text. Please take a clearer photo or type the medicine name manually.";
+          candidatesStatusEl.classList.remove("hidden");
+          candidatesSec.classList.remove("hidden");
+          return;
+        }
+        searchInput.value = lastParsedOcr.suggestedQuery;
+        executeMedicineSearch(lastParsedOcr.suggestedQuery);
+      });
+
+      function renderMedicineDetails(med) {
+        document.getElementById("det-source-badge").textContent = med.sourceName;
+        document.getElementById("det-brand-name").textContent = med.brandName;
+        document.getElementById("det-generic-name").textContent = "Generic: " + med.genericName;
+        document.getElementById("det-rx-badge").textContent = med.prescriptionRequirement;
+        document.getElementById("det-effective-date").textContent = "Effective date: " + med.effectiveDate;
+        document.getElementById("det-active").textContent = med.activeIngredients;
+        document.getElementById("det-strength").textContent = med.strength;
+        document.getElementById("det-dosage-form").textContent = med.dosageForm;
+        document.getElementById("det-manufacturer").textContent = med.manufacturer;
+        document.getElementById("det-rx").textContent = med.prescriptionRequirement;
+        document.getElementById("det-source-link").href = med.sourceUrl;
+        document.getElementById("det-uses").textContent = med.approvedUses;
+        document.getElementById("det-common-se").textContent = med.commonSideEffects;
+        document.getElementById("det-serious-se").textContent = med.seriousSideEffects;
+        document.getElementById("det-contra").textContent = med.contraindications;
+        document.getElementById("det-precautions").textContent = med.safetyPrecautions;
+        document.getElementById("det-interactions").textContent = med.drugInteractions;
+        document.getElementById("det-pregnancy").textContent = med.pregnancyBreastfeeding;
+        document.getElementById("det-storage").textContent = med.storageInstructions;
+        detailsSec.classList.remove("hidden");
+        detailsSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function executeMedicineSearch(query) {
+        const q = String(query || "").trim();
+        if (!q) return;
+        candidatesSec.classList.remove("hidden");
+        detailsSec.classList.add("hidden");
+        candidatesListEl.innerHTML = "";
+        candidatesStatusEl.className = "alert-banner alert-info";
+        candidatesStatusEl.textContent = "Searching openFDA Drug Labels for \"" + q + "\"...";
+        candidatesStatusEl.classList.remove("hidden");
+
+        fetchOpenFdaMedicines(q).then(function (res) {
+          if (!res.ok) {
+            candidatesStatusEl.className = "alert-banner alert-error";
+            candidatesStatusEl.textContent = res.error || "Unable to fetch medicine records.";
+            return;
+          }
+          const items = res.results || [];
+          if (items.length === 0) {
+            candidatesStatusEl.className = "alert-banner alert-warning";
+            candidatesStatusEl.textContent = "No matching drug labels found for \"" + q + "\". Check the spelling or search by generic ingredient name.";
+            return;
+          }
+          candidatesStatusEl.classList.add("hidden");
+          for (let i = 0; i < items.length; i++) {
+            const m = items[i];
+            const card = document.createElement("article");
+            card.className = "card flex-col";
+            card.style.justifyContent = "space-between";
+            card.innerHTML =
+              '<div>' +
+                '<div class="flex-between" style="gap:8px;">' +
+                  '<span class="badge badge-info">' + escapeMedicineHtml(m.sourceName) + '</span>' +
+                  '<span class="label-sm tabular-nums">' + escapeMedicineHtml(m.strength) + '</span>' +
+                '</div>' +
+                '<h3 class="title-lg mt-sm">' + escapeMedicineHtml(m.brandName) + '</h3>' +
+                '<p class="body-sm">Generic: ' + escapeMedicineHtml(m.genericName) + '</p>' +
+                '<p class="body-sm" style="color:var(--text-muted);">Form: ' + escapeMedicineHtml(m.dosageForm) + ' · Mfg: ' + escapeMedicineHtml(m.manufacturer) + '</p>' +
+              '</div>' +
+              '<div class="pt-md border-top" style="margin-top:12px;">' +
+                '<button type="button" data-med-idx="' + i + '" class="btn btn-primary btn-sm confirm-med-btn">Confirm &amp; View Details</button>' +
+              '</div>';
+            candidatesListEl.appendChild(card);
+          }
+          const cBtns = candidatesListEl.querySelectorAll(".confirm-med-btn");
+          for (let i = 0; i < cBtns.length; i++) {
+            cBtns[i].addEventListener("click", function () {
+              const idx = Number(this.getAttribute("data-med-idx"));
+              if (items[idx]) renderMedicineDetails(items[idx]);
+            });
+          }
+        });
+      }
+
+      searchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        executeMedicineSearch(searchInput.value);
+      });
+
+      for (let i = 0; i < exampleChips.length; i++) {
+        exampleChips[i].addEventListener("click", function () {
+          const q = this.getAttribute("data-med-q") || "";
+          searchInput.value = q;
+          executeMedicineSearch(q);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
