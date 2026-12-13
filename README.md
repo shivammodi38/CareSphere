@@ -1,28 +1,44 @@
-# CareSphere — Healthcare Discovery & Comparison
+# CareSphere — Healthcare Discovery, SmartCompare & Medicine Lens
 
-CareSphere helps people discover, explore and compare healthcare providers (hospitals, doctors, clinics, and diagnostic centres) based on their location, budget, treatment requirements and personal preferences. Built using **HTML5**, **CSS3**, and **Vanilla JavaScript** with Google Maps / Google Places API, Supabase backend foundation, and 16-language support.
+CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences, and inspect sourced medicine label information using Medicine Lens.
 
-## Project Structure
+## Technology Stack
 
-- `index.html` — Homepage with hero search, primary service categories (Hospitals, Doctors, Diagnostic Centres), nearby providers, trust standards, and FAQ
-- `emergency.html` — Immediate emergency guidance (112 / 108) and nearest hospital discovery
-- `login.html` — Patient login with doctor portrait, password recovery, and automatic redirection
-- `signup.html` — Patient registration with validation and email verification flow
-- `finder.html` — Simplified Healthcare Finder with optional disease/specialization, budget, and distance filters
-- `search.html` — Healthcare Search Results with category tabs (Doctors, Hospitals, Diagnostics), distance filters, pagination, and interactive map
-- `doctor.html` — Doctor & Clinic Details with authoritative credential verification status and separate Google/CareSphere reviews
-- `hospital.html` — Hospital Details with photo, departments, reviews, and interactive map
-- `diagnostic.html` — Diagnostic Centre Details with test pricing and interactive map
-- `compare.html` — Optional Healthcare Comparison for 2–3 same-category providers
-- `profile.html` — User Dashboard (Overview, Appointments, Saved Providers, Reviews, Reports, Profile, Settings)
-- `admin-login.html` — Administrator Login
-- `admin-dashboard.html` — Admin Dashboard for listings, doctor credential verification, review moderation, and concern reports
-- `css/styles.css` — Shared responsive stylesheet using the CareSphere color palette (`#99CDD8`, `#DAEBE3`, `#FDE8D3`, `#F3C3B2`, `#CFD6C4`, `#657166`)
-- `js/cities.js` — Local geographic dataset of 310 Indian cities, district headquarters, and towns covering all 28 States and 8 Union Territories
-- `js/places.js` — On-demand Google Places API (New) and Google Maps JS integration
-- `js/supabase.js` — Supabase Auth and Row Level Security REST helpers
-- `js/i18n.js` & `translations/` — Multilingual support across 16 Indian languages
+- HTML5, CSS3, Vanilla JavaScript (no frontend frameworks)
+- Google Maps JavaScript API & Google Places API (New)
+- DailyMed REST API v2 (U.S. National Library of Medicine) via Supabase Edge Function (`medicine-lens`)
+- Tesseract.js (lazy-loaded client-side packaging OCR)
+- Supabase Auth & PostgreSQL with Row Level Security (RLS)
 
-## How to Run
+## Active Pages
 
-Open `index.html` directly in any modern web browser, or serve the folder with a local static server (`python3 -m http.server 8000`).
+- `index.html` — Homepage & nationwide location selector
+- `search.html` — Healthcare Search (`All`, `Hospitals`, `Clinics`, `Doctors`, and dedicated `?type=diagnostics`)
+- `finder.html` — Personalized Healthcare Finder
+- `compare.html` — SmartCompare (2–4 providers)
+- `emergency.html` — Emergency Care Guidance (`112` / `108` & nearest hospitals)
+- `medicine.html` — Medicine Lens (DailyMed search & local Tesseract.js OCR)
+- `doctor.html`, `hospital.html`, `diagnostic.html` — Provider Details & CareSphere Reviews
+- `login.html`, `signup.html`, `profile.html` — Authentication & User Dashboard
+- `admin-login.html`, `admin-dashboard.html` — Role-Protected Administration
+
+## Setup Instructions
+
+1. **Configure API Keys** in `js/config.js`:
+   - `GOOGLE_MAPS_API_KEY` (Maps JavaScript API & Places API New)
+   - `SUPABASE_URL` and `SUPABASE_ANON_KEY`
+2. **Initialize Supabase Database**:
+   - Open your Supabase Dashboard → **SQL Editor** and run `supabase/active_setup.sql`.
+   - Register your admin account via `signup.html`, then promote it in SQL Editor:
+     ```sql
+     UPDATE public.profiles SET role = 'admin' WHERE email = 'your-admin-email@example.com';
+     ```
+3. **Deploy Medicine Lens Edge Function**:
+   ```bash
+   supabase functions deploy medicine-lens
+   ```
+4. **Run Locally**:
+   ```bash
+   python3 -m http.server 8000
+   ```
+   Open `http://localhost:8000/index.html`.

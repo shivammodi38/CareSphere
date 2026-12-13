@@ -93,7 +93,7 @@
               </div>
 
               <div class="form-group">
-                <label for="cmp-search" class="form-label">2. Search &amp; Select Provider (Max 3)</label>
+                <label for="cmp-search" class="form-label">2. Search &amp; Select Provider (2–4)</label>
                 <div class="flex-row" style="flex-wrap:nowrap;">
                   <input id="cmp-search" type="search" placeholder="Filter provider name..." class="input-field" style="flex:1;">
                 </div>
@@ -213,7 +213,11 @@
         for (let i = 0; i < activeCityProviders.length; i++) {
           if (activeCityProviders[i].id === id) return activeCityProviders[i];
         }
-        return getProviderById(id);
+        if (typeof getCompareItemsMap === "function") {
+          const map = getCompareItemsMap();
+          if (map && map[id]) return map[id];
+        }
+        return null;
       }
 
       if (selectedIds.length > 0) {
@@ -263,50 +267,48 @@
       }
 
       function ensureCityDefaults() {
-        const cat = catSelect.value;
-        const cityIds = activeCityProviders.map(function (x) { return x.id; });
-        selectedIds = selectedIds.filter(function (id) { return cityIds.indexOf(id) !== -1; });
-        if (selectedIds.length === 0 && activeCityProviders.length > 0) {
-          for (let i = 0; i < activeCityProviders.length; i++) {
-            if (activeCityProviders[i].category === cat && selectedIds.length < 2) {
-              selectedIds.push(activeCityProviders[i].id);
-            }
-          }
-          writeStorageData("caresphere_compare", selectedIds);
-        }
+        return;
       }
+
+      let lastCmpError = "";
 
       function renderComparison() {
         populateAddDropdown();
         const activeCity = getActiveCityName();
-        const cityIds = activeCityProviders.map(function (x) { return x.id; });
         const items = [];
         for (let i = 0; i < selectedIds.length; i++) {
-          if (cityIds.indexOf(selectedIds[i]) !== -1) {
-            const found = findProviderInScope(selectedIds[i]);
-            if (found) items.push(found);
-          }
+          const found = findProviderInScope(selectedIds[i]);
+          if (found) items.push(found);
         }
 
-        if (activeCityProviders.length === 0) {
+        if (lastCmpError && items.length === 0) {
           cardsGrid.innerHTML = "";
           emptyBox.innerHTML =
-            '<h2 class="headline-sm">No comparison listings found for ' + activeCity + '</h2>' +
-            '<p class="body-md mt-sm">Select another city or configure your Google Maps API key in js/config.js for live discovery.</p>' +
+            '<h2 class="headline-sm">Unable to load providers for ' + activeCity + '</h2>' +
+            '<p class="body-md mt-sm">' + lastCmpError + '</p>';
+          emptyBox.classList.remove("hidden");
+          tableSection.classList.add("hidden");
+          summarySection.classList.add("hidden");
+          return;
+        }
+
+        if (items.length === 0) {
+          cardsGrid.innerHTML = "";
+          emptyBox.innerHTML =
+            '<h2 class="headline-sm">Select 2 to 4 providers to compare</h2>' +
+            '<p class="body-md mt-sm">Use the category and search controls above, or click "Add to Compare" from Search Results.</p>' +
             '<div class="flex-row mt-md" style="justify-content:center;">' +
-              '<button type="button" id="cmp-switch-pune" class="btn btn-primary">Switch to Pune</button>' +
               '<button type="button" id="cmp-change-loc" class="btn btn-outline">Change Location</button>' +
             '</div>';
           emptyBox.classList.remove("hidden");
           tableSection.classList.add("hidden");
           summarySection.classList.add("hidden");
-          document.getElementById("cmp-switch-pune").addEventListener("click", function () {
-            saveCityObject(INDIAN_CITIES[0]);
-            handleCitySelected(INDIAN_CITIES[0]);
-          });
-          document.getElementById("cmp-change-loc").addEventListener("click", function () {
-            openLocationModal(handleCitySelected);
-          });
+          const chgBtn = document.getElementById("cmp-change-loc");
+          if (chgBtn) {
+            chgBtn.addEventListener("click", function () {
+              openLocationModal(handleCitySelected);
+            });
+          }
           return;
         }
 
@@ -380,27 +382,30 @@
           headerHtml +
           "<tbody>" +
           makeRow("Category", function (p) { return p.categoryLabel || "Healthcare"; }) +
-          makeRow("Fee / Base Price", function (p) { return '<span class="tabular-nums">' + (p.priceLabel || "Information unavailable") + '</span>'; }) +
+          makeRow("Fee / Treatment Cost", function (p) { return '<span class="tabular-nums">' + (p.priceLabel || "Information unavailable") + '</span>'; }) +
           makeRow("Distance", function (p) { return '<span class="tabular-nums">' + p.distanceKm + ' km straight-line (' + (p.locality || activeCity) + ')</span>'; }) +
-          makeRow("Patient Rating", function (p) {
+          makeRow("Patient Satisfaction & Ratings", function (p) {
             if (p.rating !== null && p.rating !== undefined) {
               return '<span class="tabular-nums">' + p.rating + ' ★ (' + (p.reviewCount || 0) + ' reviews)</span>';
             }
             return "Information unavailable";
           }) +
-          makeRow("Reported Wait Time", function (p) {
-            if (p.waitMinutes !== null && p.waitMinutes !== undefined) {
-              return p.category === "stores" ? "Counter service (~" + p.waitMinutes + " mins)" : p.waitLabel;
-            }
-            return "Information unavailable";
+          makeRow("Behaviour / Staff & Communication", function (p) {
+            return p.csReviewSummary || "No CareSphere reviews yet";
           }) +
-          makeRow("Services / Treatments", function (p) {
+          makeRow("Cleanliness & Affordability", function (p) {
+            return p.csCleanlinessSummary || "Information unavailable";
+          }) +
+          makeRow("Reported Wait Time", function (p) {
+            return (p.waitMinutes !== null && p.waitMinutes !== undefined) ? p.waitLabel : "Information unavailable";
+          }) +
+          makeRow("Services / Specialization", function (p) {
             return (p.treatmentTypes && p.treatmentTypes.length) ? p.treatmentTypes.join(", ") : "Information unavailable";
           }) +
           makeRow("Facilities", function (p) {
             return (p.facilities && p.facilities.length) ? p.facilities.join(", ") : "Information unavailable";
           }) +
-          makeRow("Hours", function (p) { return p.hours || "Information unavailable"; }) +
+          makeRow("Availability / Hours", function (p) { return p.hours || "Information unavailable"; }) +
           "</tbody>";
 
         const priority = prioritySelect.value;
@@ -445,44 +450,38 @@
         const bestRatingText = (bestMatch.rating !== null && bestMatch.rating !== undefined) ? bestMatch.rating + " ★ rating" : "rating unavailable";
         const bestPriceText = bestMatch.priceLabel || "fee information unavailable";
         whyBanner.innerHTML =
-          '<h3 class="title-md">Why ' + bestMatch.name + ' leads your selected priority</h3>' +
-          '<p class="body-sm mt-sm">Based on your current priority ("' + prioritySelect.options[prioritySelect.selectedIndex].text + '") and target fee of ₹' + budget + ', ' + bestMatch.name + ' offers ' + bestPriceText + ', ' + bestMatch.distanceKm + ' km distance, and ' + bestRatingText + '. This is a preference summary only, not medical advice.</p>';
+          '<h3 class="title-md">Smart Recommendation: ' + bestMatch.name + '</h3>' +
+          '<p class="body-sm mt-sm">Recommended for your selected priority ("' + prioritySelect.options[prioritySelect.selectedIndex].text + '") and target budget of ₹' + budget + ': ' + bestPriceText + ', ' + bestMatch.distanceKm + ' km straight-line distance, and ' + bestRatingText + '. This reflects preference suitability based on available data, not a clinical or medical quality score.</p>';
       }
 
       let cmpSearchSeq = 0;
 
       function refreshComparisonData() {
-        const mode = typeof getDataMode === "function" ? getDataMode() : "real";
         const cityObj = getActiveCityObject();
         const cat = catSelect.value;
         const reqSeq = ++cmpSearchSeq;
-        if (mode === "real") {
-          if (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && typeof searchGooglePlaces === "function") {
-            searchGooglePlaces(cat, "", cityObj, { radiusKm: 25 }, function (res) {
-              if (reqSeq !== cmpSearchSeq) return;
-              activeCityProviders = (res && res.ok && res.providers) ? res.providers : [];
-              ensureCityDefaults();
-              renderComparison();
-            });
-          } else {
-            activeCityProviders = [];
-            ensureCityDefaults();
+        lastCmpError = "";
+        if (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && typeof searchGooglePlaces === "function") {
+          searchGooglePlaces(cat, "", cityObj, { radiusKm: 25 }, function (res) {
+            if (reqSeq !== cmpSearchSeq) return;
+            if (!res || !res.ok) {
+              lastCmpError = (res && res.message) ? res.message : "Google Places request failed.";
+              activeCityProviders = [];
+            } else {
+              activeCityProviders = res.providers || [];
+            }
             renderComparison();
-          }
-          return;
-        }
-        loadActiveCityProviders(function (list) {
-          if (reqSeq !== cmpSearchSeq) return;
-          activeCityProviders = list;
-          ensureCityDefaults();
+          });
+        } else {
+          lastCmpError = "Configure your Google Maps API key in js/config.js for live provider comparison.";
+          activeCityProviders = [];
           renderComparison();
-        });
+        }
       }
 
       catSelect.addEventListener("change", function () {
-        selectedIds = [];
-        writeStorageData("caresphere_compare", selectedIds);
-        refreshComparisonData();
+        renderComparison();
+      refreshComparisonData();
       });
 
       searchInput.addEventListener("input", populateAddDropdown);
@@ -494,9 +493,13 @@
           alert("This provider is already in the comparison.");
           return;
         }
-        if (selectedIds.length >= 3) {
-          alert("You can compare up to 3 providers at a time. Remove one first.");
+        if (selectedIds.length >= 4) {
+          alert("You can compare up to 4 providers at a time. Remove one first.");
           return;
+        }
+        const obj = findProviderInScope(val);
+        if (obj && typeof saveCompareItemSnapshot === "function") {
+          saveCompareItemSnapshot(obj);
         }
         selectedIds.push(val);
         writeStorageData("caresphere_compare", selectedIds);
@@ -515,6 +518,7 @@
       window.addEventListener("caresphere:citychange", refreshComparisonData);
       window.addEventListener("caresphere:modechange", refreshComparisonData);
 
+      renderComparison();
       refreshComparisonData();
     });
   </script>

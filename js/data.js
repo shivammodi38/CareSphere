@@ -22031,7 +22031,24 @@ function getCompareList() {
   return readStorageList("caresphere_compare", []);
 }
 
-function toggleCompareItem(id) {
+function getCompareItemsMap() {
+  try {
+    const raw = localStorage.getItem("caresphere_compare_items");
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === "object") ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveCompareItemSnapshot(providerObj) {
+  if (!providerObj || !providerObj.id) return;
+  const map = getCompareItemsMap();
+  map[providerObj.id] = providerObj;
+  writeStorageData("caresphere_compare_items", map);
+}
+
+function toggleCompareItem(id, providerObj) {
   const list = getCompareList();
   const idx = list.indexOf(id);
   if (idx !== -1) {
@@ -22039,16 +22056,20 @@ function toggleCompareItem(id) {
     writeStorageData("caresphere_compare", list);
     return { added: false, list: list };
   }
-  if (list.length >= 3) {
+  if (list.length >= 4) {
     return { added: false, limitReached: true, list: list };
   }
-  const target = getProviderById(id);
-  if (list.length > 0) {
-    const first = getProviderById(list[0]);
-    if (first.category !== target.category) {
-      return { added: false, categoryMismatch: true, expected: first.categoryLabel, list: list };
+  const map = getCompareItemsMap();
+  const target = providerObj || map[id] || getProviderById(id);
+  if (providerObj) {
+    saveCompareItemSnapshot(providerObj);
+  }
+  if (list.length > 0 && target) {
+    const first = map[list[0]] || getProviderById(list[0]);
+    if (first && first.category && target.category && first.category !== target.category) {
+      return { added: false, categoryMismatch: true, expected: first.categoryLabel || first.category, list: list };
     }
-    if (first.city !== target.city) {
+    if (first && first.city && target.city && first.city !== target.city) {
       return { added: false, categoryMismatch: true, expected: first.city + " providers", list: list };
     }
   }

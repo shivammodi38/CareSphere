@@ -180,7 +180,7 @@ function applyTranslationsNow(root, lang) {
     const tag = parent.tagName;
     if (tag === "SCRIPT" || tag === "STYLE" || tag === "CODE" || tag === "TEXTAREA") continue;
     if (parent.classList && parent.classList.contains("material-symbols-outlined")) continue;
-    if (parent.closest && parent.closest("#lang-menu")) continue;
+    if (parent.closest && (parent.closest("#lang-menu") || parent.closest("[data-no-translate=\"true\"]"))) continue;
 
     let orig = CS_ORIG_TEXT.get(node);
     if (orig === undefined) {
@@ -198,7 +198,7 @@ function applyTranslationsNow(root, lang) {
     }
   }
 
-  const inputs = root.querySelectorAll("input[placeholder]");
+  const inputs = root.querySelectorAll("input[placeholder], textarea[placeholder]");
   for (let i = 0; i < inputs.length; i++) {
     const el = inputs[i];
     if (!el.dataset.origPlaceholder) {
@@ -228,3 +228,10 @@ function startI18nObserver() {
   });
   obs.observe(document.body, { childList: true, subtree: true });
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+  if (getSavedLanguage() !== "en") {
+    applyTranslations(document.body);
+  }
+  startI18nObserver();
+});

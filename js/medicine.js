@@ -429,17 +429,40 @@ function parseMedicinePackagingText(rawText) {
   };
 }
 
-function runLocalTesseractOcr(imageDataUrl, onProgress) {
-  if (typeof Tesseract === "undefined") {
-    return Promise.reject(new Error("Local OCR engine is still loading or blocked offline."));
+function loadTesseractOnDemand() {
+  if (typeof Tesseract !== "undefined") {
+    return Promise.resolve();
   }
-  return Tesseract.recognize(imageDataUrl, "eng", {
-    logger: function (m) {
-      if (onProgress && m && m.status) {
-        onProgress(m.status, m.progress || 0);
-      }
+  return new Promise(function (resolve, reject) {
+    const existing = document.getElementById("cs-tesseract-cdn");
+    if (existing) {
+      existing.addEventListener("load", resolve);
+      existing.addEventListener("error", function () { reject(new Error("Could not load Tesseract.js OCR engine.")); });
+      return;
     }
-  }).then(function (res) {
-    return (res && res.data && res.data.text) ? res.data.text : "";
+    const sc = document.createElement("script");
+    sc.id = "cs-tesseract-cdn";
+    sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    sc.async = true;
+    sc.onload = function () { resolve(); };
+    sc.onerror = function () { reject(new Error("Could not load Tesseract.js OCR engine.")); };
+    document.head.appendChild(sc);
+  });
+}
+
+function runLocalTesseractOcr(imageDataUrl, onProgress) {
+  return loadTesseractOnDemand().then(function () {
+    if (typeof Tesseract === "undefined") {
+      throw new Error("OCR engine unavailable.");
+    }
+    return Tesseract.recognize(imageDataUrl, "eng", {
+      logger: function (m) {
+        if (onProgress && m && m.status) {
+          onProgress(m.status, m.progress || 0);
+        }
+      }
+    }).then(function (res) {
+      return (res && res.data && res.data.text) ? res.data.text : "";
+    });
   });
 }

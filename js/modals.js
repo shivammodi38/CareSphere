@@ -54,6 +54,26 @@ function openReviewModal(providerName, providerSub, optionsOrCb) {
   const providerCategory = opts.category || "doctors";
   const currentUser = (typeof sbGetCurrentUser === "function") ? sbGetCurrentUser() : null;
   const overlay = createModalShell("reusable-review-modal", "review-modal-title");
+  const isHosp = providerCategory === "hospitals";
+  const subRatingFields = isHosp
+    ? [
+        { id: "rev-staff", label: "Staff behaviour" },
+        { id: "rev-clean", label: "Cleanliness" },
+        { id: "rev-fac", label: "Facilities" },
+        { id: "rev-wait", label: "Waiting time" },
+        { id: "rev-price", label: "Affordability" }
+      ]
+    : [
+        { id: "rev-staff", label: "Behaviour" },
+        { id: "rev-clean", label: "Communication" },
+        { id: "rev-fac", label: "Consultation experience" },
+        { id: "rev-wait", label: "Waiting time" },
+        { id: "rev-price", label: "Value for money" }
+      ];
+  const subRatingHtml = subRatingFields.map(function (f) {
+    return '<label class="flex-between body-sm"><span>' + f.label + '</span><select id="' + f.id + '" class="select-field" style="width:auto;min-height:36px;padding:4px 10px;"><option value="5">5 / 5</option><option value="4" selected>4 / 5</option><option value="3">3 / 5</option><option value="2">2 / 5</option><option value="1">1 / 5</option></select></label>';
+  }).join("");
+
   overlay.innerHTML =
     '<div class="modal-box">' +
       '<div class="modal-header">' +
@@ -70,7 +90,7 @@ function openReviewModal(providerName, providerSub, optionsOrCb) {
         '</div>' +
         '<form id="reusable-review-form" class="form-stack" novalidate>' +
           '<div class="form-group">' +
-            '<span class="form-label">Overall rating</span>' +
+            '<span class="form-label">Overall satisfaction</span>' +
             '<div class="flex-row">' +
               '<button type="button" data-star="1" class="star-btn" aria-label="1 star"><span class="material-symbols-outlined">star</span></button>' +
               '<button type="button" data-star="2" class="star-btn" aria-label="2 stars"><span class="material-symbols-outlined">star</span></button>' +
@@ -83,12 +103,8 @@ function openReviewModal(providerName, providerSub, optionsOrCb) {
           '</div>' +
           '<div class="card" style="padding:14px;box-shadow:none;">' +
             '<p class="label-md mb-md">Category ratings (optional)</p>' +
-            '<div class="grid-2" style="gap:10px;">' +
-              '<label class="flex-between body-sm"><span>Cleanliness</span><select class="select-field" style="width:auto;min-height:36px;padding:4px 10px;"><option>5 / 5</option><option selected>4 / 5</option><option>3 / 5</option></select></label>' +
-              '<label class="flex-between body-sm"><span>Staff behaviour</span><select class="select-field" style="width:auto;min-height:36px;padding:4px 10px;"><option>5 / 5</option><option selected>4 / 5</option><option>3 / 5</option></select></label>' +
-              '<label class="flex-between body-sm"><span>Waiting time</span><select class="select-field" style="width:auto;min-height:36px;padding:4px 10px;"><option>5 / 5</option><option>4 / 5</option><option selected>3 / 5</option></select></label>' +
-              '<label class="flex-between body-sm"><span>Billing clarity</span><select class="select-field" style="width:auto;min-height:36px;padding:4px 10px;"><option>5 / 5</option><option selected>4 / 5</option><option>3 / 5</option></select></label>' +
-            '</div>' +
+            '<div class="grid-2" style="gap:10px;">' + subRatingHtml + '</div>' +
+            '<label class="form-group mt-md"><span class="form-label">' + (isHosp ? 'Patient-reported treatment / visit cost in ₹ (optional, not official price)' : 'Patient-reported consultation fee in ₹ (optional, not official fee)') + '</span><input id="rev-reported-fee" type="number" min="0" max="500000" placeholder="e.g. 500" class="input-field"></label>' +
           '</div>' +
           '<div class="form-group">' +
             '<div class="flex-between">' +
@@ -180,6 +196,11 @@ function openReviewModal(providerName, providerSub, optionsOrCb) {
       const authorName = (currentUser.user_metadata && currentUser.user_metadata.full_name)
         ? currentUser.user_metadata.full_name
         : (currentUser.email ? currentUser.email.split("@")[0] : "CareSphere User");
+      const repFeeEl = overlay.querySelector("#rev-reported-fee");
+      const repFeeVal = (repFeeEl && repFeeEl.value.trim()) ? Number(repFeeEl.value.trim()) : null;
+      const reviewBody = repFeeVal && repFeeVal > 0
+        ? textarea.value.trim() + " [Patient-reported cost: ₹" + repFeeVal + "]"
+        : textarea.value.trim();
       sbSubmitReview({
         place_id: placeId,
         provider_name: name,
@@ -187,7 +208,11 @@ function openReviewModal(providerName, providerSub, optionsOrCb) {
         user_id: currentUser.id,
         author_name: authorName,
         overall_rating: rating,
-        review_text: textarea.value.trim(),
+        cleanliness_rating: Number((overlay.querySelector("#rev-clean") || {}).value || 4),
+        staff_rating: Number((overlay.querySelector("#rev-staff") || {}).value || 4),
+        wait_time_rating: Number((overlay.querySelector("#rev-wait") || {}).value || 3),
+        pricing_rating: Number((overlay.querySelector("#rev-price") || {}).value || 4),
+        review_text: reviewBody,
         status: "pending"
       }).then(function (res) {
         if (submitBtn) {

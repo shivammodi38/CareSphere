@@ -668,9 +668,12 @@
         const cmpBtns = document.querySelectorAll(".cmp-prov-btn");
         for (let i = 0; i < cmpBtns.length; i++) {
           cmpBtns[i].addEventListener("click", function () {
-            const res = toggleCompareItem(this.getAttribute("data-cmp-id"));
+            const cid = this.getAttribute("data-cmp-id");
+            const sourceList = fromGoogleApi ? loadedGoogleProviders : cityProviders;
+            const provObj = sourceList.filter(function (x) { return x.id === cid; })[0] || null;
+            const res = toggleCompareItem(cid, provObj);
             if (res.limitReached) {
-              alert("You can compare up to 3 providers at a time.");
+              alert("You can compare up to 4 providers at a time.");
               return;
             }
             if (res.categoryMismatch) {
