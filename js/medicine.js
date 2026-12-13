@@ -10,6 +10,21 @@ const MEDICINE_INN_ALIASES = {
   pethidine: "meperidine"
 };
 
+const MEDICINE_SEARCH_SUGGESTIONS = [
+  "Paracetamol (Acetaminophen)",
+  "Cetirizine",
+  "Metformin",
+  "Metformin Extended Release",
+  "Azithromycin",
+  "Ibuprofen",
+  "Pantoprazole",
+  "Amoxicillin",
+  "Amoxicillin and Clavulanate",
+  "Atorvastatin",
+  "Omeprazole",
+  "Salbutamol (Albuterol)"
+];
+
 function escapeMedicineHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -19,7 +34,7 @@ function escapeMedicineHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function formatFdaDate(raw) {
+function formatSplDate(raw) {
   const s = String(raw || "").trim();
   if (/^\d{8}$/.test(s)) {
     return s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8);
@@ -27,164 +42,36 @@ function formatFdaDate(raw) {
   return s || "Information unavailable";
 }
 
-function firstText(val, maxLen) {
-  if (!val) return "Information unavailable";
-  let txt = Array.isArray(val) ? val.join(" ") : String(val);
-  txt = txt.replace(/\s+/g, " ").trim();
-  if (!txt) return "Information unavailable";
-  const limit = maxLen || 650;
-  if (txt.length > limit) {
-    return txt.slice(0, limit).trim() + "...";
+function normalizeDailyMedQuery(rawQuery) {
+  const cleaned = String(rawQuery || "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[^\w\s.+/-]/g, " ")
+    .trim();
+  const tokens = cleaned.toLowerCase().split(/\s+/).filter(Boolean);
+  const out = [];
+  let innMappedFrom = "";
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (/^\d+(?:mg|mcg|g|ml|iu|%)?$/.test(t) || t === "mg" || t === "mcg" || t === "tablet" || t === "tablets" || t === "capsule" || t === "capsules" || t === "syrup") {
+      continue;
+    }
+    if (MEDICINE_INN_ALIASES[t]) {
+      innMappedFrom = t;
+      out.push(MEDICINE_INN_ALIASES[t]);
+    } else {
+      out.push(t);
+    }
   }
-  return txt;
-}
-
-function extractStrengthFromLabel(item) {
-  const ai = firstText(item.active_ingredient, 240);
-  const m = ai.match(/\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|%)(?:\s*\/\s*\d*(?:\.\d+)?\s*(?:ml|g|mg))?\b/i);
-  if (m) return m[0];
-  const da = firstText(item.dosage_and_administration, 240);
-  const m2 = da.match(/\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|%)\b/i);
-  if (m2) return m2[0];
-  return "Information unavailable";
-}
-
-function normalizeOpenFdaLabel(item) {
-  const fda = item.openfda || {};
-  const brand = (fda.brand_name && fda.brand_name[0]) ? fda.brand_name[0] : "Information unavailable";
-  const generic = (fda.generic_name && fda.generic_name[0]) ? fda.generic_name[0] : "Information unavailable";
-  const substances = (fda.substance_name && fda.substance_name.length > 0) ? fda.substance_name.join(", ") : "";
-  const activeIng = item.active_ingredient ? firstText(item.active_ingredient, 320) : (substances || "Information unavailable");
-  const manufacturer = (fda.manufacturer_name && fda.manufacturer_name[0]) ? fda.manufacturer_name[0] : "Information unavailable";
-  const dosageParts = [];
-  if (fda.dosage_form && fda.dosage_form[0]) dosageParts.push(fda.dosage_form[0]);
-  if (fda.route && fda.route[0]) dosageParts.push(fda.route[0]);
-  const dosageForm = dosageParts.length > 0 ? dosageParts.join(" · ") : "Information unavailable";
-
-  const productTypeRaw = (fda.product_type && fda.product_type[0]) ? fda.product_type[0] : "";
-  let rxStatus = "Information unavailable";
-  if (productTypeRaw.toUpperCase().indexOf("PRESCRIPTION") !== -1) {
-    rxStatus = "Prescription Required (Rx — US FDA Classification)";
-  } else if (productTypeRaw.toUpperCase().indexOf("OTC") !== -1) {
-    rxStatus = "Over-the-Counter (OTC — US FDA Classification)";
-  }
-
-  const seriousList = [];
-  if (item.boxed_warning) seriousList.push("Boxed Warning: " + firstText(item.boxed_warning, 400));
-  if (item.warnings) seriousList.push(firstText(item.warnings, 450));
-
-  const pregList = [];
-  if (item.pregnancy) pregList.push("Pregnancy: " + firstText(item.pregnancy, 320));
-  if (item.nursing_mothers) pregList.push("Breastfeeding: " + firstText(item.nursing_mothers, 320));
-  if (item.pregnancy_or_breast_feeding) pregList.push(firstText(item.pregnancy_or_breast_feeding, 360));
-
-  const precautionsList = [];
-  if (item.warnings_and_cautions) precautionsList.push(firstText(item.warnings_and_cautions, 350));
-  if (item.precautions) precautionsList.push(firstText(item.precautions, 350));
-  if (item.ask_doctor_or_pharmacist) precautionsList.push(firstText(item.ask_doctor_or_pharmacist, 280));
-  if (item.ask_doctor) precautionsList.push(firstText(item.ask_doctor, 280));
-
-  const setId = (fda.spl_set_id && fda.spl_set_id[0]) ? fda.spl_set_id[0] : (item.set_id || "");
-  const sourceUrl = setId
-    ? "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=" + encodeURIComponent(setId)
-    : "https://open.fda.gov/apis/drug/label/";
-
+  const finalQuery = (out.length > 0 ? out.join(" ") : cleaned).trim();
   return {
-    id: item.id || setId || (brand + "-" + generic),
-    brandName: brand,
-    genericName: generic,
-    activeIngredients: activeIng,
-    strength: extractStrengthFromLabel(item),
-    manufacturer: manufacturer,
-    dosageForm: dosageForm,
-    approvedUses: item.indications_and_usage ? firstText(item.indications_and_usage, 500) : firstText(item.purpose, 500),
-    commonSideEffects: firstText(item.adverse_reactions, 500),
-    seriousSideEffects: seriousList.length > 0 ? seriousList.join(" ") : "Information unavailable",
-    contraindications: firstText(item.contraindications, 450),
-    safetyPrecautions: precautionsList.length > 0 ? precautionsList.join(" ") : "Information unavailable",
-    drugInteractions: firstText(item.drug_interactions, 450),
-    pregnancyBreastfeeding: pregList.length > 0 ? pregList.join(" ") : "Information unavailable",
-    storageInstructions: item.storage_and_handling ? firstText(item.storage_and_handling, 320) : firstText(item.keep_out_of_reach_of_children, 260),
-    prescriptionRequirement: rxStatus,
-    sourceName: "openFDA (US FDA Drug Label — US Jurisdiction)",
-    sourceUrl: sourceUrl,
-    effectiveDate: formatFdaDate(item.effective_time)
+    query: finalQuery,
+    innMappedFrom: innMappedFrom
   };
 }
 
-function buildOpenFdaSearchUrl(rawQuery, prefixFallback) {
-  const cleaned = String(rawQuery || "").replace(/[^\w\s.+/-]/g, " ").trim();
-  const tokens = cleaned.toLowerCase().split(/\s+/).filter(Boolean);
-  const mappedTokens = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const t = tokens[i];
-    if (/^\d+(?:mg|mcg|g|ml)?$/.test(t) || t === "mg" || t === "mcg" || t === "tablet" || t === "tablets" || t === "capsule" || t === "syrup") {
-      continue;
-    }
-    mappedTokens.push(MEDICINE_INN_ALIASES[t] || t);
-  }
-  const activeTokens = mappedTokens.length > 0 ? mappedTokens : tokens;
-  if (activeTokens.length === 0) return null;
-
-  const clauses = [];
-  for (let i = 0; i < activeTokens.length; i++) {
-    const tok = activeTokens[i].replace(/[^a-z0-9]/gi, "");
-    if (!tok) continue;
-    const term = (prefixFallback && tok.length >= 5) ? (tok.slice(0, tok.length - 2) + "*") : tok;
-    clauses.push('(openfda.brand_name:' + term + '+OR+openfda.generic_name:' + term + '+OR+openfda.substance_name:' + term + ')');
-  }
-  if (clauses.length === 0) return null;
-  return "https://api.fda.gov/drug/label.json?search=" + clauses.join("+AND+") + "&limit=8";
-}
-
-function fetchOpenFdaMedicines(query) {
-  const url = buildOpenFdaSearchUrl(query, false);
-  if (!url) {
-    return Promise.resolve({ ok: false, error: "Please enter a valid medicine brand or generic name." });
-  }
-  return fetch(url)
-    .then(function (resp) {
-      if (resp.status === 404) {
-        const fuzzyUrl = buildOpenFdaSearchUrl(query, true);
-        if (!fuzzyUrl) return { results: [] };
-        return fetch(fuzzyUrl).then(function (r2) {
-          if (r2.status === 404 || r2.status === 400) return { results: [] };
-          if (!r2.ok) throw new Error("openFDA status " + r2.status);
-          return r2.json();
-        });
-      }
-      if (resp.status === 400) {
-        return { results: [] };
-      }
-      if (resp.status === 429) {
-        throw new Error("Rate limit reached on openFDA API. Please wait a moment and try again.");
-      }
-      if (!resp.ok) {
-        throw new Error("openFDA API returned status " + resp.status);
-      }
-      return resp.json();
-    })
-    .then(function (data) {
-      const raw = (data && Array.isArray(data.results)) ? data.results : [];
-      const list = [];
-      const seen = {};
-      for (let i = 0; i < raw.length; i++) {
-        const norm = normalizeOpenFdaLabel(raw[i]);
-        const dedupKey = (norm.brandName + "|" + norm.genericName + "|" + norm.strength + "|" + norm.manufacturer).toLowerCase();
-        if (seen[dedupKey]) continue;
-        seen[dedupKey] = true;
-        list.push(norm);
-      }
-      return { ok: true, source: "openFDA", results: list };
-    })
-    .catch(function (err) {
-      return { ok: false, error: err.message || "Unable to reach openFDA drug label service." };
-    });
-}
-
-function checkAbdmRegistryStatus() {
+function callDailyMedProxy(payload, signal) {
   if (typeof hasSupabaseConfig !== "function" || !hasSupabaseConfig()) {
-    return Promise.resolve({ ok: false, reason: "abdm_credentials_missing", message: "ABDM Drug Registry requires authorized NHA partner credentials (sandbox/production client ID and secret)." });
+    return Promise.resolve({ ok: false, reason: "no_proxy", error: "Supabase Edge Function proxy is not configured." });
   }
   const url = SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/medicine-lens";
   return fetch(url, {
@@ -194,12 +81,294 @@ function checkAbdmRegistryStatus() {
       "apikey": SUPABASE_ANON_KEY,
       "Authorization": "Bearer " + SUPABASE_ANON_KEY
     },
-    body: JSON.stringify({ action: "search_abdm", query: "ping" })
-  })
-    .then(function (r) { return r.json(); })
-    .catch(function () {
-      return { ok: false, reason: "abdm_unavailable", message: "ABDM Drug Registry requires authorized partner onboarding." };
+    body: JSON.stringify(payload),
+    signal: signal
+  }).then(function (resp) {
+    return resp.json().then(function (data) {
+      if (!resp.ok || !data || data.ok === false) {
+        return {
+          ok: false,
+          status: resp.status,
+          error: (data && data.error) ? data.error : ("Proxy returned status " + resp.status)
+        };
+      }
+      return data;
     });
+  });
+}
+
+function isCombinationQuery(rawQuery) {
+  const q = String(rawQuery || "").toLowerCase();
+  if (/\b(and|plus|with)\b|[+\/,]/.test(q)) return true;
+  const norm = normalizeDailyMedQuery(rawQuery);
+  const toks = norm.query.split(/\s+/).filter(function (w) {
+    return w.length >= 4 && !/^(extended|delayed|release|tablet|capsule|oral|sodium|hydrochloride|hcl|er|xr|sr)$/i.test(w);
+  });
+  return toks.length >= 2;
+}
+
+function isCombinationLabelTitle(title) {
+  const t = String(title || "").toUpperCase().replace(/\[[^\]]*\]/g, "");
+  return /\b[A-Z]{3,}\s+(AND|WITH)\s+[A-Z]{3,}\b/.test(t) || /[A-Z]{3,}\s*\/\s*[A-Z]{3,}/.test(t);
+}
+
+function filterAndRankDailyMedResults(items, rawQuery, queryUsed, innMappedFrom) {
+  let list = Array.isArray(items) ? items : [];
+  if (list.length === 0) return [];
+
+  const rawLower = String(rawQuery || "").trim().toLowerCase();
+  const indianBrandOnly = /\b(dolo|crocin|calpol|combiflam|azithral|pantocid|glycomet|ecosprin|telma|stamlo|montair)\b/i;
+  if (indianBrandOnly.test(rawLower)) {
+    return [];
+  }
+
+  const qNorm = normalizeDailyMedQuery(rawQuery).query;
+  const primaryWord = qNorm.split(/\s+/)[0] || "";
+  if (primaryWord.length >= 3 && !innMappedFrom) {
+    const wordRe = new RegExp("\\b" + primaryWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+    const exactWordMatches = list.filter(function (it) {
+      return wordRe.test(String(it.title || ""));
+    });
+    if (exactWordMatches.length === 0) {
+      return [];
+    }
+    list = exactWordMatches;
+  }
+
+  const wantsCombo = isCombinationQuery(rawQuery);
+  const annotated = list.map(function (it) {
+    const copy = Object.assign({}, it);
+    copy.isCombination = isCombinationLabelTitle(it.title);
+    return copy;
+  });
+
+  if (!wantsCombo) {
+    const singles = annotated.filter(function (it) { return !it.isCombination; });
+    if (singles.length > 0) return singles;
+    return annotated;
+  }
+
+  const combos = annotated.filter(function (it) { return it.isCombination; });
+  return combos.length > 0 ? combos : annotated;
+}
+
+function searchDailyMedMedicines(rawQuery, page, pageSize, signal) {
+  const norm = normalizeDailyMedQuery(rawQuery);
+  if (!norm.query) {
+    return Promise.resolve({ ok: false, error: "Please enter a medicine brand or generic name." });
+  }
+  const pg = Math.max(1, Number(page || 1));
+  const sz = Math.min(20, Math.max(1, Number(pageSize || 10)));
+
+  return callDailyMedProxy({
+    action: "search_dailymed",
+    drugName: norm.query,
+    page: pg,
+    pageSize: sz
+  }, signal)
+    .then(function (res) {
+      if (res && res.ok) {
+        const filtered = filterAndRankDailyMedResults(res.data || [], rawQuery, norm.query, norm.innMappedFrom);
+        return {
+          ok: true,
+          queryUsed: norm.query,
+          innMappedFrom: norm.innMappedFrom,
+          metadata: res.metadata || {},
+          results: filtered
+        };
+      }
+      if (res && res.status === 404) {
+        const directUrl = "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=" + encodeURIComponent(norm.query) + "&pagesize=" + sz + "&page=" + pg;
+        return fetch(directUrl, { signal: signal })
+          .then(function (r2) {
+            if (!r2.ok) throw new Error("DailyMed returned status " + r2.status);
+            return r2.json();
+          })
+          .then(function (j2) {
+            return {
+              ok: true,
+              queryUsed: norm.query,
+              innMappedFrom: norm.innMappedFrom,
+              metadata: j2.metadata || {},
+              results: j2.data || []
+            };
+          })
+          .catch(function () {
+            return {
+              ok: false,
+              error: "DailyMed API blocks direct browser CORS requests. Deploy the included Supabase Edge Function (supabase functions deploy medicine-lens) to enable live DailyMed queries."
+            };
+          });
+      }
+      return { ok: false, error: (res && res.error) ? res.error : "Unable to search DailyMed." };
+    })
+    .catch(function (err) {
+      if (err && err.name === "AbortError") {
+        return { ok: false, aborted: true };
+      }
+      return { ok: false, error: err.message || "Network error contacting DailyMed." };
+    });
+}
+
+function fetchDailyMedLabelXml(setId, signal) {
+  return callDailyMedProxy({
+    action: "fetch_dailymed_xml",
+    setId: setId
+  }, signal)
+    .then(function (res) {
+      if (res && res.ok && res.xml) {
+        return { ok: true, xml: res.xml };
+      }
+      if (res && res.status === 404) {
+        const directUrl = "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/" + encodeURIComponent(setId) + ".xml";
+        return fetch(directUrl, { signal: signal })
+          .then(function (r2) {
+            if (!r2.ok) throw new Error("DailyMed XML returned status " + r2.status);
+            return r2.text();
+          })
+          .then(function (xml) {
+            return { ok: true, xml: xml };
+          })
+          .catch(function () {
+            return {
+              ok: false,
+              error: "DailyMed XML requires the Supabase Edge Function proxy (supabase functions deploy medicine-lens)."
+            };
+          });
+      }
+      return { ok: false, error: (res && res.error) ? res.error : "Unable to load DailyMed label XML." };
+    })
+    .catch(function (err) {
+      if (err && err.name === "AbortError") {
+        return { ok: false, aborted: true };
+      }
+      return { ok: false, error: err.message || "Unable to fetch DailyMed label." };
+    });
+}
+
+function cleanXmlText(node, maxLen) {
+  if (!node) return "";
+  let txt = (node.textContent || "").replace(/\s+/g, " ").trim();
+  const limit = maxLen || 900;
+  if (txt.length > limit) {
+    txt = txt.slice(0, limit).trim() + "...";
+  }
+  return txt;
+}
+
+function parseDailyMedSplXml(xmlText, fallbackTitle, fallbackDate, setId) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, "text/xml");
+  if (doc.querySelector("parsererror")) {
+    return null;
+  }
+
+  const mfgProd = doc.querySelector("manufacturedProduct manufacturedProduct, manufacturedProduct");
+  let medicineName = fallbackTitle || "Information unavailable";
+  if (mfgProd) {
+    const directName = Array.prototype.slice.call(mfgProd.children || []).filter(function (c) { return c.localName === "name"; })[0];
+    if (directName && directName.textContent.trim()) {
+      medicineName = directName.textContent.replace(/\s+/g, " ").trim();
+    }
+  }
+
+  const genericEl = doc.querySelector("genericMedicine name");
+  const genericName = (genericEl && genericEl.textContent.trim()) ? genericEl.textContent.replace(/\s+/g, " ").trim() : "Information unavailable";
+
+  const formEl = doc.querySelector("manufacturedProduct formCode");
+  const dosageForm = (formEl && formEl.getAttribute("displayName")) ? formEl.getAttribute("displayName") : "Information unavailable";
+
+  const orgEls = doc.querySelectorAll("representedOrganization name");
+  let manufacturer = "Information unavailable";
+  for (let i = 0; i < orgEls.length; i++) {
+    const val = (orgEls[i].textContent || "").trim();
+    if (val) {
+      manufacturer = val;
+      break;
+    }
+  }
+  if (manufacturer === "Information unavailable" && fallbackTitle) {
+    const br = fallbackTitle.match(/\[([^\]]+)\]/);
+    if (br && br[1]) manufacturer = br[1].trim();
+  }
+
+  const ingNodes = doc.querySelectorAll("ingredient");
+  const activeList = [];
+  const strengthList = [];
+  for (let i = 0; i < ingNodes.length; i++) {
+    const ing = ingNodes[i];
+    const cls = ing.getAttribute("classCode") || "";
+    if (cls && cls.indexOf("ACT") !== 0) continue;
+    const ingNameEl = ing.querySelector("ingredientSubstance name");
+    const ingName = ingNameEl ? ingNameEl.textContent.replace(/\s+/g, " ").trim() : "";
+    const numEl = ing.querySelector("quantity numerator");
+    const denEl = ing.querySelector("quantity denominator");
+    let strText = "";
+    if (numEl && numEl.getAttribute("value")) {
+      strText = numEl.getAttribute("value") + " " + (numEl.getAttribute("unit") || "");
+      if (denEl && denEl.getAttribute("value") && denEl.getAttribute("value") !== "1") {
+        strText += " / " + denEl.getAttribute("value") + " " + (denEl.getAttribute("unit") || "");
+      } else if (denEl && denEl.getAttribute("unit") && denEl.getAttribute("unit") !== "1") {
+        strText += " / " + denEl.getAttribute("unit");
+      }
+      strText = strText.trim();
+    }
+    if (ingName && activeList.indexOf(ingName) === -1) activeList.push(ingName);
+    if (strText && strengthList.indexOf(strText) === -1) strengthList.push(strText);
+  }
+
+  const effEl = doc.querySelector("ClinicalDocument > effectiveTime, effectiveTime");
+  const labelUpdateDate = effEl && effEl.getAttribute("value")
+    ? formatSplDate(effEl.getAttribute("value"))
+    : (fallbackDate || "Information unavailable");
+
+  const sectionMap = {};
+  const sections = doc.querySelectorAll("section");
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i];
+    const codeEl = Array.prototype.slice.call(sec.children || []).filter(function (c) { return c.localName === "code"; })[0];
+    const textEl = Array.prototype.slice.call(sec.children || []).filter(function (c) { return c.localName === "text"; })[0];
+    if (!codeEl || !textEl) continue;
+    const code = codeEl.getAttribute("code") || "";
+    const cleaned = cleanXmlText(textEl, 1000);
+    if (code && cleaned) {
+      sectionMap[code] = sectionMap[code] ? (sectionMap[code] + " " + cleaned) : cleaned;
+    }
+  }
+
+  function pickSections(codes, fallback) {
+    const parts = [];
+    for (let i = 0; i < codes.length; i++) {
+      if (sectionMap[codes[i]]) parts.push(sectionMap[codes[i]]);
+    }
+    if (parts.length > 0) return parts.join(" ");
+    return fallback || "Information unavailable";
+  }
+
+  const activeIngredients = activeList.length > 0
+    ? activeList.join(", ")
+    : pickSections(["55106-9"], "Information unavailable");
+  const strength = strengthList.length > 0 ? strengthList.join(", ") : "Information unavailable";
+
+  return {
+    setId: setId,
+    medicineName: medicineName,
+    genericName: genericName,
+    activeIngredients: activeIngredients,
+    strength: strength,
+    manufacturer: manufacturer,
+    dosageForm: dosageForm,
+    usesIndications: pickSections(["34067-9", "55105-1"]),
+    commonSideEffects: pickSections(["34084-4"]),
+    seriousSideEffects: pickSections(["34066-1", "34071-1"]),
+    contraindications: pickSections(["34070-3", "50570-1"]),
+    precautions: pickSections(["42232-9", "34072-9", "50569-3", "50568-5", "50567-7", "50566-9"]),
+    drugInteractions: pickSections(["34073-7"]),
+    pregnancyBreastfeeding: pickSections(["42228-7", "34077-8", "34080-2", "53414-9"]),
+    storageInstructions: pickSections(["44425-7", "50565-1"]),
+    labelUpdateDate: labelUpdateDate,
+    sourceUrl: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=" + encodeURIComponent(setId)
+  };
 }
 
 function parseMedicinePackagingText(rawText) {
@@ -208,11 +377,11 @@ function parseMedicinePackagingText(rawText) {
   const lines = txt.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l.length >= 2; });
 
   const strengthMatch = clean.match(/\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|%)(?:\s*\/\s*\d*(?:\.\d+)?\s*(?:ml|g|mg))?\b/i);
-  const dosageMatch = clean.match(/\b(tablets?|tabs?|capsules?|caps?|syrup|suspension|injection|drops|ointment|cream|gel|inhaler|powder)\b/i);
+  const dosageMatch = clean.match(/\b(tablets?|tabs?|capsules?|caps?|syrup|suspension|injection|drops|ointment|cream|gel|inhaler|powder|extended[\s-]release|sustained[\s-]release)\b/i);
   const expiryMatch = clean.match(/\b(?:exp(?:iry)?\.?\s*(?:date)?[:\-\s]*)?((?:0?[1-9]|1[0-2])[\/\-](?:20)?\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\/]*(?:20)?\d{2})\b/i);
 
   let isExpired = false;
-  let expiryLabel = "Not clearly readable";
+  let expiryLabel = "";
   if (expiryMatch && expiryMatch[1]) {
     expiryLabel = expiryMatch[1].toUpperCase();
     const numExp = expiryLabel.match(/^(0?[1-9]|1[0-2])[\/\-]((?:20)?\d{2})$/);
@@ -227,7 +396,7 @@ function parseMedicinePackagingText(rawText) {
     }
   }
 
-  let manufacturer = "Not clearly readable";
+  let manufacturer = "";
   const mfgMatch = txt.match(/(?:mfg\.?\s*by|manufactured\s*by|marketed\s*by)[:\-\s]+([^\n]{3,45})/i);
   if (mfgMatch && mfgMatch[1]) {
     manufacturer = mfgMatch[1].trim();
@@ -248,21 +417,21 @@ function parseMedicinePackagingText(rawText) {
 
   return {
     rawText: clean,
-    brandName: primaryGuess || "Unreadable",
-    genericIngredients: candidateTerms.length > 1 ? candidateTerms[1] : "Not clearly readable",
-    strength: strengthMatch ? strengthMatch[0] : "Not clearly readable",
-    dosageForm: dosageMatch ? dosageMatch[1] : "Not clearly readable",
+    brandName: isUnclear ? "" : primaryGuess,
+    genericName: (!isUnclear && candidateTerms.length > 1) ? candidateTerms[1] : "",
+    activeIngredients: (!isUnclear && candidateTerms.length > 1) ? candidateTerms[1] : "",
+    strength: strengthMatch ? strengthMatch[0] : "",
+    dosageForm: dosageMatch ? dosageMatch[1] : "",
     manufacturer: manufacturer,
     expiryDate: expiryLabel,
     isExpired: isExpired,
-    isUnclear: isUnclear,
-    suggestedQuery: primaryGuess.split(/\s+/).slice(0, 3).join(" ")
+    isUnclear: isUnclear
   };
 }
 
 function runLocalTesseractOcr(imageDataUrl, onProgress) {
   if (typeof Tesseract === "undefined") {
-    return Promise.reject(new Error("OCR engine is still loading or blocked offline."));
+    return Promise.reject(new Error("Local OCR engine is still loading or blocked offline."));
   }
   return Tesseract.recognize(imageDataUrl, "eng", {
     logger: function (m) {
@@ -273,29 +442,4 @@ function runLocalTesseractOcr(imageDataUrl, onProgress) {
   }).then(function (res) {
     return (res && res.data && res.data.text) ? res.data.text : "";
   });
-}
-
-function runConsentedEdgeOcr(base64Data, mimeType) {
-  if (typeof hasSupabaseConfig !== "function" || !hasSupabaseConfig()) {
-    return Promise.resolve({ ok: false, error: "Supabase Edge Function endpoint is not configured." });
-  }
-  const url = SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/medicine-lens";
-  return fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": "Bearer " + SUPABASE_ANON_KEY
-    },
-    body: JSON.stringify({
-      action: "extract_ocr",
-      consent: true,
-      mimeType: mimeType,
-      imageBase64: base64Data
-    })
-  })
-    .then(function (r) { return r.json(); })
-    .catch(function (err) {
-      return { ok: false, error: err.message || "External OCR request failed." };
-    });
 }

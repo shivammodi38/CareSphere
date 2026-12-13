@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Medicine Lens — CareSphere</title>
-  <meta name="description" content="Scan medicine packaging or search by brand and generic name to view sourced medicine safety information.">
+  <meta name="description" content="Search medicines by name or scan packaging locally to view sourced DailyMed medicine label information.">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <script>(function(){try{var t=localStorage.getItem("caresphere_theme")||"light";if(t==="system"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var s=localStorage.getItem("caresphere_text_size");if(s)document.documentElement.setAttribute("data-text-size",s);if(localStorage.getItem("caresphere_reduced_motion")==="true")document.documentElement.setAttribute("data-reduced-motion","true");}catch(e){}})();</script>
@@ -57,10 +57,10 @@
             <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
             <span style="color:var(--text-main);font-weight:600;">Medicine Lens</span>
           </nav>
-          <span class="badge badge-info mb-md">Packaging Scan &amp; Sourced Drug Information</span>
+          <span class="badge badge-info mb-md">DailyMed Drug Labels · Local Packaging OCR</span>
           <h1 class="headline-lg">Medicine Lens</h1>
           <p class="body-md mt-sm" style="max-width:68ch;">
-            Search medicines by brand or generic name, or scan clearly printed medicine strip and box packaging to read visible text and view sourced drug safety information.
+            Search medicines by name, scan packaging with your camera, or upload a photograph to read visible medicine details locally and inspect official DailyMed drug labels.
           </p>
         </div>
       </section>
@@ -68,7 +68,7 @@
       <section class="section-pad">
         <div class="container flex-col" style="gap:24px;">
           <div class="alert-banner alert-warning" style="margin-bottom:0;">
-            <strong>Medical Safety Notice:</strong> Educational information only. Do not consume unidentified medicines. Packaging recognition does not confirm authenticity, and CareSphere does not provide personalized dosages, diagnoses, prescriptions, or automatic alternatives. Always consult a qualified doctor or pharmacist before starting, stopping, or changing any medication.
+            <strong>Important Safety Warning:</strong> Do not consume unidentified medicines. CareSphere never identifies loose tablets by colour, shape, or size, and scanning packaging does not confirm authenticity. Educational information only — always consult a qualified doctor or pharmacist.
           </div>
 
           <div class="grid-2" style="align-items:start;gap:24px;">
@@ -79,27 +79,26 @@
                 </span>
                 <div>
                   <h2 class="headline-sm">Search Medicine by Name</h2>
-                  <p class="body-sm">Enter a brand name, generic ingredient, or combination medicine.</p>
+                  <p class="body-sm">Search by brand name or generic composition (e.g. Paracetamol, Metformin, Azithromycin).</p>
                 </div>
               </div>
 
-              <form id="med-search-form" class="flex-row" style="gap:8px;flex-wrap:wrap;">
-                <input id="med-search-input" type="search" class="input-field" style="flex:1;min-width:200px;" placeholder="e.g. Paracetamol, Ibuprofen, Amoxicillin">
-                <button type="submit" id="med-search-btn" class="btn btn-primary">Search</button>
+              <form id="med-search-form" class="flex-col" style="gap:8px;">
+                <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+                  <input id="med-search-input" type="search" autocomplete="off" class="input-field" style="flex:1;min-width:200px;" placeholder="Search brand or generic medicine name...">
+                  <button type="submit" id="med-search-btn" class="btn btn-primary">Search</button>
+                </div>
+                <div id="med-suggestions-box" class="hidden card" style="padding:8px;gap:4px;"></div>
               </form>
 
               <div class="chip-row">
-                <span class="label-sm" style="color:var(--text-muted);">Examples:</span>
+                <span class="label-sm" style="color:var(--text-muted);">Common searches:</span>
                 <button type="button" data-med-q="Paracetamol" class="chip med-example-chip">Paracetamol</button>
-                <button type="button" data-med-q="Ibuprofen" class="chip med-example-chip">Ibuprofen</button>
-                <button type="button" data-med-q="Amoxicillin" class="chip med-example-chip">Amoxicillin</button>
+                <button type="button" data-med-q="Cetirizine" class="chip med-example-chip">Cetirizine</button>
                 <button type="button" data-med-q="Metformin" class="chip med-example-chip">Metformin</button>
-              </div>
-
-              <div id="med-source-notice" class="card-cream" style="padding:12px;">
-                <p class="body-sm" id="med-abdm-status-text">
-                  Checking medicine information sources...
-                </p>
+                <button type="button" data-med-q="Azithromycin" class="chip med-example-chip">Azithromycin</button>
+                <button type="button" data-med-q="Ibuprofen" class="chip med-example-chip">Ibuprofen</button>
+                <button type="button" data-med-q="Pantoprazole" class="chip med-example-chip">Pantoprazole</button>
               </div>
             </section>
 
@@ -109,21 +108,21 @@
                   <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
                 </span>
                 <div>
-                  <h2 class="headline-sm">Scan Medicine Packaging</h2>
-                  <p class="body-sm">Upload or capture a clear photo of a medicine strip or box. Loose tablets cannot be identified by colour, shape, or size.</p>
+                  <h2 class="headline-sm">Scan or Upload Medicine Packaging</h2>
+                  <p class="body-sm">Processed 100% locally in your browser with Tesseract.js. No photographs are uploaded or stored.</p>
                 </div>
               </div>
 
               <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
-                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-                  <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">upload_file</span>
-                  <span>Upload Packaging Photo</span>
-                  <input id="med-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="hidden">
-                </label>
                 <button type="button" id="med-camera-btn" class="btn btn-soft btn-sm">
                   <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">videocam</span>
-                  <span>Use Device Camera</span>
+                  <span>Scan Medicine using Camera</span>
                 </button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">upload_file</span>
+                  <span>Upload Medicine Photograph</span>
+                  <input id="med-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="hidden">
+                </label>
                 <label class="btn btn-outline btn-sm" style="cursor:pointer;">
                   <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">smartphone</span>
                   <span>Mobile Camera</span>
@@ -142,92 +141,124 @@
               <div id="med-camera-error" class="alert-banner alert-error hidden" style="margin-bottom:0;" role="status"></div>
 
               <div id="med-preview-wrap" class="hidden flex-col" style="gap:10px;">
-                <p class="body-sm" style="color:var(--text-muted);">Drag across the image to crop out personal details before scanning.</p>
+                <p class="body-sm" style="color:var(--text-muted);">Drag across the packaging to crop around the medicine name and active ingredients.</p>
                 <canvas id="med-crop-canvas" style="max-width:100%;border-radius:var(--radius-md);border:1px solid var(--border-light);cursor:crosshair;touch-action:none;"></canvas>
                 <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
                   <button type="button" id="med-apply-crop-btn" class="btn btn-outline btn-sm">Apply Crop</button>
                   <button type="button" id="med-reset-crop-btn" class="btn btn-ghost btn-sm">Reset Image</button>
-                  <button type="button" id="med-remove-img-btn" class="btn btn-ghost btn-sm" style="color:var(--error);">Remove Photo</button>
+                  <button type="button" id="med-retake-btn" class="btn btn-ghost btn-sm" style="color:var(--error);">Retake / Remove</button>
                 </div>
-
-                <label class="check-row" style="margin-top:4px;">
-                  <input id="med-ai-consent" type="checkbox">
-                  <span class="body-sm">I consent to sending this cropped packaging image to CareSphere's secure server for AI text extraction (images are not stored).</span>
-                </label>
-
-                <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
-                  <button type="button" id="med-scan-local-btn" class="btn btn-primary btn-sm">Scan Text (Local OCR)</button>
-                  <button type="button" id="med-scan-ai-btn" class="btn btn-outline btn-sm hidden">Extract via Secure AI</button>
-                </div>
+                <button type="button" id="med-scan-local-btn" class="btn btn-primary btn-sm" style="align-self:flex-start;">Extract Packaging Text (Local OCR)</button>
               </div>
 
               <div id="med-ocr-status" class="alert-banner alert-info hidden" style="margin-bottom:0;" role="status"></div>
             </section>
           </div>
 
-          <section id="med-ocr-summary" class="card hidden flex-col" style="gap:12px;">
+          <section id="med-ocr-summary" class="card hidden flex-col" style="gap:14px;">
             <div class="flex-between" style="flex-wrap:wrap;gap:8px;">
-              <h2 class="headline-sm">Extracted Packaging Text</h2>
-              <span id="med-expiry-badge" class="badge badge-neutral">Expiry: Not clearly readable</span>
+              <div>
+                <h2 class="headline-sm">Review &amp; Correct Extracted Text</h2>
+                <p class="body-sm">Verify or correct the detected fields before searching DailyMed.</p>
+              </div>
+              <span id="med-expiry-badge" class="badge badge-neutral">Expiry: Not detected</span>
             </div>
             <div id="med-ocr-warning" class="alert-banner alert-error hidden" style="margin-bottom:0;"></div>
-            <div class="grid-3">
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Detected Brand / Name</span><strong id="ocr-brand">—</strong></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Detected Ingredients</span><strong id="ocr-generic">—</strong></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Detected Strength</span><strong id="ocr-strength">—</strong></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Dosage Form</span><strong id="ocr-form">—</strong></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Manufacturer</span><strong id="ocr-mfg">—</strong></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Expiry Date</span><strong id="ocr-expiry">—</strong></div>
+            <div class="grid-3" style="gap:12px;">
+              <label class="form-group"><span class="form-label">Medicine Brand Name</span><input id="ocr-brand-input" type="text" class="input-field" placeholder="e.g. Dolo 650"></label>
+              <label class="form-group"><span class="form-label">Generic Name</span><input id="ocr-generic-input" type="text" class="input-field" placeholder="e.g. Paracetamol"></label>
+              <label class="form-group"><span class="form-label">Active Ingredients</span><input id="ocr-active-input" type="text" class="input-field" placeholder="Enter active composition"></label>
+              <label class="form-group"><span class="form-label">Strength</span><input id="ocr-strength-input" type="text" class="input-field" placeholder="e.g. 650 mg"></label>
+              <label class="form-group"><span class="form-label">Dosage Form</span><input id="ocr-form-input" type="text" class="input-field" placeholder="e.g. Tablet"></label>
+              <label class="form-group"><span class="form-label">Manufacturer</span><input id="ocr-mfg-input" type="text" class="input-field" placeholder="Optional"></label>
+              <label class="form-group"><span class="form-label">Expiry Date</span><input id="ocr-expiry-input" type="text" class="input-field" placeholder="e.g. 08/2027"></label>
             </div>
             <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
-              <button type="button" id="med-search-from-ocr-btn" class="btn btn-primary btn-sm">Find Matching Medicine</button>
+              <button type="button" id="med-search-from-ocr-btn" class="btn btn-primary btn-sm">Search DailyMed with Confirmed Details</button>
             </div>
           </section>
 
           <section id="med-candidates-section" class="hidden flex-col" style="gap:14px;">
-            <div>
-              <h2 class="headline-sm">Confirm Matching Medicine</h2>
-              <p class="body-sm">Select the exact medicine matching your packaging or query before viewing product details.</p>
+            <div class="flex-between" style="flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 class="headline-sm">Confirm Matching DailyMed Label</h2>
+                <p id="med-candidates-sub" class="body-sm">Select the matching medicine label below to view full sourced details.</p>
+              </div>
+              <div id="med-pagination-controls" class="flex-row hidden" style="gap:8px;">
+                <button type="button" id="med-prev-page-btn" class="btn btn-outline btn-sm">Previous</button>
+                <span id="med-page-indicator" class="label-sm tabular-nums">Page 1</span>
+                <button type="button" id="med-next-page-btn" class="btn btn-outline btn-sm">Next</button>
+              </div>
             </div>
             <div id="med-candidates-status" class="alert-banner alert-info hidden" style="margin-bottom:0;"></div>
+            <div id="med-indian-fallback-box" class="card-cream hidden flex-col" style="gap:10px;padding:16px;">
+              <p class="title-md">Indian Brand Not Found in DailyMed (US Label Database)</p>
+              <p class="body-sm">DailyMed stores U.S. medicine labels and does not list every Indian brand name. Please enter the generic active ingredients printed on your medicine strip below to search safely by composition:</p>
+              <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+                <input id="med-generic-fallback-input" type="text" class="input-field" style="flex:1;min-width:200px;" placeholder="Enter active ingredient (e.g. Paracetamol, Metformin)">
+                <button type="button" id="med-generic-fallback-btn" class="btn btn-primary btn-sm">Search Generic Composition</button>
+              </div>
+            </div>
             <div id="med-candidates-list" class="grid-2" style="gap:14px;"></div>
           </section>
 
           <section id="med-details-section" class="card hidden flex-col" style="gap:18px;">
             <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
               <div>
-                <span id="det-source-badge" class="badge badge-info">openFDA (US FDA Drug Label — US Jurisdiction)</span>
-                <h2 id="det-brand-name" class="headline-lg mt-sm">—</h2>
+                <span class="badge badge-info">DailyMed · U.S. National Library of Medicine</span>
+                <h2 id="det-med-name" class="headline-lg mt-sm">—</h2>
                 <p id="det-generic-name" class="title-md" style="color:var(--primary);">—</p>
               </div>
               <div class="flex-col" style="align-items:flex-end;gap:4px;">
-                <span id="det-rx-badge" class="badge badge-neutral">—</span>
-                <span id="det-effective-date" class="label-sm tabular-nums" style="color:var(--text-muted);">Effective date: —</span>
+                <span id="det-update-date" class="label-sm tabular-nums" style="color:var(--text-muted);">Label update date: —</span>
+                <a id="det-source-link" href="#" target="_blank" rel="noopener noreferrer" class="label-sm" style="color:var(--primary);text-decoration:underline;">View Original DailyMed Label →</a>
               </div>
             </div>
 
-            <div class="grid-3 card-cream" style="padding:16px;box-shadow:none;">
+            <div class="grid-2 card-cream" style="padding:16px;box-shadow:none;gap:12px;">
               <div><span class="label-sm" style="color:var(--text-muted);display:block;">Active Ingredients</span><p id="det-active" class="body-sm mt-xs">—</p></div>
               <div><span class="label-sm" style="color:var(--text-muted);display:block;">Strength</span><p id="det-strength" class="body-sm mt-xs">—</p></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Dosage Form</span><p id="det-dosage-form" class="body-sm mt-xs">—</p></div>
               <div><span class="label-sm" style="color:var(--text-muted);display:block;">Manufacturer</span><p id="det-manufacturer" class="body-sm mt-xs">—</p></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Prescription Status</span><p id="det-rx" class="body-sm mt-xs">—</p></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Source Reference</span><a id="det-source-link" href="#" target="_blank" rel="noopener noreferrer" class="label-sm" style="color:var(--primary);text-decoration:underline;">View Official Label →</a></div>
+              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Dosage Form</span><p id="det-dosage-form" class="body-sm mt-xs">—</p></div>
             </div>
 
-            <div class="grid-2" style="gap:16px;">
-              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Approved Uses</h3><p id="det-uses" class="body-sm mt-sm">—</p></div>
-              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Common Side Effects</h3><p id="det-common-se" class="body-sm mt-sm">—</p></div>
-              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Serious Side Effects &amp; Warnings</h3><p id="det-serious-se" class="body-sm mt-sm">—</p></div>
-              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Contraindications</h3><p id="det-contra" class="body-sm mt-sm">—</p></div>
-              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Safety Precautions</h3><p id="det-precautions" class="body-sm mt-sm">—</p></div>
-              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Drug Interactions</h3><p id="det-interactions" class="body-sm mt-sm">—</p></div>
-              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Pregnancy &amp; Breastfeeding</h3><p id="det-pregnancy" class="body-sm mt-sm">—</p></div>
-              <div class="card" style="box-shadow:none;background:var(--surface);"><h3 class="title-md">Storage Instructions</h3><p id="det-storage" class="body-sm mt-sm">—</p></div>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary><span>Uses and Indications</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
+                <p id="det-uses" class="body-sm mt-md">—</p>
+              </details>
+              <details class="faq-item">
+                <summary><span>Common Side Effects</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
+                <p id="det-common-se" class="body-sm mt-md">—</p>
+              </details>
+              <details class="faq-item">
+                <summary><span>Serious Side Effects &amp; Warnings</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
+                <p id="det-serious-se" class="body-sm mt-md">—</p>
+              </details>
+              <details class="faq-item">
+                <summary><span>Contraindications</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
+                <p id="det-contra" class="body-sm mt-md">—</p>
+              </details>
+              <details class="faq-item">
+                <summary><span>Precautions</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
+                <p id="det-precautions" class="body-sm mt-md">—</p>
+              </details>
+              <details class="faq-item">
+                <summary><span>Drug Interactions</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
+                <p id="det-interactions" class="body-sm mt-md">—</p>
+              </details>
+              <details class="faq-item">
+                <summary><span>Pregnancy and Breastfeeding Warnings</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
+                <p id="det-pregnancy" class="body-sm mt-md">—</p>
+              </details>
+              <details class="faq-item">
+                <summary><span>Storage Instructions</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
+                <p id="det-storage" class="body-sm mt-md">—</p>
+              </details>
             </div>
 
             <div class="alert-banner alert-info" style="margin-bottom:0;">
-              Educational information only. Do not start, stop, or change any medication without consulting a licensed doctor or pharmacist. CareSphere does not store your uploaded medicine images or search queries.
+              Medicine information is sourced from DailyMed, maintained by the U.S. National Library of Medicine, and is provided for educational purposes only. Information may differ from Indian-approved medicine labeling. Always consult a qualified doctor or pharmacist before taking, changing or stopping any medication.
             </div>
           </section>
         </div>
@@ -279,8 +310,8 @@
     document.addEventListener("DOMContentLoaded", function () {
       const searchForm = document.getElementById("med-search-form");
       const searchInput = document.getElementById("med-search-input");
+      const suggestionsBox = document.getElementById("med-suggestions-box");
       const exampleChips = document.querySelectorAll(".med-example-chip");
-      const abdmStatusEl = document.getElementById("med-abdm-status-text");
 
       const fileInput = document.getElementById("med-file-input");
       const mobCameraInput = document.getElementById("med-mobile-camera-input");
@@ -296,17 +327,21 @@
       const ctx = canvas.getContext("2d");
       const applyCropBtn = document.getElementById("med-apply-crop-btn");
       const resetCropBtn = document.getElementById("med-reset-crop-btn");
-      const removeImgBtn = document.getElementById("med-remove-img-btn");
-      const aiConsentCheck = document.getElementById("med-ai-consent");
+      const retakeBtn = document.getElementById("med-retake-btn");
       const scanLocalBtn = document.getElementById("med-scan-local-btn");
-      const scanAiBtn = document.getElementById("med-scan-ai-btn");
       const ocrStatusEl = document.getElementById("med-ocr-status");
 
       const ocrSummarySec = document.getElementById("med-ocr-summary");
       const ocrWarningEl = document.getElementById("med-ocr-warning");
       const candidatesSec = document.getElementById("med-candidates-section");
+      const candidatesSub = document.getElementById("med-candidates-sub");
       const candidatesStatusEl = document.getElementById("med-candidates-status");
+      const indianFallbackBox = document.getElementById("med-indian-fallback-box");
       const candidatesListEl = document.getElementById("med-candidates-list");
+      const paginationWrap = document.getElementById("med-pagination-controls");
+      const prevPageBtn = document.getElementById("med-prev-page-btn");
+      const nextPageBtn = document.getElementById("med-next-page-btn");
+      const pageIndicator = document.getElementById("med-page-indicator");
       const detailsSec = document.getElementById("med-details-section");
 
       let mediaStream = null;
@@ -314,12 +349,39 @@
       let workingDataUrl = "";
       let dragStart = null;
       let dragRect = null;
-      let lastParsedOcr = null;
+      let activeController = null;
+      let currentQuery = "";
+      let currentPage = 1;
+      let totalPages = 1;
 
-      checkAbdmRegistryStatus().then(function (abdmRes) {
-        if (abdmStatusEl) {
-          abdmStatusEl.textContent = "Data Sources: openFDA Drug Label API (US Jurisdiction, Active) · ABDM Drug Registry (" + (abdmRes.ok ? "Connected" : "Requires authorized NHA partner credentials") + ")";
+      searchInput.addEventListener("input", function () {
+        const val = this.value.trim().toLowerCase();
+        if (!val) {
+          suggestionsBox.classList.add("hidden");
+          suggestionsBox.innerHTML = "";
+          return;
         }
+        const matches = MEDICINE_SEARCH_SUGGESTIONS.filter(function (s) {
+          return s.toLowerCase().indexOf(val) !== -1;
+        }).slice(0, 5);
+        if (matches.length === 0) {
+          suggestionsBox.classList.add("hidden");
+          return;
+        }
+        suggestionsBox.innerHTML = "";
+        for (let i = 0; i < matches.length; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "profile-dropdown-item";
+          btn.textContent = matches[i];
+          btn.addEventListener("click", function () {
+            searchInput.value = this.textContent;
+            suggestionsBox.classList.add("hidden");
+            executeDailyMedSearch(this.textContent, 1);
+          });
+          suggestionsBox.appendChild(btn);
+        }
+        suggestionsBox.classList.remove("hidden");
       });
 
       function stopCamera() {
@@ -363,9 +425,7 @@
           return;
         }
         const reader = new FileReader();
-        reader.onload = function (ev) {
-          loadImageFromDataUrl(ev.target.result);
-        };
+        reader.onload = function (ev) { loadImageFromDataUrl(ev.target.result); };
         reader.readAsDataURL(file);
       }
 
@@ -390,7 +450,7 @@
             cameraWrap.classList.remove("hidden");
           })
           .catch(function () {
-            cameraErrEl.textContent = "Camera permission denied or unavailable. You can still upload a medicine packaging photo.";
+            cameraErrEl.textContent = "Camera permission denied or unavailable. You can still upload a medicine packaging photograph.";
             cameraErrEl.classList.remove("hidden");
           });
       });
@@ -462,7 +522,7 @@
         }
       });
 
-      removeImgBtn.addEventListener("click", function () {
+      retakeBtn.addEventListener("click", function () {
         originalImg = null;
         workingDataUrl = "";
         dragRect = null;
@@ -473,24 +533,20 @@
         ocrStatusEl.classList.add("hidden");
       });
 
-      aiConsentCheck.addEventListener("change", function () {
-        scanAiBtn.classList.toggle("hidden", !this.checked);
-      });
-
       function displayParsedOcr(parsed) {
-        lastParsedOcr = parsed;
-        document.getElementById("ocr-brand").textContent = parsed.brandName || "Unreadable";
-        document.getElementById("ocr-generic").textContent = parsed.genericIngredients || "Not clearly readable";
-        document.getElementById("ocr-strength").textContent = parsed.strength || "Not clearly readable";
-        document.getElementById("ocr-form").textContent = parsed.dosageForm || "Not clearly readable";
-        document.getElementById("ocr-mfg").textContent = parsed.manufacturer || "Not clearly readable";
-        document.getElementById("ocr-expiry").textContent = parsed.expiryDate || "Not clearly readable";
+        document.getElementById("ocr-brand-input").value = parsed.brandName || "";
+        document.getElementById("ocr-generic-input").value = parsed.genericName || "";
+        document.getElementById("ocr-active-input").value = parsed.activeIngredients || "";
+        document.getElementById("ocr-strength-input").value = parsed.strength || "";
+        document.getElementById("ocr-form-input").value = parsed.dosageForm || "";
+        document.getElementById("ocr-mfg-input").value = parsed.manufacturer || "";
+        document.getElementById("ocr-expiry-input").value = parsed.expiryDate || "";
 
         const expBadge = document.getElementById("med-expiry-badge");
         if (parsed.isExpired) {
           expBadge.className = "badge badge-error";
-          expBadge.textContent = "Expired Packaging (" + parsed.expiryDate + ")";
-        } else if (parsed.expiryDate && parsed.expiryDate !== "Not clearly readable") {
+          expBadge.textContent = "Expired (" + parsed.expiryDate + ")";
+        } else if (parsed.expiryDate) {
           expBadge.className = "badge badge-success";
           expBadge.textContent = "Expiry: " + parsed.expiryDate;
         } else {
@@ -499,10 +555,10 @@
         }
 
         if (parsed.isUnclear) {
-          ocrWarningEl.textContent = "Unable to read clear medicine packaging text. Please upload a clearer photograph of the strip or box. CareSphere never identifies loose tablets by colour, shape, or size.";
+          ocrWarningEl.textContent = "The photograph was unclear or appears to show an unidentified tablet. Please capture a clearer photograph of the printed strip or enter the active ingredients manually below.";
           ocrWarningEl.classList.remove("hidden");
         } else if (parsed.isExpired) {
-          ocrWarningEl.textContent = "Warning: This packaging shows a past expiry date (" + parsed.expiryDate + "). Do not consume expired medicines; consult a pharmacist or doctor.";
+          ocrWarningEl.textContent = "Warning: Packaging shows a past expiry date (" + parsed.expiryDate + "). Do not consume expired medication.";
           ocrWarningEl.classList.remove("hidden");
         } else {
           ocrWarningEl.classList.add("hidden");
@@ -514,7 +570,7 @@
       scanLocalBtn.addEventListener("click", function () {
         if (!workingDataUrl) return;
         ocrStatusEl.className = "alert-banner alert-info";
-        ocrStatusEl.textContent = "Extracting visible text locally with Tesseract.js...";
+        ocrStatusEl.textContent = "Reading packaging text locally with Tesseract.js...";
         ocrStatusEl.classList.remove("hidden");
         scanLocalBtn.disabled = true;
 
@@ -524,8 +580,7 @@
           .then(function (txt) {
             scanLocalBtn.disabled = false;
             ocrStatusEl.classList.add("hidden");
-            const parsed = parseMedicinePackagingText(txt);
-            displayParsedOcr(parsed);
+            displayParsedOcr(parseMedicinePackagingText(txt));
           })
           .catch(function (err) {
             scanLocalBtn.disabled = false;
@@ -535,65 +590,34 @@
           });
       });
 
-      scanAiBtn.addEventListener("click", function () {
-        if (!workingDataUrl || !aiConsentCheck.checked) return;
-        const b64 = workingDataUrl.split(",")[1] || "";
-        ocrStatusEl.className = "alert-banner alert-info";
-        ocrStatusEl.textContent = "Sending cropped packaging photo securely for text extraction...";
-        ocrStatusEl.classList.remove("hidden");
-        scanAiBtn.disabled = true;
-
-        runConsentedEdgeOcr(b64, "image/jpeg").then(function (res) {
-          scanAiBtn.disabled = false;
-          if (!res.ok || !res.extracted) {
-            ocrStatusEl.className = "alert-banner alert-error";
-            ocrStatusEl.textContent = res.error || "Secure AI text extraction unavailable. Use Local OCR or manual search.";
-            return;
-          }
-          ocrStatusEl.classList.add("hidden");
-          const ex = res.extracted;
-          const parsed = parseMedicinePackagingText(ex.rawText || (ex.brandName || ""));
-          if (ex.brandName) parsed.brandName = ex.brandName;
-          if (ex.genericIngredients) parsed.genericIngredients = ex.genericIngredients;
-          if (ex.strength) parsed.strength = ex.strength;
-          if (ex.dosageForm) parsed.dosageForm = ex.dosageForm;
-          if (ex.manufacturer) parsed.manufacturer = ex.manufacturer;
-          if (ex.expiryDate) parsed.expiryDate = ex.expiryDate;
-          if (ex.isLooseOrUnreadable) parsed.isUnclear = true;
-          if (ex.brandName && !ex.isLooseOrUnreadable) parsed.suggestedQuery = ex.brandName;
-          displayParsedOcr(parsed);
-        });
-      });
-
       document.getElementById("med-search-from-ocr-btn").addEventListener("click", function () {
-        if (!lastParsedOcr || lastParsedOcr.isUnclear || !lastParsedOcr.suggestedQuery) {
-          candidatesStatusEl.className = "alert-banner alert-warning";
-          candidatesStatusEl.textContent = "Cannot search from unclear packaging text. Please take a clearer photo or type the medicine name manually.";
-          candidatesStatusEl.classList.remove("hidden");
-          candidatesSec.classList.remove("hidden");
+        const activeVal = document.getElementById("ocr-active-input").value.trim();
+        const genericVal = document.getElementById("ocr-generic-input").value.trim();
+        const brandVal = document.getElementById("ocr-brand-input").value.trim();
+        const chosen = genericVal || activeVal || brandVal;
+        if (!chosen) {
+          ocrWarningEl.textContent = "Please enter the medicine name or active ingredients before searching.";
+          ocrWarningEl.classList.remove("hidden");
           return;
         }
-        searchInput.value = lastParsedOcr.suggestedQuery;
-        executeMedicineSearch(lastParsedOcr.suggestedQuery);
+        searchInput.value = chosen;
+        executeDailyMedSearch(chosen, 1);
       });
 
-      function renderMedicineDetails(med) {
-        document.getElementById("det-source-badge").textContent = med.sourceName;
-        document.getElementById("det-brand-name").textContent = med.brandName;
+      function renderDailyMedDetails(med) {
+        document.getElementById("det-med-name").textContent = med.medicineName;
         document.getElementById("det-generic-name").textContent = "Generic: " + med.genericName;
-        document.getElementById("det-rx-badge").textContent = med.prescriptionRequirement;
-        document.getElementById("det-effective-date").textContent = "Effective date: " + med.effectiveDate;
+        document.getElementById("det-update-date").textContent = "Label update date: " + med.labelUpdateDate;
+        document.getElementById("det-source-link").href = med.sourceUrl;
         document.getElementById("det-active").textContent = med.activeIngredients;
         document.getElementById("det-strength").textContent = med.strength;
-        document.getElementById("det-dosage-form").textContent = med.dosageForm;
         document.getElementById("det-manufacturer").textContent = med.manufacturer;
-        document.getElementById("det-rx").textContent = med.prescriptionRequirement;
-        document.getElementById("det-source-link").href = med.sourceUrl;
-        document.getElementById("det-uses").textContent = med.approvedUses;
+        document.getElementById("det-dosage-form").textContent = med.dosageForm;
+        document.getElementById("det-uses").textContent = med.usesIndications;
         document.getElementById("det-common-se").textContent = med.commonSideEffects;
         document.getElementById("det-serious-se").textContent = med.seriousSideEffects;
         document.getElementById("det-contra").textContent = med.contraindications;
-        document.getElementById("det-precautions").textContent = med.safetyPrecautions;
+        document.getElementById("det-precautions").textContent = med.precautions;
         document.getElementById("det-interactions").textContent = med.drugInteractions;
         document.getElementById("det-pregnancy").textContent = med.pregnancyBreastfeeding;
         document.getElementById("det-storage").textContent = med.storageInstructions;
@@ -601,29 +625,52 @@
         detailsSec.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
-      function executeMedicineSearch(query) {
+      function executeDailyMedSearch(query, page) {
         const q = String(query || "").trim();
         if (!q) return;
+        currentQuery = q;
+        currentPage = page || 1;
+        suggestionsBox.classList.add("hidden");
+
+        if (activeController && typeof activeController.abort === "function") {
+          activeController.abort();
+        }
+        activeController = typeof AbortController !== "undefined" ? new AbortController() : null;
+
         candidatesSec.classList.remove("hidden");
         detailsSec.classList.add("hidden");
+        indianFallbackBox.classList.add("hidden");
         candidatesListEl.innerHTML = "";
+        paginationWrap.classList.add("hidden");
         candidatesStatusEl.className = "alert-banner alert-info";
-        candidatesStatusEl.textContent = "Searching openFDA Drug Labels for \"" + q + "\"...";
+        candidatesStatusEl.textContent = "Searching DailyMed drug labels for \"" + q + "\"...";
         candidatesStatusEl.classList.remove("hidden");
 
-        fetchOpenFdaMedicines(q).then(function (res) {
+        searchDailyMedMedicines(q, currentPage, 10, activeController ? activeController.signal : undefined).then(function (res) {
+          if (res.aborted) return;
           if (!res.ok) {
             candidatesStatusEl.className = "alert-banner alert-error";
-            candidatesStatusEl.textContent = res.error || "Unable to fetch medicine records.";
+            candidatesStatusEl.textContent = res.error || "Unable to reach DailyMed.";
             return;
           }
           const items = res.results || [];
+          const meta = res.metadata || {};
+          totalPages = Number(meta.total_pages || 1);
+
+          if (res.innMappedFrom) {
+            candidatesSub.textContent = "Matched \"" + res.innMappedFrom + "\" to U.S. generic terminology \"" + res.queryUsed + "\". Confirm the exact strength and formulation below.";
+          } else {
+            candidatesSub.textContent = "Select the matching DailyMed label below to view full sourced details.";
+          }
+
           if (items.length === 0) {
             candidatesStatusEl.className = "alert-banner alert-warning";
-            candidatesStatusEl.textContent = "No matching drug labels found for \"" + q + "\". Check the spelling or search by generic ingredient name.";
+            candidatesStatusEl.textContent = "No matching DailyMed labels found for \"" + q + "\".";
+            indianFallbackBox.classList.remove("hidden");
             return;
           }
           candidatesStatusEl.classList.add("hidden");
+
           for (let i = 0; i < items.length; i++) {
             const m = items[i];
             const card = document.createElement("article");
@@ -632,38 +679,84 @@
             card.innerHTML =
               '<div>' +
                 '<div class="flex-between" style="gap:8px;">' +
-                  '<span class="badge badge-info">' + escapeMedicineHtml(m.sourceName) + '</span>' +
-                  '<span class="label-sm tabular-nums">' + escapeMedicineHtml(m.strength) + '</span>' +
+                  '<div class="flex-row" style="gap:6px;">' +
+                    '<span class="badge badge-info">DailyMed SPL</span>' +
+                    '<span class="badge ' + (m.isCombination ? 'badge-warning' : 'badge-success') + '">' + (m.isCombination ? 'Combination' : 'Single Ingredient') + '</span>' +
+                  '</div>' +
+                  '<span class="label-sm tabular-nums">' + escapeMedicineHtml(m.published_date || "") + '</span>' +
                 '</div>' +
-                '<h3 class="title-lg mt-sm">' + escapeMedicineHtml(m.brandName) + '</h3>' +
-                '<p class="body-sm">Generic: ' + escapeMedicineHtml(m.genericName) + '</p>' +
-                '<p class="body-sm" style="color:var(--text-muted);">Form: ' + escapeMedicineHtml(m.dosageForm) + ' · Mfg: ' + escapeMedicineHtml(m.manufacturer) + '</p>' +
+                '<h3 class="title-md mt-sm">' + escapeMedicineHtml(m.title || "Untitled Label") + '</h3>' +
               '</div>' +
               '<div class="pt-md border-top" style="margin-top:12px;">' +
-                '<button type="button" data-med-idx="' + i + '" class="btn btn-primary btn-sm confirm-med-btn">Confirm &amp; View Details</button>' +
+                '<button type="button" data-setid="' + escapeMedicineHtml(m.setid) + '" data-title="' + escapeMedicineHtml(m.title) + '" data-date="' + escapeMedicineHtml(m.published_date || "") + '" class="btn btn-primary btn-sm confirm-dm-btn">Confirm &amp; View Label</button>' +
               '</div>';
             candidatesListEl.appendChild(card);
           }
-          const cBtns = candidatesListEl.querySelectorAll(".confirm-med-btn");
+
+          if (totalPages > 1) {
+            pageIndicator.textContent = "Page " + currentPage + " of " + totalPages;
+            prevPageBtn.disabled = currentPage <= 1;
+            nextPageBtn.disabled = currentPage >= totalPages;
+            paginationWrap.classList.remove("hidden");
+          }
+
+          const cBtns = candidatesListEl.querySelectorAll(".confirm-dm-btn");
           for (let i = 0; i < cBtns.length; i++) {
             cBtns[i].addEventListener("click", function () {
-              const idx = Number(this.getAttribute("data-med-idx"));
-              if (items[idx]) renderMedicineDetails(items[idx]);
+              const btn = this;
+              const setId = btn.getAttribute("data-setid");
+              const title = btn.getAttribute("data-title");
+              const pubDate = btn.getAttribute("data-date");
+              btn.disabled = true;
+              btn.textContent = "Loading label...";
+              fetchDailyMedLabelXml(setId).then(function (xmlRes) {
+                btn.disabled = false;
+                btn.textContent = "Confirm & View Label";
+                if (!xmlRes.ok || !xmlRes.xml) {
+                  candidatesStatusEl.className = "alert-banner alert-error";
+                  candidatesStatusEl.textContent = xmlRes.error || "Unable to load label details.";
+                  candidatesStatusEl.classList.remove("hidden");
+                  return;
+                }
+                const parsed = parseDailyMedSplXml(xmlRes.xml, title, pubDate, setId);
+                if (!parsed) {
+                  candidatesStatusEl.className = "alert-banner alert-error";
+                  candidatesStatusEl.textContent = "Could not parse DailyMed SPL XML.";
+                  candidatesStatusEl.classList.remove("hidden");
+                  return;
+                }
+                renderDailyMedDetails(parsed);
+              });
             });
           }
         });
       }
 
+      prevPageBtn.addEventListener("click", function () {
+        if (currentPage > 1) executeDailyMedSearch(currentQuery, currentPage - 1);
+      });
+      nextPageBtn.addEventListener("click", function () {
+        if (currentPage < totalPages) executeDailyMedSearch(currentQuery, currentPage + 1);
+      });
+
       searchForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        executeMedicineSearch(searchInput.value);
+        executeDailyMedSearch(searchInput.value, 1);
+      });
+
+      document.getElementById("med-generic-fallback-btn").addEventListener("click", function () {
+        const gq = document.getElementById("med-generic-fallback-input").value.trim();
+        if (gq) {
+          searchInput.value = gq;
+          executeDailyMedSearch(gq, 1);
+        }
       });
 
       for (let i = 0; i < exampleChips.length; i++) {
         exampleChips[i].addEventListener("click", function () {
           const q = this.getAttribute("data-med-q") || "";
           searchInput.value = q;
-          executeMedicineSearch(q);
+          executeDailyMedSearch(q, 1);
         });
       }
     });
