@@ -80,6 +80,32 @@ function initGlobalNavigation() {
 }
 
 window.addEventListener("popstate", function () { updateActiveNavLinks(); });
+window.addEventListener("storage", function (e) {
+  if (e.key === "caresphere_sb_session" || e.key === "caresphere_sb_profile_cache") {
+    if (typeof initProfileDropdown === "function") initProfileDropdown();
+  }
+});
+window.addEventListener("caresphere:sessionexpired", function () {
+  if (typeof initProfileDropdown === "function") initProfileDropdown();
+  if (document.getElementById("cs-session-expired-banner")) return;
+  const banner = document.createElement("div");
+  banner.id = "cs-session-expired-banner";
+  banner.className = "alert-banner alert-warning";
+  banner.style.position = "fixed";
+  banner.style.bottom = "16px";
+  banner.style.right = "16px";
+  banner.style.zIndex = "9999";
+  banner.style.maxWidth = "380px";
+  banner.style.marginBottom = "0";
+  banner.style.boxShadow = "var(--shadow-md)";
+  const redir = encodeURIComponent((window.location.pathname.split("/").pop() || "index.html") + window.location.search);
+  banner.innerHTML =
+    '<div class="flex-between" style="gap:10px;">' +
+      '<span class="body-sm">Your session expired. Please <a href="login.html?redirect=' + redir + '" style="color:var(--primary);text-decoration:underline;font-weight:600;">log in again</a>.</span>' +
+      '<button type="button" aria-label="Dismiss" class="btn btn-ghost btn-sm" style="padding:2px 6px;" onclick="this.closest(\'#cs-session-expired-banner\').remove()">✕</button>' +
+    '</div>';
+  document.body.appendChild(banner);
+});
 document.addEventListener("click", function (e) {
   const btn = e.target && e.target.closest ? e.target.closest("[data-save-id], .save-btn") : null;
   if (btn) {

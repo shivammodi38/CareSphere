@@ -18,12 +18,45 @@ function sbReadSession() {
   }
 }
 
+function sbDecodeJwtExp(token) {
+  try {
+    if (!token || token.split(".").length !== 3) return null;
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "===".slice((base64.length + 3) % 4);
+    const payload = JSON.parse(atob(padded));
+    return typeof payload.exp === "number" ? payload.exp : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function sbIsTokenExpired(session, skewSeconds) {
+  if (!session || !session.access_token) return true;
+  const skew = typeof skewSeconds === "number" ? skewSeconds : 60;
+  const exp = typeof session.expires_at === "number" ? session.expires_at : sbDecodeJwtExp(session.access_token);
+  if (!exp) return false;
+  return (Math.floor(Date.now() / 1000) + skew) >= exp;
+}
+
 function sbSaveSession(session) {
   try {
     if (session) {
-      localStorage.setItem(SB_SESSION_KEY, JSON.stringify(session));
+      const prev = sbReadSession() || {};
+      const merged = Object.assign({}, session);
+      if (!merged.user && prev.user) merged.user = prev.user;
+      if (!merged.refresh_token && prev.refresh_token) merged.refresh_token = prev.refresh_token;
+      if (!merged.expires_at) {
+        const jwtExp = sbDecodeJwtExp(merged.access_token);
+        if (jwtExp) {
+          merged.expires_at = jwtExp;
+        } else if (merged.expires_in) {
+          merged.expires_at = Math.floor(Date.now() / 1000) + Number(merged.expires_in);
+        }
+      }
+      localStorage.setItem(SB_SESSION_KEY, JSON.stringify(merged));
     } else {
       localStorage.removeItem(SB_SESSION_KEY);
+      localStorage.removeItem("caresphere_sb_profile_cache");
     }
   } catch (e) {
     return;
@@ -44,28 +77,155 @@ function sbHeaders(withAuth) {
   return headers;
 }
 
+let sbRefreshInFlight = null;
+
+function sbNotifySessionExpired(reason) {
+  try {
+    window.dispatchEvent(new CustomEvent("caresphere:sessionexpired", { detail: { reason: reason || "Session expired" } }));
+  } catch (e) {
+    return;
+  }
+}
+
+function sbRefreshSession() {
+  if (sbRefreshInFlight) return sbRefreshInFlight;
+  const session = sbReadSession();
+  if (!session || !session.refresh_token) {
+    return Promise.resolve({ ok: false, error: "No refresh token available." });
+  }
+  sbRefreshInFlight = (function () {
+    const url = SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/token?grant_type=refresh_token";
+    return fetch(url, {
+      method: "POST",
+      headers: sbHeaders(false),
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    })
+      .then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (resp.ok && data && data.access_token) {
+            sbSaveSession(data);
+            return { ok: true, status: resp.status, data: data };
+          }
+          if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+            sbSaveSession(null);
+            sbNotifySessionExpired("Your session has expired. Please log in again.");
+          }
+          const msg = (data && (data.msg || data.error_description || data.message || data.error)) || "Unable to refresh session.";
+          return { ok: false, status: resp.status, error: msg, data: data };
+        });
+      })
+      .catch(function (err) {
+        return { ok: false, error: (err && err.message) ? err.message : "Network error" };
+      })
+      .finally(function () {
+        sbRefreshInFlight = null;
+      });
+  })();
+  return sbRefreshInFlight;
+}
+
+function sbEnsureFreshSession(forceRefresh) {
+  const session = sbReadSession();
+  if (!session || !session.access_token) {
+    return Promise.resolve({ ok: false, error: "Not logged in." });
+  }
+  if (!forceRefresh && !sbIsTokenExpired(session, 60)) {
+    return Promise.resolve({ ok: true, session: session });
+  }
+  if (!session.refresh_token) {
+    if (sbIsTokenExpired(session, 0)) {
+      sbSaveSession(null);
+      sbNotifySessionExpired("Your session has expired. Please log in again.");
+    }
+    return Promise.resolve({ ok: false, error: "Session expired. Please log in again." });
+  }
+  return sbRefreshSession().then(function (res) {
+    if (res && res.ok) {
+      return { ok: true, session: sbReadSession() };
+    }
+    return res;
+  });
+}
+
 function sbRequest(path, options) {
   if (!hasSupabaseConfig()) {
     return Promise.resolve({ ok: false, error: "Supabase is not configured yet." });
   }
-  const url = SUPABASE_URL.replace(/\/$/, "") + path;
-  return fetch(url, options)
-    .then(function (resp) {
-      const contentType = resp.headers.get("content-type") || "";
-      const parseBody = contentType.indexOf("application/json") !== -1
-        ? resp.json()
-        : resp.text().then(function (t) { return t ? { message: t } : {}; });
-      return parseBody.then(function (data) {
-        if (!resp.ok) {
-          const errMsg = (data && (data.msg || data.error_description || data.message || data.error)) || ("Request failed (" + resp.status + ")");
-          return { ok: false, status: resp.status, error: errMsg, data: data };
-        }
-        return { ok: true, status: resp.status, data: data };
+  const opts = options || {};
+  const headersObj = opts.headers || {};
+  const authHeader = headersObj["Authorization"] || headersObj["authorization"] || "";
+  const session = sbReadSession();
+  const isUserAuthReq = !!(
+    !opts._skipAuthRetry &&
+    authHeader &&
+    authHeader.indexOf("Bearer ") === 0 &&
+    session &&
+    session.access_token &&
+    authHeader === ("Bearer " + session.access_token)
+  );
+
+  function executeFetch(currentHeaders) {
+    const url = SUPABASE_URL.replace(/\/$/, "") + path;
+    const reqOpts = Object.assign({}, opts, { headers: currentHeaders });
+    delete reqOpts._skipAuthRetry;
+    return fetch(url, reqOpts)
+      .then(function (resp) {
+        const contentType = resp.headers.get("content-type") || "";
+        const parseBody = contentType.indexOf("application/json") !== -1
+          ? resp.json()
+          : resp.text().then(function (t) { return t ? { message: t } : {}; });
+        return parseBody.then(function (data) {
+          if (!resp.ok) {
+            const errMsg = (data && (data.msg || data.error_description || data.message || data.error)) || ("Request failed (" + resp.status + ")");
+            return { ok: false, status: resp.status, error: errMsg, data: data };
+          }
+          return { ok: true, status: resp.status, data: data };
+        });
+      })
+      .catch(function (err) {
+        return { ok: false, error: err.message || "Network error" };
       });
-    })
-    .catch(function (err) {
-      return { ok: false, error: err.message || "Network error" };
+  }
+
+  const preflight = isUserAuthReq && sbIsTokenExpired(session, 60)
+    ? sbEnsureFreshSession(false).then(function (fRes) {
+        if (!fRes.ok) return { expiredAbort: true, res: fRes };
+        const fresh = sbReadSession();
+        const nextHeaders = Object.assign({}, headersObj);
+        if (fresh && fresh.access_token) {
+          nextHeaders["Authorization"] = "Bearer " + fresh.access_token;
+        }
+        return { expiredAbort: false, headers: nextHeaders };
+      })
+    : Promise.resolve({ expiredAbort: false, headers: headersObj });
+
+  return preflight.then(function (prep) {
+    if (prep.expiredAbort) {
+      return { ok: false, status: 401, error: prep.res.error || "Session expired. Please log in again." };
+    }
+    return executeFetch(prep.headers).then(function (res) {
+      const msgLower = String((res && res.error) || "").toLowerCase();
+      const isJwtError = res && !res.ok && res.status === 401 && (
+        msgLower.indexOf("jwt") !== -1 ||
+        msgLower.indexOf("expired") !== -1 ||
+        msgLower.indexOf("invalid") !== -1
+      );
+      if (isUserAuthReq && isJwtError) {
+        return sbEnsureFreshSession(true).then(function (refRes) {
+          if (!refRes || !refRes.ok) {
+            return { ok: false, status: 401, error: (refRes && refRes.error) || "Session expired. Please log in again." };
+          }
+          const fresh = sbReadSession();
+          const retryHeaders = Object.assign({}, prep.headers);
+          if (fresh && fresh.access_token) {
+            retryHeaders["Authorization"] = "Bearer " + fresh.access_token;
+          }
+          return executeFetch(retryHeaders);
+        });
+      }
+      return res;
     });
+  });
 }
 
 function sbSignUp(fullName, email, password) {
@@ -126,25 +286,6 @@ function sbRecoverPassword(email) {
     method: "POST",
     headers: sbHeaders(false),
     body: JSON.stringify({ email: email })
-  });
-}
-
-function sbRefreshSession() {
-  const session = sbReadSession();
-  if (!session || !session.refresh_token) {
-    return Promise.resolve({ ok: false });
-  }
-  return sbRequest("/auth/v1/token?grant_type=refresh_token", {
-    method: "POST",
-    headers: sbHeaders(false),
-    body: JSON.stringify({ refresh_token: session.refresh_token })
-  }).then(function (res) {
-    if (res.ok && res.data && res.data.access_token) {
-      sbSaveSession(res.data);
-    } else if (res.status === 400 || res.status === 401) {
-      sbSaveSession(null);
-    }
-    return res;
   });
 }
 
@@ -519,10 +660,12 @@ function sbHandleAuthHashRedirect() {
     const accessToken = params.get("access_token");
     const refreshToken = params.get("refresh_token");
     const type = params.get("type") || "";
+    const expiresIn = params.get("expires_in");
     if (!accessToken) return null;
     sbSaveSession({
       access_token: accessToken,
       refresh_token: refreshToken || "",
+      expires_in: expiresIn ? Number(expiresIn) : 3600,
       token_type: "bearer",
       user: null
     });
