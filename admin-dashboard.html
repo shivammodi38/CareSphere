@@ -86,15 +86,15 @@
       </header>
 
       <main class="dash-content">
-        <div class="alert-banner alert-info flex-between">
-          <span>CareSphere Administration · All records, verification statuses, and moderation actions shown here use demonstration data.</span>
+        <div id="admin-status-banner" class="alert-banner alert-info flex-between">
+          <span>CareSphere Administration · Live Supabase database management</span>
         </div>
 
         <section id="tab-overview" class="admin-panel flex-col" style="gap:24px;">
           <div class="flex-between">
             <div>
-              <h1 class="headline-lg">Good morning, Meera</h1>
-              <p class="body-md">Here is today's summary across Pune healthcare listings, credential checks, and community reports.</p>
+              <h1 id="admin-greeting" class="headline-lg">CareSphere Administration</h1>
+              <p class="body-md">Live summary across registered users, provider enrichment, patient reviews, appointments, and reported concerns.</p>
             </div>
             <button type="button" id="open-add-provider" class="btn btn-primary">
               <span class="material-symbols-outlined">add</span>
@@ -105,50 +105,48 @@
           <div class="grid-3">
             <article class="card">
               <span class="label-md" style="color:var(--text-muted);">Total registered users</span>
-              <p class="headline-lg tabular-nums mt-sm">1,428</p>
-              <span class="body-sm" style="color:var(--success);">+34 this week (sample data)</span>
+              <p id="kpi-users" class="headline-lg tabular-nums mt-sm">—</p>
+              <span class="body-sm" style="color:var(--text-muted);">Supabase profiles</span>
             </article>
             <article class="card">
-              <span class="label-md" style="color:var(--text-muted);">Total healthcare listings</span>
-              <p class="headline-lg tabular-nums mt-sm">186</p>
-              <span class="body-sm">Doctors, hospitals &amp; diagnostic centres</span>
+              <span class="label-md" style="color:var(--text-muted);">Provider enrichment records</span>
+              <p id="kpi-providers" class="headline-lg tabular-nums mt-sm">—</p>
+              <span class="body-sm">Doctors, clinics, hospitals &amp; diagnostics</span>
             </article>
             <article class="card-peach">
-              <span class="label-md" style="color:var(--text-muted);">Pending reports</span>
-              <p class="headline-lg tabular-nums mt-sm">3</p>
+              <span class="label-md" style="color:var(--text-muted);">Open reports</span>
+              <p id="kpi-reports" class="headline-lg tabular-nums mt-sm">—</p>
               <button type="button" data-jump="reports" class="label-sm mt-sm" style="text-decoration:underline;">Open reports →</button>
             </article>
             <article class="card">
               <span class="label-md" style="color:var(--text-muted);">Appointment requests</span>
-              <p class="headline-lg tabular-nums mt-sm">19</p>
-              <span class="body-sm">Simulated patient requests</span>
+              <p id="kpi-appts" class="headline-lg tabular-nums mt-sm">—</p>
+              <span class="body-sm">Patient requests</span>
             </article>
             <article class="card-mint">
               <span class="label-md" style="color:var(--text-muted);">Reviews awaiting moderation</span>
-              <p class="headline-lg tabular-nums mt-sm">3</p>
+              <p id="kpi-pending-reviews" class="headline-lg tabular-nums mt-sm">—</p>
               <button type="button" data-jump="reviews" class="label-sm mt-sm" style="text-decoration:underline;">Moderate reviews →</button>
             </article>
           </div>
 
           <div class="grid-2">
             <section class="card flex-col">
-              <h2 class="title-lg">Priority administrative tasks</h2>
+              <h2 class="title-lg">Administrative actions</h2>
               <div class="flex-between pt-md border-top">
-                <div><p class="label-lg">Inspect concern REP-2025-104 (Clinic timings)</p><p class="body-sm">Reported for Kothrud Care Clinic</p></div>
+                <div><p class="label-lg">Review submitted concern reports</p><p class="body-sm">Inspect and update concern statuses</p></div>
                 <button type="button" data-jump="reports" class="btn btn-outline btn-sm">Inspect</button>
               </div>
               <div class="flex-between pt-md border-top">
-                <div><p class="label-lg">Moderate 3 newly submitted patient reviews</p><p class="body-sm">Sahyadri Hospital &amp; Dr. Rohan Kulkarni</p></div>
+                <div><p class="label-lg">Moderate patient reviews</p><p class="body-sm">Approve pending reviews or hide inappropriate feedback</p></div>
                 <button type="button" data-jump="reviews" class="btn btn-outline btn-sm">Open</button>
               </div>
             </section>
 
             <section class="card flex-col">
               <h2 class="title-lg">Recent activity</h2>
-              <ul class="flex-col body-sm" style="gap:10px;">
-                <li>• Approved review for <strong>Dr. Ananya Deshmukh</strong> (18 mins ago)</li>
-                <li>• Updated medicine stock timestamp for <strong>Arogya Seva Medicals</strong> (1 hr ago)</li>
-                <li>• Marked <strong>Dr. Vikram Nair</strong> as Additional Info Required (Yesterday)</li>
+              <ul id="admin-recent-activity" class="flex-col body-sm" style="gap:10px;">
+                <li>Loading administrative activity logs...</li>
               </ul>
             </section>
           </div>
@@ -286,11 +284,15 @@
         <label class="form-group">
           <span class="form-label">Category</span>
           <select id="new-provider-cat" class="select-field">
-            <option>Doctor</option><option>Hospital</option><option>Diagnostic Centre</option>
+            <option value="doctors">Doctor</option>
+            <option value="clinics">Clinic</option>
+            <option value="hospitals">Hospital</option>
+            <option value="diagnostics">Diagnostic Centre</option>
           </select>
         </label>
-        <label class="form-group"><span class="form-label">Pune Locality</span><input id="new-provider-loc" type="text" required placeholder="e.g. Kothrud, Pune" class="input-field"></label>
-        <button type="submit" class="btn btn-primary btn-full">Add Demonstration Listing</button>
+        <label class="form-group"><span class="form-label">City</span><input id="new-provider-loc" type="text" required placeholder="e.g. Patna" class="input-field"></label>
+        <label class="form-group"><span class="form-label">Google Place ID (Optional)</span><input id="new-provider-placeid" type="text" placeholder="e.g. ChIJ..." class="input-field"></label>
+        <button type="submit" class="btn btn-primary btn-full">Save Provider Enrichment</button>
       </form>
     </div>
   </div>
@@ -446,10 +448,15 @@
             window.location.href = "admin-login.html";
             return;
           }
+          const greetEl = document.getElementById("admin-greeting");
+          if (greetEl) {
+            const adminName = pRes.profile.full_name || sbUser.email || "Administrator";
+            greetEl.textContent = "Welcome, " + adminName;
+          }
           if (typeof sbAdminFetchTable === "function") {
             sbAdminFetchTable("profiles", "created_at.desc").then(function (uRes) {
               if (uRes.ok && Array.isArray(uRes.data)) {
-                const uEl = document.querySelector("#tab-overview .kpi-grid article:first-child .headline-lg");
+                const uEl = document.getElementById("kpi-users");
                 if (uEl) uEl.textContent = uRes.data.length;
                 const uTbody = document.querySelector("#tab-users tbody");
                 if (uTbody) {
@@ -460,7 +467,7 @@
                     tr.innerHTML =
                       '<td><strong>' + (u.full_name || "CareSphere User") + '</strong></td>' +
                       '<td>' + (u.email || "") + '</td>' +
-                      '<td>' + (u.city || "Pune") + '</td>' +
+                      '<td>' + (u.city || "—") + '</td>' +
                       '<td><span class="badge ' + (u.role === "admin" ? "badge-success" : "badge-neutral") + '">' + (u.role || "user") + '</span></td>' +
                       '<td style="text-align:right;"><span class="label-sm">' + (u.created_at ? u.created_at.slice(0, 10) : "") + '</span></td>';
                     uTbody.appendChild(tr);
@@ -470,6 +477,8 @@
             });
             sbAdminFetchTable("providers_enrichment", "updated_at.desc").then(function (pRes) {
               if (pRes.ok && Array.isArray(pRes.data)) {
+                const pEl = document.getElementById("kpi-providers");
+                if (pEl) pEl.textContent = pRes.data.length;
                 listings = pRes.data.map(function (p) {
                   return { id: p.place_id, name: p.name || p.place_id, cat: p.category || "doctors", loc: p.city || "", status: "Active" };
                 });
@@ -478,6 +487,8 @@
             });
             sbAdminFetchTable("appointment_requests", "created_at.desc").then(function (aRes) {
               if (aRes.ok && Array.isArray(aRes.data)) {
+                const aEl = document.getElementById("kpi-appts");
+                if (aEl) aEl.textContent = aRes.data.length;
                 const aTbody = document.querySelector("#tab-appointments tbody");
                 if (aTbody) {
                   aTbody.innerHTML = "";
@@ -489,8 +500,29 @@
                       '<td>' + (a.provider_name || "") + '</td>' +
                       '<td>' + (a.preferred_date || "") + ' · ' + (a.preferred_slot || "") + '</td>' +
                       '<td><span class="badge badge-info">' + (a.status || "Requested") + '</span></td>' +
-                      '<td style="text-align:right;"><span class="label-sm">' + (a.patient_phone || "") + '</span></td>';
+                      '<td style="text-align:right;"><button type="button" data-appt-id="' + a.id + '" class="btn btn-outline btn-sm">Manage</button></td>';
                     aTbody.appendChild(tr);
+                  }
+                  const apptBtns = aTbody.querySelectorAll("[data-appt-id]");
+                  for (let j = 0; j < apptBtns.length; j++) {
+                    apptBtns[j].addEventListener("click", function () {
+                      const aid = this.getAttribute("data-appt-id");
+                      const target = aRes.data.filter(function (x) { return x.id === aid; })[0];
+                      if (!target) return;
+                      openDrawer("Appointment Request",
+                        "<p><strong>Patient:</strong> " + target.patient_name + " (" + target.patient_phone + ")</p><p><strong>Provider:</strong> " + target.provider_name + "</p>",
+                        ["Requested", "Confirmed", "Completed", "Cancelled"],
+                        target.status || "Requested",
+                        function (newStatus) {
+                          sbAdminPatchRow("appointment_requests", target.id, { status: newStatus }).then(function () {
+                            if (typeof sbAdminLogActivity === "function") {
+                              sbAdminLogActivity("update_appointment", "appointment_requests", target.id, newStatus);
+                            }
+                            window.location.reload();
+                          });
+                        }
+                      );
+                    });
                   }
                 }
               }
@@ -498,14 +530,18 @@
             if (typeof sbAdminFetchActivityLogs === "function") {
               sbAdminFetchActivityLogs().then(function (lRes) {
                 if (lRes.ok && Array.isArray(lRes.data)) {
-                  const actList = document.querySelector("#tab-activity ul, #tab-overview ul");
-                  if (actList && lRes.data.length > 0) {
+                  const actList = document.getElementById("admin-recent-activity");
+                  if (actList) {
                     actList.innerHTML = "";
-                    for (let i = 0; i < Math.min(10, lRes.data.length); i++) {
-                      const l = lRes.data[i];
-                      const li = document.createElement("li");
-                      li.textContent = "• " + l.action + (l.details ? ": " + l.details : "") + " (" + (l.created_at ? l.created_at.slice(0, 10) : "") + ")";
-                      actList.appendChild(li);
+                    if (lRes.data.length === 0) {
+                      actList.innerHTML = "<li>No administrative activity recorded yet.</li>";
+                    } else {
+                      for (let i = 0; i < Math.min(10, lRes.data.length); i++) {
+                        const l = lRes.data[i];
+                        const li = document.createElement("li");
+                        li.textContent = "• " + l.action + (l.details ? ": " + l.details : "") + " (" + (l.created_at ? l.created_at.slice(0, 10) : "") + ")";
+                        actList.appendChild(li);
+                      }
                     }
                   }
                 }
@@ -513,6 +549,9 @@
             }
             sbAdminFetchTable("caresphere_reviews", "created_at.desc").then(function (rvRes) {
               if (rvRes.ok && Array.isArray(rvRes.data)) {
+                const pendingCount = rvRes.data.filter(function (x) { return x.status === "pending"; }).length;
+                const rEl = document.getElementById("kpi-pending-reviews");
+                if (rEl) rEl.textContent = pendingCount;
                 reviews.length = 0;
                 for (let i = 0; i < rvRes.data.length; i++) {
                   const rv = rvRes.data[i];
@@ -529,6 +568,9 @@
             });
             sbAdminFetchTable("reported_concerns", "created_at.desc").then(function (rpRes) {
               if (rpRes.ok && Array.isArray(rpRes.data)) {
+                const openCount = rpRes.data.filter(function (x) { return x.status === "Open" || x.status === "Under Review"; }).length;
+                const rpEl = document.getElementById("kpi-reports");
+                if (rpEl) rpEl.textContent = openCount;
                 reports.length = 0;
                 for (let i = 0; i < rpRes.data.length; i++) {
                   const rp = rpRes.data[i];
@@ -644,13 +686,26 @@
       document.getElementById("close-add-provider").addEventListener("click", function () { addModal.classList.add("hidden"); });
       document.getElementById("add-provider-form").addEventListener("submit", function (e) {
         e.preventDefault();
-        listings.unshift({
-          id: Date.now(),
-          name: document.getElementById("new-provider-name").value.trim(),
-          cat: document.getElementById("new-provider-cat").value,
-          loc: document.getElementById("new-provider-loc").value.trim(),
-          status: "Pending Review"
-        });
+        const nameVal = document.getElementById("new-provider-name").value.trim();
+        const catVal = document.getElementById("new-provider-cat").value;
+        const locVal = document.getElementById("new-provider-loc").value.trim();
+        const placeIdVal = (document.getElementById("new-provider-placeid").value || "").trim() || ("cs_" + Date.now());
+        if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbAdminUpsertEnrichment === "function") {
+          sbAdminUpsertEnrichment({
+            place_id: placeIdVal,
+            name: nameVal,
+            category: catVal,
+            city: locVal
+          }).then(function () {
+            if (typeof sbAdminLogActivity === "function") {
+              sbAdminLogActivity("upsert_provider", "providers_enrichment", placeIdVal, nameVal);
+            }
+            listings.unshift({ id: placeIdVal, name: nameVal, cat: catVal, loc: locVal, status: "Active" });
+            renderListings();
+          });
+        } else {
+          listings.unshift({ id: placeIdVal, name: nameVal, cat: catVal, loc: locVal, status: "Pending Review" });
+        }
         addModal.classList.add("hidden");
         this.reset();
         switchTab("hospitals");

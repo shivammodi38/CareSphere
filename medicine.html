@@ -202,63 +202,129 @@
             <div id="med-candidates-list" class="grid-2" style="gap:14px;"></div>
           </section>
 
-          <section id="med-details-section" class="card hidden flex-col" style="gap:18px;">
-            <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
+          <section id="med-details-section" class="card hidden flex-col" style="gap:24px;">
+            <div class="flex-between" style="flex-wrap:wrap;gap:16px;align-items:flex-start;">
+              <div class="flex-col" style="gap:6px;flex:1;min-width:220px;">
+                <div class="flex-row" style="gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="material-symbols-outlined" style="color:var(--primary);font-size:20px;" aria-hidden="true">medication</span>
+                  <span class="title-sm" style="color:var(--primary);">Medicine Overview</span>
+                  <span class="badge badge-info">DailyMed · U.S. National Library of Medicine</span>
+                </div>
+                <h2 id="det-med-name" class="headline-lg mt-xs" data-no-translate="true">—</h2>
+                <p class="body-md" style="color:var(--primary);"><span class="label-sm" style="color:var(--text-muted);">Generic Name:</span> <span id="det-generic-name" data-no-translate="true">—</span></p>
+              </div>
+              <div id="det-med-photo-wrap" class="hidden" style="width:112px;height:112px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-soft);flex-shrink:0;">
+                <img id="det-med-photo" src="" alt="Medicine packaging photograph" style="width:100%;height:100%;object-fit:cover;display:block;">
+              </div>
+            </div>
+
+            <div class="grid-2 card-cream" style="padding:18px;box-shadow:none;gap:14px;">
               <div>
-                <span class="badge badge-info">DailyMed · U.S. National Library of Medicine</span>
-                <h2 id="det-med-name" class="headline-lg mt-sm">—</h2>
-                <p id="det-generic-name" class="title-md" style="color:var(--primary);">—</p>
+                <span class="label-sm" style="color:var(--text-muted);display:block;">Active Ingredients</span>
+                <p id="det-active" class="body-sm mt-xs" data-no-translate="true">—</p>
               </div>
-              <div class="flex-col" style="align-items:flex-end;gap:4px;">
-                <span id="det-update-date" class="label-sm tabular-nums" style="color:var(--text-muted);">Label update date: —</span>
-                <a id="det-source-link" href="#" target="_blank" rel="noopener noreferrer" class="label-sm" style="color:var(--primary);text-decoration:underline;">View Original DailyMed Label →</a>
+              <div>
+                <span class="label-sm" style="color:var(--text-muted);display:block;">Strength</span>
+                <p id="det-strength" class="body-sm mt-xs" data-no-translate="true">—</p>
+              </div>
+              <div>
+                <span class="label-sm" style="color:var(--text-muted);display:block;">Dosage Form</span>
+                <p id="det-dosage-form" class="body-sm mt-xs" data-no-translate="true">—</p>
+              </div>
+              <div>
+                <span class="label-sm" style="color:var(--text-muted);display:block;">Manufacturer</span>
+                <p id="det-manufacturer" class="body-sm mt-xs" data-no-translate="true">—</p>
               </div>
             </div>
 
-            <div class="grid-2 card-cream" data-no-translate="true" style="padding:16px;box-shadow:none;gap:12px;">
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Active Ingredients</span><p id="det-active" class="body-sm mt-xs">—</p></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Strength</span><p id="det-strength" class="body-sm mt-xs">—</p></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Manufacturer</span><p id="det-manufacturer" class="body-sm mt-xs">—</p></div>
-              <div><span class="label-sm" style="color:var(--text-muted);display:block;">Dosage Form</span><p id="det-dosage-form" class="body-sm mt-xs">—</p></div>
+            <div class="flex-col" style="gap:18px;border-top:1px solid var(--border);padding-top:20px;">
+              <div class="flex-row" style="gap:8px;align-items:center;">
+                <span class="material-symbols-outlined" style="color:var(--primary);font-size:20px;" aria-hidden="true">clinical_notes</span>
+                <h3 class="headline-sm">Medicine Information</h3>
+              </div>
+
+              <div class="flex-col" style="gap:16px;">
+                <div style="padding-bottom:14px;border-bottom:1px solid var(--border);">
+                  <div class="flex-row" style="gap:8px;align-items:center;">
+                    <span class="material-symbols-outlined" style="color:var(--primary);font-size:18px;" aria-hidden="true">healing</span>
+                    <h4 class="title-sm">What This Medicine Is Used For</h4>
+                  </div>
+                  <p id="det-uses" class="body-sm mt-xs" data-no-translate="true">—</p>
+                </div>
+
+                <div style="padding-bottom:14px;border-bottom:1px solid var(--border);">
+                  <div class="flex-row" style="gap:8px;align-items:center;">
+                    <span class="material-symbols-outlined" style="color:var(--primary);font-size:18px;" aria-hidden="true">info</span>
+                    <h4 class="title-sm">Common Side Effects</h4>
+                  </div>
+                  <p id="det-common-se" class="body-sm mt-xs" data-no-translate="true">—</p>
+                </div>
+
+                <div style="padding-bottom:14px;border-bottom:1px solid var(--border);">
+                  <div class="flex-row" style="gap:8px;align-items:center;">
+                    <span class="material-symbols-outlined" style="color:var(--danger);font-size:18px;" aria-hidden="true">warning</span>
+                    <h4 class="title-sm">Serious Side Effects</h4>
+                  </div>
+                  <p id="det-serious-se" class="body-sm mt-xs" data-no-translate="true">—</p>
+                </div>
+
+                <div style="padding-bottom:14px;border-bottom:1px solid var(--border);">
+                  <div class="flex-row" style="gap:8px;align-items:center;">
+                    <span class="material-symbols-outlined" style="color:var(--danger);font-size:18px;" aria-hidden="true">block</span>
+                    <h4 class="title-sm">Contraindications</h4>
+                  </div>
+                  <p id="det-contra" class="body-sm mt-xs" data-no-translate="true">—</p>
+                </div>
+
+                <div style="padding-bottom:14px;border-bottom:1px solid var(--border);">
+                  <div class="flex-row" style="gap:8px;align-items:center;">
+                    <span class="material-symbols-outlined" style="color:var(--primary);font-size:18px;" aria-hidden="true">health_and_safety</span>
+                    <h4 class="title-sm">Safety Precautions</h4>
+                  </div>
+                  <p id="det-precautions" class="body-sm mt-xs" data-no-translate="true">—</p>
+                </div>
+
+                <div style="padding-bottom:14px;border-bottom:1px solid var(--border);">
+                  <div class="flex-row" style="gap:8px;align-items:center;">
+                    <span class="material-symbols-outlined" style="color:var(--primary);font-size:18px;" aria-hidden="true">sync_alt</span>
+                    <h4 class="title-sm">Drug Interactions</h4>
+                  </div>
+                  <p id="det-interactions" class="body-sm mt-xs" data-no-translate="true">—</p>
+                </div>
+
+                <div style="padding-bottom:14px;border-bottom:1px solid var(--border);">
+                  <div class="flex-row" style="gap:8px;align-items:center;">
+                    <span class="material-symbols-outlined" style="color:var(--primary);font-size:18px;" aria-hidden="true">pregnant_woman</span>
+                    <h4 class="title-sm">Pregnancy and Breastfeeding Warnings</h4>
+                  </div>
+                  <p id="det-pregnancy" class="body-sm mt-xs" data-no-translate="true">—</p>
+                </div>
+
+                <div>
+                  <div class="flex-row" style="gap:8px;align-items:center;">
+                    <span class="material-symbols-outlined" style="color:var(--primary);font-size:18px;" aria-hidden="true">thermostat</span>
+                    <h4 class="title-sm">Storage Instructions</h4>
+                  </div>
+                  <p id="det-storage" class="body-sm mt-xs" data-no-translate="true">—</p>
+                </div>
+              </div>
             </div>
 
-            <div class="faq-list" data-no-translate="true">
-              <details class="faq-item" open>
-                <summary><span>Uses and Indications</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
-                <p id="det-uses" class="body-sm mt-md">—</p>
-              </details>
-              <details class="faq-item">
-                <summary><span>Common Side Effects</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
-                <p id="det-common-se" class="body-sm mt-md">—</p>
-              </details>
-              <details class="faq-item">
-                <summary><span>Serious Side Effects &amp; Warnings</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
-                <p id="det-serious-se" class="body-sm mt-md">—</p>
-              </details>
-              <details class="faq-item">
-                <summary><span>Contraindications</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
-                <p id="det-contra" class="body-sm mt-md">—</p>
-              </details>
-              <details class="faq-item">
-                <summary><span>Precautions</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
-                <p id="det-precautions" class="body-sm mt-md">—</p>
-              </details>
-              <details class="faq-item">
-                <summary><span>Drug Interactions</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
-                <p id="det-interactions" class="body-sm mt-md">—</p>
-              </details>
-              <details class="faq-item">
-                <summary><span>Pregnancy and Breastfeeding Warnings</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
-                <p id="det-pregnancy" class="body-sm mt-md">—</p>
-              </details>
-              <details class="faq-item">
-                <summary><span>Storage Instructions</span><span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">expand_more</span></summary>
-                <p id="det-storage" class="body-sm mt-md">—</p>
-              </details>
-            </div>
-
-            <div class="alert-banner alert-info" style="margin-bottom:0;">
-              Medicine information is sourced from DailyMed, maintained by the U.S. National Library of Medicine, and is provided for educational purposes only. Information may differ from Indian-approved medicine labeling. Always consult a qualified doctor or pharmacist before taking, changing or stopping any medication.
+            <div class="flex-col" style="gap:12px;border-top:1px solid var(--border);padding-top:20px;">
+              <div class="flex-row" style="gap:8px;align-items:center;">
+                <span class="material-symbols-outlined" style="color:var(--primary);font-size:20px;" aria-hidden="true">source</span>
+                <h3 class="headline-sm">Information Source</h3>
+              </div>
+              <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
+                <div class="flex-col" style="gap:4px;">
+                  <span class="body-sm"><strong>Official Source:</strong> DailyMed (U.S. National Library of Medicine)</span>
+                  <span id="det-update-date" class="label-sm tabular-nums" style="color:var(--text-muted);">Label update date: —</span>
+                </div>
+                <a id="det-source-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Original DailyMed Label →</a>
+              </div>
+              <div class="alert-banner alert-info" style="margin-bottom:0;">
+                <strong>US Medicine Labeling Notice:</strong> Medicine information is sourced from DailyMed, maintained by the U.S. National Library of Medicine, and is provided for educational purposes only. Formulations, brand names and regulatory approvals may differ from Indian-approved medicine labeling. Always consult a qualified doctor or pharmacist before taking, changing or stopping any medication.
+              </div>
             </div>
           </section>
         </div>
@@ -604,22 +670,40 @@
       });
 
       function renderDailyMedDetails(med) {
-        document.getElementById("det-med-name").textContent = med.medicineName;
-        document.getElementById("det-generic-name").textContent = "Generic: " + med.genericName;
-        document.getElementById("det-update-date").textContent = "Label update date: " + med.labelUpdateDate;
-        document.getElementById("det-source-link").href = med.sourceUrl;
-        document.getElementById("det-active").textContent = med.activeIngredients;
-        document.getElementById("det-strength").textContent = med.strength;
-        document.getElementById("det-manufacturer").textContent = med.manufacturer;
-        document.getElementById("det-dosage-form").textContent = med.dosageForm;
-        document.getElementById("det-uses").textContent = med.usesIndications;
-        document.getElementById("det-common-se").textContent = med.commonSideEffects;
-        document.getElementById("det-serious-se").textContent = med.seriousSideEffects;
-        document.getElementById("det-contra").textContent = med.contraindications;
-        document.getElementById("det-precautions").textContent = med.precautions;
-        document.getElementById("det-interactions").textContent = med.drugInteractions;
-        document.getElementById("det-pregnancy").textContent = med.pregnancyBreastfeeding;
-        document.getElementById("det-storage").textContent = med.storageInstructions;
+        document.getElementById("det-med-name").textContent = med.medicineName || "Information unavailable";
+        document.getElementById("det-generic-name").textContent = med.genericName || "Information unavailable";
+        document.getElementById("det-update-date").textContent = "Label update date: " + (med.labelUpdateDate || "Information unavailable");
+        document.getElementById("det-source-link").href = med.sourceUrl || "#";
+        document.getElementById("det-active").textContent = med.activeIngredients || "Information unavailable";
+        document.getElementById("det-strength").textContent = med.strength || "Information unavailable";
+        document.getElementById("det-manufacturer").textContent = med.manufacturer || "Information unavailable";
+        document.getElementById("det-dosage-form").textContent = med.dosageForm || "Information unavailable";
+        document.getElementById("det-uses").textContent = med.usesIndications || "Information unavailable";
+        document.getElementById("det-common-se").textContent = med.commonSideEffects || "Information unavailable";
+        document.getElementById("det-serious-se").textContent = med.seriousSideEffects || "Information unavailable";
+        document.getElementById("det-contra").textContent = med.contraindications || "Information unavailable";
+        document.getElementById("det-precautions").textContent = med.precautions || "Information unavailable";
+        document.getElementById("det-interactions").textContent = med.drugInteractions || "Information unavailable";
+        document.getElementById("det-pregnancy").textContent = med.pregnancyBreastfeeding || "Information unavailable";
+        document.getElementById("det-storage").textContent = med.storageInstructions || "Information unavailable";
+
+        const photoWrap = document.getElementById("det-med-photo-wrap");
+        const photoImg = document.getElementById("det-med-photo");
+        if (photoWrap && photoImg) {
+          if (med.imageUrl) {
+            photoImg.onerror = function () {
+              photoWrap.classList.add("hidden");
+            };
+            photoImg.onload = function () {
+              photoWrap.classList.remove("hidden");
+            };
+            photoImg.src = med.imageUrl;
+          } else {
+            photoImg.removeAttribute("src");
+            photoWrap.classList.add("hidden");
+          }
+        }
+
         detailsSec.classList.remove("hidden");
         detailsSec.scrollIntoView({ behavior: "smooth", block: "start" });
       }

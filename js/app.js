@@ -191,8 +191,10 @@ function getAuthenticatedDisplayUser() {
   if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
     const sbUser = sbGetCurrentUser();
     if (sbUser) {
-      const metaName = (sbUser.user_metadata && sbUser.user_metadata.full_name) ? sbUser.user_metadata.full_name : (sbUser.email ? sbUser.email.split("@")[0] : "Account");
-      return { name: metaName, email: sbUser.email || "" };
+      const meta = sbUser.user_metadata || {};
+      const metaName = meta.full_name || meta.name || (sbUser.email ? sbUser.email.split("@")[0] : "Account");
+      const avatarUrl = meta.avatar_url || meta.picture || "";
+      return { name: metaName, email: sbUser.email || "", avatarUrl: avatarUrl };
     }
   }
   if (typeof getDemoSession === "function") {
@@ -216,15 +218,19 @@ function initProfileDropdown() {
   const isLoggedIn = !!(activeUser && activeUser.name);
   const initials = isLoggedIn ? getUserInitials(activeUser.name) : "";
 
+  const avatarImgHtml = (isLoggedIn && activeUser.avatarUrl)
+    ? '<img src="' + activeUser.avatarUrl + '" alt="' + activeUser.name + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline\';"><span style="display:none;">' + initials + '</span>'
+    : '<span>' + initials + '</span>';
+
   const btnContent = isLoggedIn
-    ? '<span>' + initials + '</span>'
+    ? avatarImgHtml
     : '<span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">person</span>';
 
   let menuHtml = "";
   if (isLoggedIn) {
     menuHtml =
       '<div class="profile-dropdown-header">' +
-        '<span class="profile-avatar-circle">' + initials + '</span>' +
+        '<span class="profile-avatar-circle" style="overflow:hidden;">' + avatarImgHtml + '</span>' +
         '<div style="min-width:0;">' +
           '<p class="title-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + activeUser.name + '</p>' +
           '<p class="label-sm" style="color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (activeUser.email || "") + '</p>' +

@@ -71,7 +71,7 @@
             <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
             <span style="color:var(--text-main);font-weight:600;">Search Results</span>
             <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
-            <span>Pune, Maharashtra</span>
+            <span id="search-breadcrumb-city">Selected Location</span>
           </nav>
 
           <form id="results-search-form" class="search-bar">
@@ -273,6 +273,10 @@
 
       function populateLocalitiesDropdown() {
         const cityObj = getActiveCityObject();
+        const crumbEl = document.getElementById("search-breadcrumb-city");
+        if (crumbEl && cityObj) {
+          crumbEl.textContent = cityObj.state ? (cityObj.name + ", " + cityObj.state) : cityObj.name;
+        }
         const prev = locSelect.value;
         locSelect.innerHTML = '<option value="all">All ' + cityObj.name + '</option>';
         const locs = cityObj.localities || [];

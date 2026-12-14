@@ -59,7 +59,7 @@
         <div class="flex-row">
           <a href="index.html" class="title-lg">CareSphere</a>
           <a href="index.html" class="btn btn-outline btn-sm">Home</a>
-          <span class="badge badge-warning">Prototype Account · Simulated Data</span>
+          <span id="profile-account-badge" class="badge badge-info">CareSphere Account</span>
         </div>
 
         <div class="flex-row">
@@ -249,7 +249,6 @@
         showSec(hash);
       }
 
-      if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
       function renderSupabaseUserDash(sbUser) {
         Promise.all([
           typeof sbFetchAppointments === "function" ? sbFetchAppointments(sbUser.id) : Promise.resolve({ ok: false }),
@@ -386,18 +385,47 @@
           window.location.href = "login.html?redirect=profile.html";
           return;
         }
-        sbGetProfile(sbUser.id).then(function (pRes) {
-          if (pRes.ok && pRes.profile) {
-            const pr = pRes.profile;
-            const displayName = pr.full_name || sbUser.email.split("@")[0];
-            document.getElementById("user-top-name").textContent = displayName;
-            document.getElementById("welcome-heading").textContent = "Welcome back, " + displayName.split(" ")[0];
-            document.getElementById("prof-name").value = displayName;
-            document.getElementById("prof-email").value = pr.email || sbUser.email || "";
-            if (pr.city) {
-              document.getElementById("user-top-city").textContent = pr.city;
-              document.getElementById("prof-city").value = pr.city;
+        function applyProfileToDom(nameVal, emailVal, cityVal, avatarVal) {
+          const safeName = nameVal || (emailVal ? emailVal.split("@")[0] : "CareSphere User");
+          document.getElementById("user-top-name").textContent = safeName;
+          document.getElementById("welcome-heading").textContent = "Welcome back, " + safeName.split(" ")[0];
+          document.getElementById("prof-name").value = safeName;
+          document.getElementById("prof-email").value = emailVal || "";
+          const initialsEl = document.getElementById("user-initials");
+          const parts = safeName.trim().split(/\s+/);
+          const initText = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : safeName.slice(0, 2).toUpperCase();
+          if (initialsEl) {
+            if (avatarVal) {
+              initialsEl.style.overflow = "hidden";
+              initialsEl.innerHTML = '<img src="' + avatarVal + '" alt="' + escapeHtmlText(safeName) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.textContent=\'' + initText + '\'">';
+            } else {
+              initialsEl.textContent = initText;
             }
+          }
+          if (cityVal) {
+            document.getElementById("user-top-city").textContent = cityVal;
+            document.getElementById("prof-city").value = cityVal;
+          } else if (typeof getSavedCityObject === "function") {
+            const sc = getSavedCityObject();
+            document.getElementById("user-top-city").textContent = sc.name + ", " + sc.state;
+          }
+        }
+
+        const meta = sbUser.user_metadata || {};
+        const initName = meta.full_name || meta.name || (sbUser.email ? sbUser.email.split("@")[0] : "CareSphere User");
+        const initAvatar = meta.avatar_url || meta.picture || "";
+        applyProfileToDom(initName, sbUser.email || "", "", initAvatar);
+
+        const profileLoader = typeof sbEnsureProfile === "function" ? sbEnsureProfile(sbUser) : sbGetProfile(sbUser.id);
+        profileLoader.then(function (pRes) {
+          if (pRes && pRes.ok && pRes.profile) {
+            const pr = pRes.profile;
+            applyProfileToDom(
+              pr.full_name || initName,
+              pr.email || sbUser.email || "",
+              pr.city || "",
+              pr.avatar_url || initAvatar
+            );
           }
         });
         renderSupabaseUserDash(sbUser);
@@ -417,14 +445,6 @@
           }
         }
         renderUserDashData();
-      }
-        document.getElementById("welcome-heading").textContent = "Welcome back, " + session.name.split(" ")[0];
-        document.getElementById("prof-name").value = session.name;
-        if (session.email) document.getElementById("prof-email").value = session.email;
-        if (session.city) {
-          document.getElementById("user-top-city").textContent = session.city;
-          document.getElementById("prof-city").value = session.city;
-        }
       }
 
       function renderUserDashData() {

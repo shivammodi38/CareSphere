@@ -35,11 +35,10 @@ function sbHeaders(withAuth) {
     "apikey": SUPABASE_ANON_KEY,
     "Content-Type": "application/json"
   };
-  if (withAuth) {
-    const session = sbReadSession();
-    const token = session && session.access_token ? session.access_token : SUPABASE_ANON_KEY;
-    headers["Authorization"] = "Bearer " + token;
-  } else {
+  const session = withAuth ? sbReadSession() : null;
+  if (withAuth && session && session.access_token) {
+    headers["Authorization"] = "Bearer " + session.access_token;
+  } else if (SUPABASE_ANON_KEY.indexOf("eyJ") === 0) {
     headers["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
   }
   return headers;
@@ -159,6 +158,34 @@ function sbGetProfile(userId) {
       return { ok: true, profile: res.data[0] };
     }
     return { ok: false, error: res.error || "Profile not found" };
+  });
+}
+
+function sbEnsureProfile(user) {
+  if (!user || !user.id) return Promise.resolve({ ok: false });
+  return sbGetProfile(user.id).then(function (pRes) {
+    if (pRes.ok && pRes.profile) return pRes;
+    const meta = user.user_metadata || {};
+    const fullName = meta.full_name || meta.name || (user.email ? user.email.split("@")[0] : "");
+    const avatarUrl = meta.avatar_url || meta.picture || "";
+    const headers = sbHeaders(true);
+    headers["Prefer"] = "resolution=ignore-duplicates,return=representation";
+    return sbRequest("/rest/v1/profiles", {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({
+        id: user.id,
+        full_name: fullName,
+        email: user.email || "",
+        avatar_url: avatarUrl,
+        role: "user"
+      })
+    }).then(function (insRes) {
+      if (insRes.ok && Array.isArray(insRes.data) && insRes.data.length > 0) {
+        return { ok: true, profile: insRes.data[0] };
+      }
+      return { ok: false, error: insRes.error || "Profile backfill unavailable" };
+    });
   });
 }
 
@@ -420,6 +447,8 @@ function sbHandleAuthHashRedirect() {
         const cur = sbReadSession() || {};
         cur.user = uRes.data;
         sbSaveSession(cur);
+        sbEnsureProfile(uRes.data);
+        if (typeof initProfileDropdown === "function") initProfileDropdown();
       }
     });
     return { type: type, accessToken: accessToken };

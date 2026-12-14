@@ -71,10 +71,10 @@
             <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">chevron_right</span>
             <span style="color:var(--text-main);font-weight:600;">Healthcare Comparison</span>
           </nav>
-          <span class="badge badge-success mb-md">Side-by-Side Comparison · 2 to 3 Same-Category Providers</span>
+          <span class="badge badge-success mb-md">Side-by-Side Comparison · 2 to 4 Same-Category Providers</span>
           <h1 class="headline-lg">Compare Healthcare Providers</h1>
           <p class="body-md mt-sm" style="max-width:65ch;">
-            Select 2 or 3 doctors, hospitals, or diagnostic centres from the same category. Modify your priorities to see how each provider aligns with your preferences. Not a clinical recommendation.
+            Select 2 to 4 doctors, hospitals, or diagnostic centres from the same category. Modify your priorities to see how each provider aligns with your preferences. Not a clinical recommendation.
           </p>
         </div>
       </section>
@@ -116,6 +116,7 @@
                   <option value="distance">Nearest distance</option>
                   <option value="budget">Most affordable (lowest fee / price)</option>
                   <option value="rating">Highest patient rating</option>
+                  <option value="experience">Patient experience &amp; behaviour</option>
                   <option value="wait">Shortest reported waiting time</option>
                 </select>
               </div>
@@ -129,6 +130,8 @@
               </div>
             </div>
           </div>
+
+          <div id="cmp-status-banner" class="alert-banner alert-warning hidden" style="margin-bottom:0;"></div>
 
           <div id="cmp-cards-grid" class="grid-3"></div>
 
@@ -162,7 +165,7 @@
             <p class="body-sm" style="max-width:420px;">
               CareSphere helps people discover, explore and compare healthcare providers based on their location, budget, treatment requirements and personal preferences.
             </p>
-            <p class="label-sm" style="color:var(--text-muted);">CareSphere Healthcare Discovery · Demonstration data only.</p>
+            <p class="label-sm" style="color:var(--text-muted);">CareSphere Healthcare Discovery Platform</p>
           </div>
           <div class="footer-col">
             <h3 class="label-lg">Discover</h3>
@@ -197,6 +200,7 @@
       const prioritySelect = document.getElementById("cmp-priority");
       const budgetInput = document.getElementById("cmp-budget");
       const clearBtn = document.getElementById("cmp-clear-btn");
+      const statusBanner = document.getElementById("cmp-status-banner");
 
       const cardsGrid = document.getElementById("cmp-cards-grid");
       const emptyBox = document.getElementById("cmp-empty");
@@ -258,12 +262,101 @@
         if (priority === "rating") {
           return rating * 20;
         }
+        if (priority === "experience") {
+          const exp = (p.csExperienceScore !== null && p.csExperienceScore !== undefined) ? p.csExperienceScore : rating;
+          return exp * 20;
+        }
         if (priority === "wait") {
           return 100 - wait;
         }
         let score = rating * 15 - dist * 5 - (wait * 0.4);
+        if (p.csExperienceScore) score += p.csExperienceScore * 5;
         if (p.price !== null && p.price !== undefined && p.price <= budget) score += 20;
         return score;
+      }
+
+      const enrichedCompareCache = {};
+
+      function showCmpNotice(msg) {
+        if (!statusBanner) return;
+        if (!msg) {
+          statusBanner.classList.add("hidden");
+          statusBanner.textContent = "";
+          return;
+        }
+        statusBanner.textContent = msg;
+        statusBanner.classList.remove("hidden");
+      }
+
+      function enrichComparisonItems(items) {
+        if (typeof hasSupabaseConfig !== "function" || !hasSupabaseConfig()) return;
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const pid = item.placeId || item.id;
+          if (!pid || enrichedCompareCache[pid]) continue;
+          enrichedCompareCache[pid] = true;
+          Promise.all([
+            typeof sbFetchReviews === "function" ? sbFetchReviews(pid) : Promise.resolve({ ok: false }),
+            typeof sbFetchEnrichment === "function" ? sbFetchEnrichment(pid) : Promise.resolve({ ok: false })
+          ]).then(function (results) {
+            const revRes = results[0];
+            const enrRes = results[1];
+            let changed = false;
+            if (revRes && revRes.ok && Array.isArray(revRes.data) && revRes.data.length > 0) {
+              const rows = revRes.data;
+              let behSum = 0, behCnt = 0, staffSum = 0, staffCnt = 0, commSum = 0, commCnt = 0;
+              let cleanSum = 0, cleanCnt = 0, affSum = 0, affCnt = 0, feeSum = 0, feeCnt = 0, waitSum = 0, waitCnt = 0;
+              for (let j = 0; j < rows.length; j++) {
+                const r = rows[j];
+                if (r.overall_rating) { behSum += Number(r.overall_rating); behCnt++; }
+                if (r.staff_rating) { staffSum += Number(r.staff_rating); staffCnt++; }
+                if (r.wait_time_rating) { commSum += Number(r.wait_time_rating); commCnt++; }
+                if (r.cleanliness_rating) { cleanSum += Number(r.cleanliness_rating); cleanCnt++; }
+                if (r.pricing_rating) { affSum += Number(r.pricing_rating); affCnt++; }
+                if (r.review_text) {
+                  const m = String(r.review_text).match(/\[Patient-reported cost:\s*₹\s*(\d+(?:\.\d+)?)\]/i);
+                  if (m) { feeSum += Number(m[1]); feeCnt++; }
+                }
+              }
+              const behParts = [];
+              if (behCnt) behParts.push("Overall: " + (behSum / behCnt).toFixed(1) + "/5");
+              if (staffCnt) behParts.push("Staff & Behaviour: " + (staffSum / staffCnt).toFixed(1) + "/5");
+              if (commCnt) behParts.push("Wait Experience: " + (commSum / commCnt).toFixed(1) + "/5");
+              if (behParts.length) {
+                item.csReviewSummary = behParts.join(" · ") + " (" + rows.length + " reviews)";
+                item.csExperienceScore = (behSum + staffSum) / Math.max(1, behCnt + staffCnt);
+                changed = true;
+              }
+              const cleanParts = [];
+              if (cleanCnt) cleanParts.push("Cleanliness: " + (cleanSum / cleanCnt).toFixed(1) + "/5");
+              if (affCnt) cleanParts.push("Affordability: " + (affSum / affCnt).toFixed(1) + "/5");
+              if (cleanParts.length) {
+                item.csCleanlinessSummary = cleanParts.join(" · ");
+                changed = true;
+              }
+              if (feeCnt && (item.price === null || item.price === undefined)) {
+                item.price = Math.round(feeSum / feeCnt);
+                item.priceLabel = "₹" + item.price + " (patient-reported avg)";
+                changed = true;
+              }
+            }
+            if (enrRes && enrRes.ok && enrRes.data) {
+              const e = enrRes.data;
+              if (e.consultation_fee && (item.price === null || item.price === undefined)) {
+                item.price = Number(e.consultation_fee);
+                item.priceLabel = "₹" + item.price;
+                changed = true;
+              }
+              if (Array.isArray(e.facilities) && e.facilities.length && (!item.facilities || !item.facilities.length)) {
+                item.facilities = e.facilities;
+                changed = true;
+              }
+            }
+            if (changed) renderComparison();
+          }).catch(function () {
+            return;
+          });
+        }
       }
 
       function ensureCityDefaults() {
@@ -363,6 +456,7 @@
         emptyBox.classList.add("hidden");
         tableSection.classList.remove("hidden");
         summarySection.classList.remove("hidden");
+        enrichComparisonItems(items);
 
         let headerHtml = "<thead><tr><th>Attribute</th>";
         for (let i = 0; i < items.length; i++) {
@@ -489,15 +583,23 @@
       addBtn.addEventListener("click", function () {
         const val = addSelect.value;
         if (!val) return;
+        showCmpNotice("");
         if (selectedIds.indexOf(val) !== -1) {
-          alert("This provider is already in the comparison.");
+          showCmpNotice("This provider is already selected in the comparison.");
           return;
         }
         if (selectedIds.length >= 4) {
-          alert("You can compare up to 4 providers at a time. Remove one first.");
+          showCmpNotice("You can compare up to 4 providers at a time. Remove one first.");
           return;
         }
         const obj = findProviderInScope(val);
+        if (selectedIds.length > 0 && obj) {
+          const firstObj = findProviderInScope(selectedIds[0]);
+          if (firstObj && firstObj.category && obj.category && firstObj.category !== obj.category) {
+            showCmpNotice("Please select providers from the same category (" + (firstObj.categoryLabel || firstObj.category) + ") or click Clear Selection first.");
+            return;
+          }
+        }
         if (obj && typeof saveCompareItemSnapshot === "function") {
           saveCompareItemSnapshot(obj);
         }
@@ -510,6 +612,7 @@
       budgetInput.addEventListener("input", renderComparison);
 
       clearBtn.addEventListener("click", function () {
+        showCmpNotice("");
         selectedIds = [];
         writeStorageData("caresphere_compare", selectedIds);
         renderComparison();

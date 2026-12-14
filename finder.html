@@ -85,10 +85,10 @@
             <aside class="card" style="padding:22px;">
               <div class="flex-between mb-md" style="padding-bottom:12px;border-bottom:1px solid var(--border-light);">
                 <h2 class="title-lg">Your Preferences</h2>
-                <button type="button" id="finder-reset-btn" class="label-md" style="color:var(--primary);">Reset</button>
+                <button type="button" id="finder-reset-btn" class="label-md" style="color:var(--primary);">Clear Preferences</button>
               </div>
 
-              <form id="finder-form" class="form-stack">
+              <form id="finder-form" class="form-stack" novalidate>
                 <label class="form-group">
                   <span class="form-label">Required Service (Optional)</span>
                   <select id="pf-category" class="select-field">
@@ -227,7 +227,10 @@
                   <label class="check-row"><input type="checkbox" class="pf-facility" value="Cashless Insurance Desk"><span>Cashless Insurance Desk</span></label>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-full">Find Nearest Healthcare</button>
+                <div class="flex-col" style="gap:8px;">
+                  <button type="submit" id="finder-submit-btn" class="btn btn-primary btn-full">Find Care</button>
+                  <button type="button" id="finder-skip-btn" class="btn btn-outline btn-full btn-sm">Skip &amp; Search Nearby</button>
+                </div>
               </form>
             </aside>
 
@@ -516,20 +519,31 @@
           bestSlot.innerHTML = "";
           emptyEl.classList.add("hidden");
           countHeading.textContent = "Searching Google Places in " + cityObj.name + "...";
-          searchGooglePlaces(category, qPhrase, cityObj, {
-            radiusKm: maxDist || 25,
-            locality: location
-          }, function (res) {
+          const onFinderResults = function (res) {
             if (reqSeq !== finderSearchSeq) return;
-            if (!res.ok) {
-              runFinderMatching([], true, res.message || "Google Places request failed.");
+            if (!res || !res.ok) {
+              lastProviders = [];
+              lastFromGoogle = true;
+              lastErrorMsg = (res && res.message) ? res.message : "Google Places request failed.";
+              runFinderMatching([], true, lastErrorMsg);
               return;
             }
             lastProviders = res.providers || [];
             lastFromGoogle = true;
             lastErrorMsg = "";
             runFinderMatching(lastProviders, true, "");
-          });
+          };
+          if (category === "all" && !qPhrase && typeof searchAllHealthcareCategories === "function") {
+            searchAllHealthcareCategories("", cityObj, {
+              radiusKm: maxDist || 25,
+              locality: location
+            }, onFinderResults);
+          } else {
+            searchGooglePlaces(category, qPhrase, cityObj, {
+              radiusKm: maxDist || 25,
+              locality: location
+            }, onFinderResults);
+          }
           return;
         }
 
@@ -633,20 +647,36 @@
         bestSlot.innerHTML = "";
         listEl.innerHTML = "";
 
-        if (cityProviders.length === 0) {
-          countHeading.textContent = "Matching Providers in " + activeCity;
+        if (errorMsg) {
+          countHeading.textContent = "Unable to load healthcare providers in " + activeCity;
           emptyEl.innerHTML =
-            '<h3 class="headline-sm">No sample healthcare listings for ' + activeCity + ' yet</h3>' +
-            '<p class="body-md mt-sm">Demonstration healthcare listings are currently available for 12 supported cities including Pune. Switch to Pune to test personalized matching, or choose another location.</p>' +
+            '<h3 class="headline-sm">Search error in ' + activeCity + '</h3>' +
+            '<p class="body-md mt-sm">' + errorMsg + '</p>' +
             '<div class="flex-row mt-md" style="justify-content:center;">' +
-              '<button type="button" id="finder-switch-pune" class="btn btn-primary">Switch to Pune (Demo Data)</button>' +
+              '<button type="button" id="finder-retry-btn" class="btn btn-primary">Retry Search</button>' +
               '<button type="button" id="finder-change-loc" class="btn btn-outline">Change Location</button>' +
             '</div>';
           emptyEl.classList.remove("hidden");
-          document.getElementById("finder-switch-pune").addEventListener("click", function () {
-            saveCityObject(INDIAN_CITIES[0]);
-            handleCitySelected(INDIAN_CITIES[0]);
+          unknownPriceWrap.classList.add("hidden");
+          document.getElementById("finder-retry-btn").addEventListener("click", scoreAndFilterProviders);
+          document.getElementById("finder-change-loc").addEventListener("click", function () {
+            openLocationModal(handleCitySelected);
           });
+          return;
+        }
+
+        if (cityProviders.length === 0) {
+          countHeading.textContent = "No matching providers in " + activeCity;
+          emptyEl.innerHTML =
+            '<h3 class="headline-sm">No matching healthcare providers found in ' + activeCity + '</h3>' +
+            '<p class="body-md mt-sm">Try clearing optional filters, expanding your search distance, or selecting another location.</p>' +
+            '<div class="flex-row mt-md" style="justify-content:center;">' +
+              '<button type="button" id="finder-empty-clear-btn" class="btn btn-primary">Clear Preferences</button>' +
+              '<button type="button" id="finder-change-loc" class="btn btn-outline">Change Location</button>' +
+            '</div>';
+          emptyEl.classList.remove("hidden");
+          unknownPriceWrap.classList.add("hidden");
+          document.getElementById("finder-empty-clear-btn").addEventListener("click", resetFinder);
           document.getElementById("finder-change-loc").addEventListener("click", function () {
             openLocationModal(handleCitySelected);
           });
@@ -750,15 +780,76 @@
         runFinderMatching(lastProviders, lastFromGoogle, lastErrorMsg);
       });
 
+      function saveFinderPrefs() {
+        try {
+          sessionStorage.setItem("caresphere_finder_prefs", JSON.stringify({
+            category: document.getElementById("pf-category").value,
+            condition: conditionInput.value,
+            spec: specSelect.value,
+            age: ageSelect.value,
+            budget: budgetPreset.value,
+            customBudget: customBudgetInput.value,
+            facType: facTypeSelect.value,
+            dist: distSelect.value,
+            customDist: customDistInput.value,
+            urgency: urgencySelect.value
+          }));
+        } catch (e) {
+          return;
+        }
+      }
+
+      function restoreFinderPrefs() {
+        try {
+          const raw = sessionStorage.getItem("caresphere_finder_prefs");
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p.category) document.getElementById("pf-category").value = p.category;
+          if (p.condition) conditionInput.value = p.condition;
+          if (p.spec) specSelect.value = p.spec;
+          if (p.age) ageSelect.value = p.age;
+          if (p.budget) budgetPreset.value = p.budget;
+          if (p.customBudget) customBudgetInput.value = p.customBudget;
+          if (p.facType) facTypeSelect.value = p.facType;
+          if (p.dist) distSelect.value = p.dist;
+          if (p.customDist) customDistInput.value = p.customDist;
+          if (p.urgency) urgencySelect.value = p.urgency;
+          customWrap.classList.toggle("hidden", distSelect.value !== "custom");
+          customBudgetWrap.classList.toggle("hidden", budgetPreset.value !== "custom");
+        } catch (e) {
+          return;
+        }
+      }
+
+      let finderInputTimer = null;
       form.addEventListener("submit", function (e) {
         e.preventDefault();
+        saveFinderPrefs();
         scoreAndFilterProviders();
       });
 
-      urgencySelect.addEventListener("change", scoreAndFilterProviders);
+      const autoFilterEls = [document.getElementById("pf-category"), document.getElementById("pf-location"), specSelect, budgetPreset, distSelect, urgencySelect, facTypeSelect, ageSelect];
+      for (let i = 0; i < autoFilterEls.length; i++) {
+        if (autoFilterEls[i]) {
+          autoFilterEls[i].addEventListener("change", function () {
+            saveFinderPrefs();
+            scoreAndFilterProviders();
+          });
+        }
+      }
+      if (customDistInput) {
+        customDistInput.addEventListener("input", function () {
+          clearTimeout(finderInputTimer);
+          finderInputTimer = setTimeout(function () {
+            saveFinderPrefs();
+            scoreAndFilterProviders();
+          }, 300);
+        });
+      }
 
       function resetFinder() {
         form.reset();
+        try { sessionStorage.removeItem("caresphere_finder_prefs"); } catch (e) { }
         customWrap.classList.add("hidden");
         customBudgetWrap.classList.add("hidden");
         activeGroup = "all";
@@ -769,6 +860,7 @@
       }
 
       document.getElementById("finder-reset-btn").addEventListener("click", resetFinder);
+      document.getElementById("finder-skip-btn").addEventListener("click", resetFinder);
       document.getElementById("finder-empty-reset").addEventListener("click", resetFinder);
 
       function populateFinderLocalities() {
@@ -801,6 +893,7 @@
       });
       applyDefaultFinderDistance();
       populateFinderLocalities();
+      restoreFinderPrefs();
       scoreAndFilterProviders();
     });
   </script>

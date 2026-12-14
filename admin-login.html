@@ -123,6 +123,8 @@
           <button type="submit" class="btn btn-primary btn-rect btn-full">Sign In</button>
         </form>
 
+        <button type="button" id="admin-google-btn" class="btn btn-outline btn-rect btn-full mt-sm">Continue with Google</button>
+
         <div id="admin-dash-cta" class="hidden mt-md">
           <a href="admin-dashboard.html" class="btn btn-soft btn-rect btn-full">Open Admin Dashboard →</a>
         </div>
@@ -165,6 +167,47 @@
       const alertBox = document.getElementById("admin-alert");
       const dashCta = document.getElementById("admin-dash-cta");
       const submitBtn = form.querySelector('button[type="submit"]');
+      const googleBtn = document.getElementById("admin-google-btn");
+
+      function verifyAdminAndRedirect(user) {
+        if (!user || !user.id) return;
+        sbGetProfile(user.id).then(function (pRes) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In";
+          if (!pRes.ok || !pRes.profile || pRes.profile.role !== "admin") {
+            if (typeof sbSignOut === "function") sbSignOut();
+            showError("Access denied. Administrator role is required.");
+            return;
+          }
+          showSuccess("Administrator verified. Redirecting to Admin Dashboard...");
+          setTimeout(function () {
+            window.location.href = "admin-dashboard.html";
+          }, 500);
+        });
+      }
+
+      if (typeof sbHandleAuthHashRedirect === "function") {
+        const hashRes = sbHandleAuthHashRedirect();
+        if (hashRes && hashRes.accessToken) {
+          alertBox.className = "alert-banner alert-info";
+          alertBox.textContent = "Verifying administrator permissions...";
+          setTimeout(function () {
+            const u = typeof sbGetCurrentUser === "function" ? sbGetCurrentUser() : null;
+            if (u) verifyAdminAndRedirect(u);
+          }, 600);
+        }
+      }
+
+      if (googleBtn) {
+        googleBtn.addEventListener("click", function () {
+          if (!hasSupabaseConfig()) {
+            showError("Supabase is not configured in js/config.js.");
+            return;
+          }
+          const redirectUrl = window.location.origin + window.location.pathname;
+          window.location.href = SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirectUrl);
+        });
+      }
 
       function showSuccess(msg) {
         alertBox.className = "alert-banner alert-success";
@@ -219,19 +262,7 @@
             showError((res && res.error) ? res.error : "Invalid administrator credentials.");
             return;
           }
-          sbGetProfile(res.data.user.id).then(function (pRes) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Sign In";
-            if (!pRes.ok || !pRes.profile || pRes.profile.role !== "admin") {
-              sbSignOut();
-              showError("Access denied. Administrator role is required.");
-              return;
-            }
-            showSuccess("Administrator verified. Redirecting to Admin Dashboard...");
-            setTimeout(function () {
-              window.location.href = "admin-dashboard.html";
-            }, 600);
-          });
+          verifyAdminAndRedirect(res.data.user);
         });
       });
 
