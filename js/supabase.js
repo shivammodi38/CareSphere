@@ -106,6 +106,7 @@ function sbSignOut() {
   try {
     localStorage.removeItem("caresphere_sb_profile_cache");
     sessionStorage.removeItem("caresphere_temp_city_active");
+    sessionStorage.removeItem("caresphere_view_mode");
   } catch (e) { }
   if (!session || !session.access_token || !hasSupabaseConfig()) {
     sbSaveSession(null);
@@ -444,18 +445,58 @@ function sbAdminCreatePractitioner(row) {
 }
 
 function sbAdminLogActivity(action, targetTable, targetId, details) {
-  const user = sbGetCurrentUser();
-  const headers = sbHeaders(true);
-  return sbRequest("/rest/v1/admin_activity_logs", {
+  return sbRequest("/rest/v1/rpc/admin_log_action", {
     method: "POST",
-    headers: headers,
+    headers: sbHeaders(true),
     body: JSON.stringify({
-      admin_id: user ? user.id : null,
-      action: action || "",
-      target_table: targetTable || "",
-      target_id: targetId || "",
-      details: details || ""
+      p_action: action || "",
+      p_target_table: targetTable || "",
+      p_target_id: targetId || "",
+      p_details: details || ""
     })
+  }).then(function (rpcRes) {
+    if (rpcRes && rpcRes.ok) return rpcRes;
+    const user = sbGetCurrentUser();
+    return sbRequest("/rest/v1/admin_activity_logs", {
+      method: "POST",
+      headers: sbHeaders(true),
+      body: JSON.stringify({
+        admin_id: user ? user.id : null,
+        action: action || "",
+        target_table: targetTable || "",
+        target_id: targetId || "",
+        details: details || ""
+      })
+    });
+  });
+}
+
+function sbAdminSetUserStatus(userId, status) {
+  return sbRequest("/rest/v1/rpc/admin_set_user_status", {
+    method: "POST",
+    headers: sbHeaders(true),
+    body: JSON.stringify({
+      p_user_id: userId,
+      p_status: status
+    })
+  });
+}
+
+function sbReauthenticate(password) {
+  const user = sbGetCurrentUser();
+  if (!user || !user.email || !password) {
+    return Promise.resolve({ ok: false, error: "Password is required." });
+  }
+  return sbRequest("/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: sbHeaders(false),
+    body: JSON.stringify({ email: user.email, password: password })
+  }).then(function (res) {
+    if (res.ok && res.data && res.data.access_token) {
+      sbSaveSession(res.data);
+      return { ok: true };
+    }
+    return { ok: false, error: (res && res.error) ? res.error : "Reauthentication failed." };
   });
 }
 

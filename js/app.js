@@ -242,7 +242,9 @@ function getAuthenticatedDisplayUser() {
       const meta = sbUser.user_metadata || {};
       const metaName = (cachedPr && cachedPr.full_name) || meta.full_name || meta.name || (sbUser.email ? sbUser.email.split("@")[0] : "Account");
       const avatarUrl = (cachedPr && cachedPr.avatar_url) || meta.avatar_url || meta.picture || "";
-      return { name: metaName, email: (cachedPr && cachedPr.email) || sbUser.email || "", avatarUrl: avatarUrl };
+      const role = (cachedPr && cachedPr.role) ? cachedPr.role : "user";
+      const status = (cachedPr && cachedPr.status) ? cachedPr.status : "active";
+      return { name: metaName, email: (cachedPr && cachedPr.email) || sbUser.email || "", avatarUrl: avatarUrl, role: role, status: status };
     }
   }
   if (typeof getDemoSession === "function") {
@@ -259,11 +261,29 @@ function getUserInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+function getAdminViewMode() {
+  try {
+    return sessionStorage.getItem("caresphere_view_mode") || "admin";
+  } catch (e) {
+    return "admin";
+  }
+}
+
+function setAdminViewMode(mode) {
+  try {
+    sessionStorage.setItem("caresphere_view_mode", mode);
+  } catch (e) {
+    return;
+  }
+}
+
 function initProfileDropdown() {
   const authArea = document.getElementById("header-auth-area");
   if (!authArea) return;
   const activeUser = getAuthenticatedDisplayUser();
   const isLoggedIn = !!(activeUser && activeUser.name);
+  const isAdmin = !!(isLoggedIn && activeUser.role === "admin");
+  const viewMode = isAdmin ? getAdminViewMode() : "user";
   const initials = isLoggedIn ? getUserInitials(activeUser.name) : "";
 
   const avatarImgHtml = (isLoggedIn && activeUser.avatarUrl)
@@ -276,14 +296,25 @@ function initProfileDropdown() {
 
   let menuHtml = "";
   if (isLoggedIn) {
+    const adminBadgeHtml = isAdmin
+      ? '<span class="badge badge-success" style="font-size:11px;padding:2px 8px;margin-top:4px;display:inline-flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:13px;" aria-hidden="true">shield</span><span>' + (viewMode === "user" ? "Admin (User View)" : "Administrator") + '</span></span>'
+      : '';
+    const adminMenuHtml = isAdmin
+      ? '<a href="admin-dashboard.html" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">admin_panel_settings</span><span>Admin Dashboard</span></a>' +
+        '<button type="button" id="menu-toggle-user-mode" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">swap_horiz</span><span>' + (viewMode === "user" ? "Switch to Admin Mode" : "Switch to User Mode") + '</span></button>' +
+        '<div class="profile-dropdown-divider"></div>'
+      : '';
+
     menuHtml =
       '<div class="profile-dropdown-header">' +
         '<span class="profile-avatar-circle" style="overflow:hidden;">' + avatarImgHtml + '</span>' +
         '<div style="min-width:0;">' +
           '<p class="title-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + activeUser.name + '</p>' +
           '<p class="label-sm" style="color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (activeUser.email || "") + '</p>' +
+          adminBadgeHtml +
         '</div>' +
       '</div>' +
+      adminMenuHtml +
       '<a href="profile.html#profile" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">person</span><span>My Profile</span></a>' +
       '<a href="profile.html#saved" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">bookmark</span><span>Saved Providers</span></a>' +
       '<a href="profile.html#appointments" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">calendar_today</span><span>My Appointments</span></a>' +
@@ -304,7 +335,7 @@ function initProfileDropdown() {
 
   authArea.innerHTML =
     '<div class="profile-menu-wrap">' +
-      '<button type="button" id="profile-menu-btn" class="profile-icon-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">' +
+      '<button type="button" id="profile-menu-btn" class="profile-icon-btn' + (isAdmin ? ' admin-profile-btn' : '') + '" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" style="' + (isAdmin ? 'border:2px solid var(--primary);' : '') + '">' +
         btnContent +
       '</button>' +
       '<div id="profile-dropdown" class="profile-dropdown hidden" role="menu" aria-label="Account options">' +
@@ -358,6 +389,16 @@ function initProfileDropdown() {
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeMenu();
   });
+
+  const toggleUserModeBtn = document.getElementById("menu-toggle-user-mode");
+  if (toggleUserModeBtn) {
+    toggleUserModeBtn.addEventListener("click", function () {
+      const next = getAdminViewMode() === "user" ? "admin" : "user";
+      setAdminViewMode(next);
+      closeMenu();
+      initProfileDropdown();
+    });
+  }
 
   const settingsBtn = document.getElementById("menu-open-settings");
   if (settingsBtn) {

@@ -146,5 +146,14 @@
   "Browse Providers": "सेवा देखीं",
   "1. Category": "1. श्रेणी",
   "Add from Category": "श्रेणी से जोड़ीं",
-  "Add": "जोड़ीं"
+  "Add": "जोड़ीं",
+  "Administrator": "प्रशासक",
+  "Admin Dashboard": "एडमिन डैशबोर्ड",
+  "Switch to User Mode": "यूज़र मोड में जाईं",
+  "Switch to Admin Mode": "एडमिन मोड में जाईं",
+  "Admin Mode": "एडमिन मोड",
+  "Return to Website": "वेबसाइट पर लौटीं",
+  "Access Restricted": "पहुंच सीमित बा",
+  "Return to Homepage": "होमपेज पर लौटीं",
+  "Sign in with an authorized account": "अधिकृत खाता से साइन इन करीं"
 }

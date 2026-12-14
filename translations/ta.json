@@ -146,5 +146,14 @@
   "Browse Providers": "சேவைகளைப் பார்",
   "1. Category": "1. பிரிவு",
   "Add from Category": "பிரிவிலிருந்து சேர்",
-  "Add": "சேர்"
+  "Add": "சேர்",
+  "Administrator": "நிர்வாகி",
+  "Admin Dashboard": "நிர்வாக டாஷ்போர்டு",
+  "Switch to User Mode": "பயனர் முறைக்கு மாறு",
+  "Switch to Admin Mode": "நிர்வாக முறைக்கு மாறு",
+  "Admin Mode": "நிர்வாக முறை",
+  "Return to Website": "இணையதளத்திற்குத் திரும்பு",
+  "Access Restricted": "அணுகல் கட்டுப்படுத்தப்பட்டது",
+  "Return to Homepage": "முகப்புப் பக்கத்திற்குத் திரும்பு",
+  "Sign in with an authorized account": "அங்கீகரிக்கப்பட்ட கணக்கில் உள்நுழையவும்"
 }

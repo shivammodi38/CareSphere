@@ -146,5 +146,14 @@
   "Browse Providers": "प्रदाता देखें",
   "1. Category": "1. श्रेणी",
   "Add from Category": "श्रेणी से जोड़ें",
-  "Add": "जोड़ें"
+  "Add": "जोड़ें",
+  "Administrator": "प्रशासक",
+  "Admin Dashboard": "प्रशासक डैशबोर्ड",
+  "Switch to User Mode": "उपयोगकर्ता मोड में जाएँ",
+  "Switch to Admin Mode": "प्रशासक मोड में जाएँ",
+  "Admin Mode": "प्रशासक मोड",
+  "Return to Website": "वेबसाइट पर लौटें",
+  "Access Restricted": "पहुँच प्रतिबंधित",
+  "Return to Homepage": "होमपेज पर लौटें",
+  "Sign in with an authorized account": "अधिकृत खाते से साइन इन करें"
 }

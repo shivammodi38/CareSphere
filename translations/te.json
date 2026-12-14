@@ -146,5 +146,14 @@
   "Browse Providers": "సేవలు చూడండి",
   "1. Category": "1. వర్గం",
   "Add from Category": "వర్గం నుండి జోడించండి",
-  "Add": "జోడించండి"
+  "Add": "జోడించండి",
+  "Administrator": "నిర్వాహకుడు",
+  "Admin Dashboard": "అడ్మిన్ డాష్‌బోర్డ్",
+  "Switch to User Mode": "వినియోగదారు మోడ్‌కు మారండి",
+  "Switch to Admin Mode": "అడ్మిన్ మోడ్‌కు మారండి",
+  "Admin Mode": "అడ్మిన్ మోడ్",
+  "Return to Website": "వెబ్‌సైట్‌కు తిరిగి వెళ్ళండి",
+  "Access Restricted": "యాక్సెస్ పరిమితం చేయబడింది",
+  "Return to Homepage": "హోమ్‌పేజీకి తిరిగి వెళ్ళండి",
+  "Sign in with an authorized account": "అధికారిక ఖాతాతో సైన్ ఇన్ చేయండి"
 }

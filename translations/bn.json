@@ -146,5 +146,14 @@
   "Browse Providers": "প্রদানকারী দেখুন",
   "1. Category": "1. বিভাগ",
   "Add from Category": "বিভাগ থেকে যোগ করুন",
-  "Add": "যোগ করুন"
+  "Add": "যোগ করুন",
+  "Administrator": "প্রশাসক",
+  "Admin Dashboard": "অ্যাডমিন ড্যাশবোর্ড",
+  "Switch to User Mode": "ইউজার মোডে যান",
+  "Switch to Admin Mode": "অ্যাডমিন মোডে যান",
+  "Admin Mode": "অ্যাডমিন মোড",
+  "Return to Website": "ওয়েবসাইটে ফিরুন",
+  "Access Restricted": "প্রবেশাধিকার সীমিত",
+  "Return to Homepage": "হোমপেজে ফিরুন",
+  "Sign in with an authorized account": "অনুমোদিত অ্যাকাউন্ট দিয়ে সাইন ইন করুন"
 }

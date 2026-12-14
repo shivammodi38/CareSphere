@@ -146,5 +146,14 @@
   "Browse Providers": "ಸೇವೆಗಳನ್ನು ನೋಡಿ",
   "1. Category": "1. ವರ್ಗ",
   "Add from Category": "ವರ್ಗದಿಂದ ಸೇರಿಸಿ",
-  "Add": "ಸೇರಿಸಿ"
+  "Add": "ಸೇರಿಸಿ",
+  "Administrator": "ನಿರ್ವಾಹಕರು",
+  "Admin Dashboard": "ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+  "Switch to User Mode": "ಬಳಕೆದಾರ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ",
+  "Switch to Admin Mode": "ನಿರ್ವಾಹಕ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ",
+  "Admin Mode": "ನಿರ್ವಾಹಕ ಮೋಡ್",
+  "Return to Website": "ವೆಬ್‌ಸೈಟ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+  "Access Restricted": "ಪ್ರವೇಶ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ",
+  "Return to Homepage": "ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+  "Sign in with an authorized account": "ಅಧಿಕೃತ ಖಾತೆಯೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ"
 }

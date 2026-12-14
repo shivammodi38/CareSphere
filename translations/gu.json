@@ -146,5 +146,14 @@
   "Browse Providers": "સેવાઓ જુઓ",
   "1. Category": "1. શ્રેણી",
   "Add from Category": "શ્રેણીમાંથી ઉમેરો",
-  "Add": "ઉમેરો"
+  "Add": "ઉમેરો",
+  "Administrator": "વહીવટકર્તા",
+  "Admin Dashboard": "એડમિન ડેશબોર્ડ",
+  "Switch to User Mode": "વપરાશકર્તા મોડ પર જાઓ",
+  "Switch to Admin Mode": "એડમિન મોડ પર જાઓ",
+  "Admin Mode": "એડમિન મોડ",
+  "Return to Website": "વેબસાઇટ પર પાછા જાઓ",
+  "Access Restricted": "પ્રવેશ પ્રતિબંધિત",
+  "Return to Homepage": "હોમપેજ પર પાછા જાઓ",
+  "Sign in with an authorized account": "અધિકૃત ખાતાથી સાઇન ઇન કરો"
 }

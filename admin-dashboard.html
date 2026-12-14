@@ -10,7 +10,38 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <div class="dash-layout">
+  <div id="admin-access-denied" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+    <div class="card flex-col" style="max-width:460px;text-align:center;align-items:center;gap:14px;padding:36px;">
+      <span class="icon-circle" style="width:56px;height:56px;background:var(--soft-peach);color:var(--error);display:flex;align-items:center;justify-content:center;border-radius:50%;">
+        <span class="material-symbols-outlined" style="font-size:28px;" aria-hidden="true">shield_lock</span>
+      </span>
+      <h1 class="headline-md">Access Restricted</h1>
+      <p class="body-md" style="color:var(--text-muted);">Administrator permission is required to access CareSphere Administration.</p>
+      <div class="flex-row mt-sm" style="gap:10px;flex-wrap:wrap;justify-content:center;">
+        <a href="index.html" class="btn btn-outline">Return to Homepage</a>
+        <a href="admin-login.html" class="btn btn-primary">Sign in with an authorized account</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-lock-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="admin-lock-title">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 id="admin-lock-title" class="title-lg">Session Locked (Inactivity)</h2>
+      </div>
+      <form id="admin-unlock-form" class="modal-body" style="gap:12px;">
+        <p class="body-sm">For security, your administrative session locked after 15 minutes of inactivity. Enter your password or sign in again to continue.</p>
+        <input id="admin-unlock-pw" type="password" placeholder="Enter password to unlock" class="input-field">
+        <p id="admin-unlock-err" class="body-sm hidden" style="color:var(--error);"></p>
+        <div class="flex-row" style="gap:8px;justify-content:flex-end;">
+          <button type="button" id="admin-unlock-logout" class="btn btn-outline btn-sm">Sign Out</button>
+          <button type="submit" class="btn btn-primary btn-sm">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="admin-dash-shell" class="dash-layout hidden">
     <aside id="admin-sidebar" class="dash-sidebar admin-sidebar">
       <div>
         <a href="index.html" class="brand-link">
@@ -64,27 +95,34 @@
 
       <div class="pt-md border-top flex-col" style="gap:8px;">
         <div>
-          <p class="label-lg">Meera Deshpande</p>
-          <p class="body-sm">Pune Governance Lead</p>
+          <p id="admin-sidebar-name" class="label-lg">Administrator</p>
+          <p id="admin-sidebar-email" class="body-sm" style="word-break:break-all;">—</p>
         </div>
-        <a href="admin-login.html" class="btn btn-ghost btn-sm" style="justify-content:flex-start;">
+        <button type="button" id="admin-logout-btn" class="btn btn-ghost btn-sm" style="justify-content:flex-start;">
           <span class="material-symbols-outlined">logout</span>
           <span>Logout</span>
-        </a>
+        </button>
       </div>
     </aside>
 
     <div class="dash-main">
-      <header class="dash-topbar">
-        <div class="flex-row">
-          <button type="button" id="mobile-sidebar-btn" aria-label="Open navigation menu" class="mobile-menu-btn">
+      <header class="dash-topbar" style="background:#15231E;color:#F1F5F2;border-bottom:1px solid #34463D;">
+        <div class="flex-row" style="gap:10px;align-items:center;">
+          <button type="button" id="mobile-sidebar-btn" aria-label="Open navigation menu" class="mobile-menu-btn" style="color:#F1F5F2;">
             <span class="material-symbols-outlined">menu</span>
           </button>
-          <span class="title-lg">CareSphere Admin</span>
+          <span class="material-symbols-outlined" style="color:#A8D5BA;font-size:20px;" aria-hidden="true">shield</span>
+          <span class="title-lg" style="color:#F1F5F2;">CareSphere Admin</span>
+          <span class="badge" style="background:#263831;color:#A8D5BA;border:1px solid #34463D;">Admin Mode</span>
         </div>
-        <div class="flex-row" style="gap:10px;align-items:center;">
+        <div class="flex-row" style="gap:10px;align-items:center;flex-wrap:wrap;">
           <span id="admin-topbar-avatar" class="brand-icon" style="width:32px;height:32px;font-size:12px;font-weight:600;border-radius:50%;overflow:hidden;">AD</span>
-          <a href="index.html" class="label-md" style="color:var(--primary);text-decoration:underline;">View Public Site →</a>
+          <div style="line-height:1.2;">
+            <span id="admin-topbar-name" class="label-md" style="display:block;color:#F1F5F2;">Administrator</span>
+            <span id="admin-topbar-email" class="label-sm" style="display:block;color:#B4C4BA;">—</span>
+          </div>
+          <button type="button" id="admin-switch-user-mode" class="btn btn-outline btn-sm" style="color:#F1F5F2;border-color:#34463D;background:#1D2D26;">Switch to User Mode</button>
+          <a href="index.html" class="btn btn-outline btn-sm" style="color:#A8D5BA;border-color:#34463D;background:transparent;">Return to Website</a>
         </div>
       </header>
 
@@ -439,26 +477,46 @@
 
       const auditLogEntries = [];
 
+      function showAccessDenied() {
+        const shell = document.getElementById("admin-dash-shell");
+        const denied = document.getElementById("admin-access-denied");
+        if (shell) shell.classList.add("hidden");
+        if (denied) denied.classList.remove("hidden");
+      }
+
       if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig()) {
         const sbUser = typeof sbGetCurrentUser === "function" ? sbGetCurrentUser() : null;
         if (!sbUser) {
-          window.location.href = "admin-login.html";
+          showAccessDenied();
           return;
         }
         sbGetProfile(sbUser.id).then(function (pRes) {
-          if (!pRes.ok || !pRes.profile || pRes.profile.role !== "admin") {
-            if (typeof sbSignOut === "function") sbSignOut();
-            window.location.href = "admin-login.html";
+          if (!pRes.ok || !pRes.profile || pRes.profile.role !== "admin" || pRes.profile.status === "suspended") {
+            showAccessDenied();
             return;
           }
+          const shell = document.getElementById("admin-dash-shell");
+          const denied = document.getElementById("admin-access-denied");
+          if (denied) denied.classList.add("hidden");
+          if (shell) shell.classList.remove("hidden");
+
+          try { sessionStorage.setItem("caresphere_view_mode", "admin"); } catch (e) { }
+
+          const adminName = pRes.profile.full_name || sbUser.email || "Administrator";
+          const adminEmail = pRes.profile.email || sbUser.email || "";
           const greetEl = document.getElementById("admin-greeting");
-          if (greetEl) {
-            const adminName = pRes.profile.full_name || sbUser.email || "Administrator";
-            greetEl.textContent = "Welcome, " + adminName;
-          }
+          if (greetEl) greetEl.textContent = "Welcome, " + adminName;
+          const sbNameEl = document.getElementById("admin-sidebar-name");
+          const sbEmailEl = document.getElementById("admin-sidebar-email");
+          const tbNameEl = document.getElementById("admin-topbar-name");
+          const tbEmailEl = document.getElementById("admin-topbar-email");
+          if (sbNameEl) sbNameEl.textContent = adminName;
+          if (sbEmailEl) sbEmailEl.textContent = adminEmail;
+          if (tbNameEl) tbNameEl.textContent = adminName;
+          if (tbEmailEl) tbEmailEl.textContent = adminEmail;
+
           const adminAvatarEl = document.getElementById("admin-topbar-avatar");
           if (adminAvatarEl) {
-            const adminName = pRes.profile.full_name || sbUser.email || "AD";
             const meta = sbUser.user_metadata || {};
             const avUrl = pRes.profile.avatar_url || meta.avatar_url || meta.picture || "";
             const parts = adminName.trim().split(/\s+/);
@@ -469,6 +527,65 @@
               adminAvatarEl.textContent = initText;
             }
           }
+
+          let idleTimer = null;
+          const lockOverlay = document.getElementById("admin-lock-overlay");
+          function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(function () {
+              if (lockOverlay) lockOverlay.classList.remove("hidden");
+            }, 15 * 60 * 1000);
+          }
+          ["mousemove", "keydown", "click", "scroll"].forEach(function (evName) {
+            document.addEventListener(evName, resetIdleTimer, { passive: true });
+          });
+          resetIdleTimer();
+
+          const unlockForm = document.getElementById("admin-unlock-form");
+          if (unlockForm) {
+            unlockForm.addEventListener("submit", function (e) {
+              e.preventDefault();
+              const pw = document.getElementById("admin-unlock-pw").value;
+              const errEl = document.getElementById("admin-unlock-err");
+              errEl.classList.add("hidden");
+              if (typeof sbReauthenticate === "function") {
+                sbReauthenticate(pw).then(function (rRes) {
+                  if (!rRes || !rRes.ok) {
+                    errEl.textContent = (rRes && rRes.error) ? rRes.error : "Invalid password.";
+                    errEl.classList.remove("hidden");
+                    return;
+                  }
+                  document.getElementById("admin-unlock-pw").value = "";
+                  lockOverlay.classList.add("hidden");
+                  resetIdleTimer();
+                });
+              }
+            });
+          }
+          const unlockLogout = document.getElementById("admin-unlock-logout");
+          if (unlockLogout) {
+            unlockLogout.addEventListener("click", function () {
+              if (typeof sbSignOut === "function") sbSignOut().then(function () { window.location.href = "admin-login.html"; });
+              else window.location.href = "admin-login.html";
+            });
+          }
+
+          const switchUserBtn = document.getElementById("admin-switch-user-mode");
+          if (switchUserBtn) {
+            switchUserBtn.addEventListener("click", function () {
+              try { sessionStorage.setItem("caresphere_view_mode", "user"); } catch (e) { }
+              window.location.href = "profile.html";
+            });
+          }
+
+          const adminLogoutBtn = document.getElementById("admin-logout-btn");
+          if (adminLogoutBtn) {
+            adminLogoutBtn.addEventListener("click", function () {
+              if (typeof sbSignOut === "function") sbSignOut().then(function () { window.location.href = "admin-login.html"; });
+              else window.location.href = "admin-login.html";
+            });
+          }
+
           if (typeof sbAdminFetchTable === "function") {
             sbAdminFetchTable("profiles", "created_at.desc").then(function (uRes) {
               if (uRes.ok && Array.isArray(uRes.data)) {
@@ -480,13 +597,35 @@
                   for (let i = 0; i < uRes.data.length; i++) {
                     const u = uRes.data[i];
                     const tr = document.createElement("tr");
+                    const isSelf = u.id === sbUser.id;
+                    const nextStatus = (u.status === "suspended") ? "active" : "suspended";
+                    const actionHtml = isSelf
+                      ? '<span class="label-sm" style="color:var(--text-muted);">Current Admin</span>'
+                      : '<button type="button" data-user-id="' + u.id + '" data-next-status="' + nextStatus + '" class="btn btn-outline btn-sm sb-user-status-btn">' + (u.status === "suspended" ? "Reactivate" : "Suspend") + '</button>';
                     tr.innerHTML =
                       '<td><strong>' + (u.full_name || "CareSphere User") + '</strong></td>' +
                       '<td>' + (u.email || "") + '</td>' +
                       '<td>' + (u.city || "—") + '</td>' +
-                      '<td><span class="badge ' + (u.role === "admin" ? "badge-success" : "badge-neutral") + '">' + (u.role || "user") + '</span></td>' +
-                      '<td style="text-align:right;"><span class="label-sm">' + (u.created_at ? u.created_at.slice(0, 10) : "") + '</span></td>';
+                      '<td><span class="badge ' + (u.role === "admin" ? "badge-success" : "badge-neutral") + '">' + (u.role || "user") + ' · ' + (u.status || "active") + '</span></td>' +
+                      '<td style="text-align:right;">' + actionHtml + '</td>';
                     uTbody.appendChild(tr);
+                  }
+                  const statusBtns = uTbody.querySelectorAll(".sb-user-status-btn");
+                  for (let j = 0; j < statusBtns.length; j++) {
+                    statusBtns[j].addEventListener("click", function () {
+                      const uid = this.getAttribute("data-user-id");
+                      const ns = this.getAttribute("data-next-status");
+                      if (!confirm("Are you sure you want to set this account status to " + ns + "?")) return;
+                      if (typeof sbAdminSetUserStatus === "function") {
+                        sbAdminSetUserStatus(uid, ns).then(function (sRes) {
+                          if (!sRes || !sRes.ok) {
+                            alert((sRes && sRes.error) ? sRes.error : "Unable to update account status.");
+                            return;
+                          }
+                          window.location.reload();
+                        });
+                      }
+                    });
                   }
                 }
               }
