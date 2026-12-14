@@ -484,6 +484,29 @@
         if (denied) denied.classList.remove("hidden");
       }
 
+      function animateCountUp(el, targetVal) {
+        if (!el) return;
+        const target = Number(targetVal);
+        if (isNaN(target)) {
+          el.textContent = targetVal;
+          return;
+        }
+        const reduced = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+          document.documentElement.getAttribute("data-reduced-motion") === "true";
+        if (reduced || target <= 0) {
+          el.textContent = target;
+          return;
+        }
+        const duration = 260;
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min(1, (now - start) / duration);
+          el.textContent = Math.round(target * progress);
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
       if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig()) {
         const sbUser = typeof sbGetCurrentUser === "function" ? sbGetCurrentUser() : null;
         if (!sbUser) {
@@ -590,7 +613,7 @@
             sbAdminFetchTable("profiles", "created_at.desc").then(function (uRes) {
               if (uRes.ok && Array.isArray(uRes.data)) {
                 const uEl = document.getElementById("kpi-users");
-                if (uEl) uEl.textContent = uRes.data.length;
+                animateCountUp(uEl, uRes.data.length);
                 const uTbody = document.querySelector("#tab-users tbody");
                 if (uTbody) {
                   uTbody.innerHTML = "";
@@ -633,7 +656,7 @@
             sbAdminFetchTable("providers_enrichment", "updated_at.desc").then(function (pRes) {
               if (pRes.ok && Array.isArray(pRes.data)) {
                 const pEl = document.getElementById("kpi-providers");
-                if (pEl) pEl.textContent = pRes.data.length;
+                animateCountUp(pEl, pRes.data.length);
                 listings = pRes.data.map(function (p) {
                   return { id: p.place_id, name: p.name || p.place_id, cat: p.category || "doctors", loc: p.city || "", status: "Active" };
                 });
@@ -643,7 +666,7 @@
             sbAdminFetchTable("appointment_requests", "created_at.desc").then(function (aRes) {
               if (aRes.ok && Array.isArray(aRes.data)) {
                 const aEl = document.getElementById("kpi-appts");
-                if (aEl) aEl.textContent = aRes.data.length;
+                animateCountUp(aEl, aRes.data.length);
                 const aTbody = document.querySelector("#tab-appointments tbody");
                 if (aTbody) {
                   aTbody.innerHTML = "";
@@ -706,7 +729,7 @@
               if (rvRes.ok && Array.isArray(rvRes.data)) {
                 const pendingCount = rvRes.data.filter(function (x) { return x.status === "pending"; }).length;
                 const rEl = document.getElementById("kpi-pending-reviews");
-                if (rEl) rEl.textContent = pendingCount;
+                animateCountUp(rEl, pendingCount);
                 reviews.length = 0;
                 for (let i = 0; i < rvRes.data.length; i++) {
                   const rv = rvRes.data[i];
@@ -725,7 +748,7 @@
               if (rpRes.ok && Array.isArray(rpRes.data)) {
                 const openCount = rpRes.data.filter(function (x) { return x.status === "Open" || x.status === "Under Review"; }).length;
                 const rpEl = document.getElementById("kpi-reports");
-                if (rpEl) rpEl.textContent = openCount;
+                animateCountUp(rpEl, openCount);
                 reports.length = 0;
                 for (let i = 0; i < rpRes.data.length; i++) {
                   const rp = rpRes.data[i];

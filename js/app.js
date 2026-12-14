@@ -80,6 +80,14 @@ function initGlobalNavigation() {
 }
 
 window.addEventListener("popstate", function () { updateActiveNavLinks(); });
+document.addEventListener("click", function (e) {
+  const btn = e.target && e.target.closest ? e.target.closest("[data-save-id], .save-btn") : null;
+  if (btn) {
+    btn.classList.remove("cs-bookmark-pulse");
+    void btn.offsetWidth;
+    btn.classList.add("cs-bookmark-pulse");
+  }
+});
 window.addEventListener("caresphere:navchange", function (e) { updateActiveNavLinks(e.detail && e.detail.navKey); });
 window.addEventListener("caresphere:citychange", function () { updateActiveNavLinks(); });
 window.addEventListener("caresphere:modechange", function () { updateActiveNavLinks(); });
