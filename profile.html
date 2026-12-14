@@ -167,23 +167,50 @@
 
         <section id="sec-profile" class="dash-sec hidden flex-col" style="gap:16px;">
           <h1 class="headline-md">My Profile</h1>
-          <div class="card" style="max-width:640px;">
+          <div class="card flex-col" style="max-width:680px;gap:18px;">
+            <div class="flex-row" style="gap:16px;align-items:center;flex-wrap:wrap;">
+              <div id="prof-avatar-preview" class="brand-icon" style="width:64px;height:64px;font-size:20px;font-weight:600;border-radius:50%;overflow:hidden;flex-shrink:0;">—</div>
+              <div class="flex-col" style="gap:8px;">
+                <span class="title-sm">Profile Photograph</span>
+                <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+                  <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                    <span>Upload Photo</span>
+                    <input id="prof-avatar-upload" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                  </label>
+                  <button type="button" id="prof-avatar-reset" class="btn btn-ghost btn-sm">Use Google Photo / Initials</button>
+                </div>
+              </div>
+            </div>
+
             <div class="grid-2">
               <label class="form-group">
                 <span class="form-label">Display Name</span>
-                <input id="prof-name" type="text" value="Aarav Kulkarni" class="input-field">
-              </label>
-              <label class="form-group">
-                <span class="form-label">Preferred City</span>
-                <input id="prof-city" type="text" value="Pune, Maharashtra" class="input-field">
+                <input id="prof-name" type="text" value="" placeholder="Your full name" class="input-field">
               </label>
               <label class="form-group">
                 <span class="form-label">Email Address</span>
-                <input id="prof-email" type="email" value="aarav.kulkarni@example.in" class="input-field">
+                <input id="prof-email" type="email" value="" readonly class="input-field" style="opacity:0.85;">
               </label>
             </div>
-            <button type="button" id="save-profile-btn" class="btn btn-primary mt-md">Save Display Preferences</button>
-            <p id="profile-saved-msg" class="body-sm hidden mt-sm" style="color:var(--primary);">Display preferences updated for this prototype session.</p>
+
+            <div class="flex-col" style="gap:8px;">
+              <label for="prof-city" class="form-label">Preferred City (Default Healthcare Location)</label>
+              <div class="flex-row" style="gap:8px;flex-wrap:wrap;">
+                <input id="prof-city" type="text" value="" readonly placeholder="Select your preferred city" class="input-field" style="flex:1;min-width:220px;">
+                <button type="button" id="prof-choose-city-btn" class="btn btn-outline btn-sm">Choose City / PIN Code</button>
+                <button type="button" id="prof-use-location-btn" class="btn btn-soft btn-sm">Use Current Location</button>
+              </div>
+              <div class="flex-row" style="gap:10px;align-items:center;flex-wrap:wrap;">
+                <button type="button" id="prof-set-active-btn" class="btn btn-ghost btn-sm" style="color:var(--primary);">Use Preferred City as Active Location</button>
+                <span id="prof-active-sync-msg" class="label-sm hidden" style="color:var(--primary);"></span>
+              </div>
+            </div>
+
+            <div class="flex-row" style="gap:10px;align-items:center;flex-wrap:wrap;">
+              <button type="button" id="save-profile-btn" class="btn btn-primary">Save Profile</button>
+            </div>
+            <div id="profile-saved-msg" class="alert-banner alert-success hidden" style="margin-bottom:0;">Profile and preferred city saved to your account.</div>
+            <div id="profile-save-err" class="alert-banner alert-error hidden" style="margin-bottom:0;"></div>
           </div>
         </section>
 
@@ -216,6 +243,7 @@
   <script src="js/config.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/modals.js"></script>
   <script src="js/i18n.js"></script>
@@ -385,49 +413,236 @@
           window.location.href = "login.html?redirect=profile.html";
           return;
         }
-        function applyProfileToDom(nameVal, emailVal, cityVal, avatarVal) {
+        let selectedPrefCityObj = null;
+        let selectedAvatarUrl = "";
+        let googleAvatarFallback = "";
+
+        function renderAvatarSlot(el, avatarVal, safeName) {
+          if (!el) return;
+          const parts = safeName.trim().split(/\s+/);
+          const initText = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : safeName.slice(0, 2).toUpperCase();
+          if (avatarVal) {
+            el.style.overflow = "hidden";
+            el.innerHTML = '<img src="' + avatarVal + '" alt="' + escapeHtmlText(safeName) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.textContent=\'' + initText + '\'">';
+          } else {
+            el.textContent = initText;
+          }
+        }
+
+        function applyProfileToDom(nameVal, emailVal, cityObjOrName, avatarVal) {
           const safeName = nameVal || (emailVal ? emailVal.split("@")[0] : "CareSphere User");
           document.getElementById("user-top-name").textContent = safeName;
           document.getElementById("welcome-heading").textContent = "Welcome back, " + safeName.split(" ")[0];
           document.getElementById("prof-name").value = safeName;
           document.getElementById("prof-email").value = emailVal || "";
-          const initialsEl = document.getElementById("user-initials");
-          const parts = safeName.trim().split(/\s+/);
-          const initText = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : safeName.slice(0, 2).toUpperCase();
-          if (initialsEl) {
-            if (avatarVal) {
-              initialsEl.style.overflow = "hidden";
-              initialsEl.innerHTML = '<img src="' + avatarVal + '" alt="' + escapeHtmlText(safeName) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.textContent=\'' + initText + '\'">';
-            } else {
-              initialsEl.textContent = initText;
+          selectedAvatarUrl = avatarVal || "";
+          renderAvatarSlot(document.getElementById("user-initials"), selectedAvatarUrl, safeName);
+          renderAvatarSlot(document.getElementById("prof-avatar-preview"), selectedAvatarUrl, safeName);
+
+          if (cityObjOrName && typeof cityObjOrName === "object" && cityObjOrName.name) {
+            selectedPrefCityObj = cityObjOrName;
+            const label = cityObjOrName.state ? (cityObjOrName.name + ", " + cityObjOrName.state) : cityObjOrName.name;
+            document.getElementById("prof-city").value = label;
+            document.getElementById("user-top-city").textContent = label;
+          } else if (typeof cityObjOrName === "string" && cityObjOrName.trim()) {
+            selectedPrefCityObj = { name: cityObjOrName.trim(), state: "", code: "", lat: null, lng: null };
+            document.getElementById("prof-city").value = cityObjOrName.trim();
+            document.getElementById("user-top-city").textContent = cityObjOrName.trim();
+          } else {
+            selectedPrefCityObj = null;
+            document.getElementById("prof-city").value = "";
+            if (typeof getSavedCityObject === "function") {
+              const sc = getSavedCityObject();
+              document.getElementById("user-top-city").textContent = sc.name + ", " + sc.state;
             }
-          }
-          if (cityVal) {
-            document.getElementById("user-top-city").textContent = cityVal;
-            document.getElementById("prof-city").value = cityVal;
-          } else if (typeof getSavedCityObject === "function") {
-            const sc = getSavedCityObject();
-            document.getElementById("user-top-city").textContent = sc.name + ", " + sc.state;
           }
         }
 
         const meta = sbUser.user_metadata || {};
         const initName = meta.full_name || meta.name || (sbUser.email ? sbUser.email.split("@")[0] : "CareSphere User");
-        const initAvatar = meta.avatar_url || meta.picture || "";
-        applyProfileToDom(initName, sbUser.email || "", "", initAvatar);
+        googleAvatarFallback = meta.avatar_url || meta.picture || "";
+        applyProfileToDom(initName, sbUser.email || "", null, googleAvatarFallback);
 
         const profileLoader = typeof sbEnsureProfile === "function" ? sbEnsureProfile(sbUser) : sbGetProfile(sbUser.id);
         profileLoader.then(function (pRes) {
           if (pRes && pRes.ok && pRes.profile) {
             const pr = pRes.profile;
+            const loadedCity = pr.city ? {
+              name: pr.city,
+              state: pr.city_state || "",
+              code: pr.city_code || "",
+              lat: pr.city_lat || null,
+              lng: pr.city_lng || null
+            } : null;
             applyProfileToDom(
               pr.full_name || initName,
               pr.email || sbUser.email || "",
-              pr.city || "",
-              pr.avatar_url || initAvatar
+              loadedCity,
+              pr.avatar_url || googleAvatarFallback
             );
           }
         });
+
+        const chooseCityBtn = document.getElementById("prof-choose-city-btn");
+        if (chooseCityBtn) {
+          chooseCityBtn.addEventListener("click", function () {
+            if (typeof openLocationModal === "function") {
+              openLocationModal(function (cityObj) {
+                selectedPrefCityObj = cityObj;
+                const label = cityObj.state ? (cityObj.name + ", " + cityObj.state) : cityObj.name;
+                document.getElementById("prof-city").value = label;
+              }, { skipGlobalSave: true });
+            }
+          });
+        }
+
+        const useLocBtn = document.getElementById("prof-use-location-btn");
+        if (useLocBtn) {
+          useLocBtn.addEventListener("click", function () {
+            if (!navigator.geolocation) return;
+            useLocBtn.disabled = true;
+            useLocBtn.textContent = "Detecting...";
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              const lat = pos.coords.latitude;
+              const lng = pos.coords.longitude;
+              let best = null;
+              if (typeof findNearestSupportedCity === "function") {
+                best = findNearestSupportedCity(lat, lng);
+              }
+              if (typeof reverseGeocodeCityWithGoogle === "function" && typeof hasGoogleApiKey === "function" && hasGoogleApiKey()) {
+                reverseGeocodeCityWithGoogle(lat, lng, function (revCity) {
+                  const chosen = revCity || best || { name: "Current Location", state: "", code: "IN", lat: lat, lng: lng };
+                  selectedPrefCityObj = chosen;
+                  document.getElementById("prof-city").value = chosen.state ? (chosen.name + ", " + chosen.state) : chosen.name;
+                  useLocBtn.disabled = false;
+                  useLocBtn.textContent = "Use Current Location";
+                });
+              } else {
+                const chosen = best || { name: "Current Location", state: "", code: "IN", lat: lat, lng: lng };
+                selectedPrefCityObj = chosen;
+                document.getElementById("prof-city").value = chosen.state ? (chosen.name + ", " + chosen.state) : chosen.name;
+                useLocBtn.disabled = false;
+                useLocBtn.textContent = "Use Current Location";
+              }
+            }, function () {
+              useLocBtn.disabled = false;
+              useLocBtn.textContent = "Use Current Location";
+            });
+          });
+        }
+
+        const setActiveBtn = document.getElementById("prof-set-active-btn");
+        if (setActiveBtn) {
+          setActiveBtn.addEventListener("click", function () {
+            const msgEl = document.getElementById("prof-active-sync-msg");
+            if (!selectedPrefCityObj || !selectedPrefCityObj.name) {
+              if (msgEl) {
+                msgEl.textContent = "Please choose a preferred city first.";
+                msgEl.classList.remove("hidden");
+              }
+              return;
+            }
+            if (typeof saveCityObject === "function") {
+              saveCityObject(selectedPrefCityObj);
+              try { sessionStorage.removeItem("caresphere_temp_city_active"); } catch (e) { }
+              document.getElementById("user-top-city").textContent = selectedPrefCityObj.state ? (selectedPrefCityObj.name + ", " + selectedPrefCityObj.state) : selectedPrefCityObj.name;
+              if (msgEl) {
+                msgEl.textContent = "Active navbar location set to " + selectedPrefCityObj.name + ".";
+                msgEl.classList.remove("hidden");
+              }
+            }
+          });
+        }
+
+        const avatarUpload = document.getElementById("prof-avatar-upload");
+        if (avatarUpload) {
+          avatarUpload.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+              const img = new Image();
+              img.onload = function () {
+                const size = 180;
+                const c = document.createElement("canvas");
+                c.width = size;
+                c.height = size;
+                const ctx = c.getContext("2d");
+                const minSide = Math.min(img.width, img.height);
+                const sx = Math.round((img.width - minSide) / 2);
+                const sy = Math.round((img.height - minSide) / 2);
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                selectedAvatarUrl = c.toDataURL("image/jpeg", 0.82);
+                const curName = document.getElementById("prof-name").value.trim() || initName;
+                renderAvatarSlot(document.getElementById("prof-avatar-preview"), selectedAvatarUrl, curName);
+                renderAvatarSlot(document.getElementById("user-initials"), selectedAvatarUrl, curName);
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        const avatarReset = document.getElementById("prof-avatar-reset");
+        if (avatarReset) {
+          avatarReset.addEventListener("click", function () {
+            selectedAvatarUrl = googleAvatarFallback || "";
+            const curName = document.getElementById("prof-name").value.trim() || initName;
+            renderAvatarSlot(document.getElementById("prof-avatar-preview"), selectedAvatarUrl, curName);
+            renderAvatarSlot(document.getElementById("user-initials"), selectedAvatarUrl, curName);
+          });
+        }
+
+        document.getElementById("save-profile-btn").addEventListener("click", function () {
+          const saveBtn = this;
+          const okMsg = document.getElementById("profile-saved-msg");
+          const errMsg = document.getElementById("profile-save-err");
+          okMsg.classList.add("hidden");
+          errMsg.classList.add("hidden");
+          const name = document.getElementById("prof-name").value.trim();
+          if (!name) {
+            errMsg.textContent = "Please enter your display name.";
+            errMsg.classList.remove("hidden");
+            return;
+          }
+          const payload = {
+            full_name: name,
+            avatar_url: selectedAvatarUrl || ""
+          };
+          if (selectedPrefCityObj && selectedPrefCityObj.name) {
+            payload.city = selectedPrefCityObj.name;
+            payload.city_state = selectedPrefCityObj.state || "";
+            payload.city_code = selectedPrefCityObj.code || "";
+            payload.city_lat = selectedPrefCityObj.lat || null;
+            payload.city_lng = selectedPrefCityObj.lng || null;
+          }
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Saving...";
+          sbUpdateProfile(sbUser.id, payload).then(function (uRes) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save Profile";
+            if (!uRes || !uRes.ok) {
+              errMsg.textContent = (uRes && uRes.error) ? uRes.error : "Unable to save profile to database.";
+              errMsg.classList.remove("hidden");
+              return;
+            }
+            document.getElementById("user-top-name").textContent = name;
+            document.getElementById("welcome-heading").textContent = "Welcome back, " + name.split(" ")[0];
+            renderAvatarSlot(document.getElementById("user-initials"), selectedAvatarUrl, name);
+            if (selectedPrefCityObj && selectedPrefCityObj.name) {
+              document.getElementById("user-top-city").textContent = selectedPrefCityObj.state ? (selectedPrefCityObj.name + ", " + selectedPrefCityObj.state) : selectedPrefCityObj.name;
+              if (typeof saveCityObject === "function") {
+                try {
+                  if (sessionStorage.getItem("caresphere_temp_city_active") !== "1") {
+                    saveCityObject(selectedPrefCityObj);
+                  }
+                } catch (e) { }
+              }
+            }
+            okMsg.classList.remove("hidden");
+          });
+        });
+
         renderSupabaseUserDash(sbUser);
       } else {
         const savedCity = getSavedCityObject();
@@ -552,24 +767,18 @@
         }
       }
 
-      document.getElementById("save-profile-btn").addEventListener("click", function () {
-        const name = document.getElementById("prof-name").value.trim() || "User";
-        const city = document.getElementById("prof-city").value.trim() || "Pune";
-        const email = document.getElementById("prof-email").value.trim() || "";
-        if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
-          const sbUser = sbGetCurrentUser();
-          if (sbUser) {
-            sbUpdateProfile(sbUser.id, { full_name: name, city: city }).then(function () {
-              document.getElementById("profile-saved-msg").classList.remove("hidden");
-            });
-          }
-        }
-        setDemoSession({ name: name, city: city, email: email });
-        document.getElementById("user-top-name").textContent = name;
-        document.getElementById("user-top-city").textContent = city;
-        document.getElementById("welcome-heading").textContent = "Welcome back, " + name.split(" ")[0];
-        document.getElementById("profile-saved-msg").classList.remove("hidden");
-      });
+      if (!hasSupabaseConfig()) {
+        document.getElementById("save-profile-btn").addEventListener("click", function () {
+          const name = document.getElementById("prof-name").value.trim() || "User";
+          const city = document.getElementById("prof-city").value.trim();
+          const email = document.getElementById("prof-email").value.trim() || "";
+          setDemoSession({ name: name, city: city, email: email });
+          document.getElementById("user-top-name").textContent = name;
+          if (city) document.getElementById("user-top-city").textContent = city;
+          document.getElementById("welcome-heading").textContent = "Welcome back, " + name.split(" ")[0];
+          document.getElementById("profile-saved-msg").classList.remove("hidden");
+        });
+      }
 
       document.getElementById("dash-logout-btn").addEventListener("click", function (e) {
         e.preventDefault();

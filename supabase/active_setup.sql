@@ -7,12 +7,20 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   avatar_url text DEFAULT '',
   phone text DEFAULT '',
   city text DEFAULT '',
+  city_state text DEFAULT '',
+  city_code text DEFAULT '',
+  city_lat double precision,
+  city_lng double precision,
   role text NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS avatar_url text DEFAULT '';
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS city_state text DEFAULT '';
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS city_code text DEFAULT '';
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS city_lat double precision;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS city_lng double precision;
 
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS boolean

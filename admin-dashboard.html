@@ -82,7 +82,10 @@
           </button>
           <span class="title-lg">CareSphere Admin</span>
         </div>
-        <a href="index.html" class="label-md" style="color:var(--primary);text-decoration:underline;">View Public Site →</a>
+        <div class="flex-row" style="gap:10px;align-items:center;">
+          <span id="admin-topbar-avatar" class="brand-icon" style="width:32px;height:32px;font-size:12px;font-weight:600;border-radius:50%;overflow:hidden;">AD</span>
+          <a href="index.html" class="label-md" style="color:var(--primary);text-decoration:underline;">View Public Site →</a>
+        </div>
       </header>
 
       <main class="dash-content">
@@ -452,6 +455,19 @@
           if (greetEl) {
             const adminName = pRes.profile.full_name || sbUser.email || "Administrator";
             greetEl.textContent = "Welcome, " + adminName;
+          }
+          const adminAvatarEl = document.getElementById("admin-topbar-avatar");
+          if (adminAvatarEl) {
+            const adminName = pRes.profile.full_name || sbUser.email || "AD";
+            const meta = sbUser.user_metadata || {};
+            const avUrl = pRes.profile.avatar_url || meta.avatar_url || meta.picture || "";
+            const parts = adminName.trim().split(/\s+/);
+            const initText = parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : adminName.slice(0, 2).toUpperCase();
+            if (avUrl) {
+              adminAvatarEl.innerHTML = '<img src="' + avUrl + '" alt="' + adminName + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.textContent=\'' + initText + '\'">';
+            } else {
+              adminAvatarEl.textContent = initText;
+            }
           }
           if (typeof sbAdminFetchTable === "function") {
             sbAdminFetchTable("profiles", "created_at.desc").then(function (uRes) {

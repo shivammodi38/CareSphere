@@ -103,6 +103,10 @@ function sbSignIn(email, password) {
 
 function sbSignOut() {
   const session = sbReadSession();
+  try {
+    localStorage.removeItem("caresphere_sb_profile_cache");
+    sessionStorage.removeItem("caresphere_temp_city_active");
+  } catch (e) { }
   if (!session || !session.access_token || !hasSupabaseConfig()) {
     sbSaveSession(null);
     return Promise.resolve({ ok: true });
@@ -149,12 +153,34 @@ function sbGetCurrentUser() {
   return session.user;
 }
 
+function sbCacheProfile(profile) {
+  try {
+    if (!profile) {
+      localStorage.removeItem("caresphere_sb_profile_cache");
+      return;
+    }
+    localStorage.setItem("caresphere_sb_profile_cache", JSON.stringify(profile));
+  } catch (e) {
+    return;
+  }
+}
+
+function sbGetCachedProfile() {
+  try {
+    const raw = localStorage.getItem("caresphere_sb_profile_cache");
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function sbGetProfile(userId) {
   return sbRequest("/rest/v1/profiles?id=eq." + encodeURIComponent(userId) + "&select=*", {
     method: "GET",
     headers: sbHeaders(true)
   }).then(function (res) {
     if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      sbCacheProfile(res.data[0]);
       return { ok: true, profile: res.data[0] };
     }
     return { ok: false, error: res.error || "Profile not found" };
@@ -163,11 +189,25 @@ function sbGetProfile(userId) {
 
 function sbEnsureProfile(user) {
   if (!user || !user.id) return Promise.resolve({ ok: false });
+  const meta = user.user_metadata || {};
+  const metaName = meta.full_name || meta.name || (user.email ? user.email.split("@")[0] : "");
+  const metaAvatar = meta.avatar_url || meta.picture || "";
   return sbGetProfile(user.id).then(function (pRes) {
-    if (pRes.ok && pRes.profile) return pRes;
-    const meta = user.user_metadata || {};
-    const fullName = meta.full_name || meta.name || (user.email ? user.email.split("@")[0] : "");
-    const avatarUrl = meta.avatar_url || meta.picture || "";
+    if (pRes.ok && pRes.profile) {
+      const pr = pRes.profile;
+      const patch = {};
+      if (!pr.avatar_url && metaAvatar) patch.avatar_url = metaAvatar;
+      if (!pr.full_name && metaName) patch.full_name = metaName;
+      if (Object.keys(patch).length > 0) {
+        return sbUpdateProfile(user.id, patch).then(function (uRes) {
+          if (uRes && uRes.ok && Array.isArray(uRes.data) && uRes.data.length > 0) {
+            return { ok: true, profile: uRes.data[0] };
+          }
+          return pRes;
+        });
+      }
+      return pRes;
+    }
     const headers = sbHeaders(true);
     headers["Prefer"] = "resolution=ignore-duplicates,return=representation";
     return sbRequest("/rest/v1/profiles", {
@@ -175,13 +215,14 @@ function sbEnsureProfile(user) {
       headers: headers,
       body: JSON.stringify({
         id: user.id,
-        full_name: fullName,
+        full_name: metaName,
         email: user.email || "",
-        avatar_url: avatarUrl,
+        avatar_url: metaAvatar,
         role: "user"
       })
     }).then(function (insRes) {
       if (insRes.ok && Array.isArray(insRes.data) && insRes.data.length > 0) {
+        sbCacheProfile(insRes.data[0]);
         return { ok: true, profile: insRes.data[0] };
       }
       return { ok: false, error: insRes.error || "Profile backfill unavailable" };
@@ -196,6 +237,11 @@ function sbUpdateProfile(userId, fields) {
     method: "PATCH",
     headers: headers,
     body: JSON.stringify(fields)
+  }).then(function (res) {
+    if (res && res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      sbCacheProfile(res.data[0]);
+    }
+    return res;
   });
 }
 

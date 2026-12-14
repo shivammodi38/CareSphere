@@ -697,7 +697,7 @@ function showLocationConfirmationToast(cityObj) {
   }, 2400);
 }
 
-function openLocationModal(onSelectCallback) {
+function openLocationModal(onSelectCallback, options) {
   if (typeof INDIAN_CITIES === "undefined" || typeof INDIAN_STATES_AND_UTS === "undefined") {
     return;
   }
@@ -790,9 +790,11 @@ function openLocationModal(onSelectCallback) {
   }
 
   function selectCity(cityObj) {
-    saveCityObject(cityObj);
+    if (!(options && options.skipGlobalSave)) {
+      saveCityObject(cityObj);
+      showLocationConfirmationToast(cityObj);
+    }
     overlay.remove();
-    showLocationConfirmationToast(cityObj);
     if (typeof onSelectCallback === "function") {
       onSelectCallback(cityObj);
     }

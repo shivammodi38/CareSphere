@@ -101,6 +101,7 @@ function renderLocationTriggerText(cityObj) {
 }
 
 function handleCitySelected(cityObj) {
+  try { sessionStorage.setItem("caresphere_temp_city_active", "1"); } catch (e) { }
   const navBtn = document.getElementById("nav-location-btn");
   const mobBtn = document.getElementById("mobile-location-btn");
   if (navBtn) {
@@ -110,6 +111,37 @@ function handleCitySelected(cityObj) {
     mobBtn.querySelector(".loc-label").textContent = cityObj.name + ", " + cityObj.state;
   }
   window.dispatchEvent(new CustomEvent("caresphere:citychange", { detail: cityObj }));
+}
+
+function applyPreferredCityIfActive(profile) {
+  if (!profile || !profile.city || typeof saveCityObject !== "function") return;
+  try {
+    if (sessionStorage.getItem("caresphere_temp_city_active") === "1") return;
+  } catch (e) { }
+  const prefCity = {
+    name: profile.city,
+    state: profile.city_state || "",
+    code: profile.city_code || (profile.city_state ? profile.city_state.slice(0, 2).toUpperCase() : "IN"),
+    lat: profile.city_lat || null,
+    lng: profile.city_lng || null
+  };
+  if ((!prefCity.lat || !prefCity.lng) && typeof INDIAN_CITIES !== "undefined") {
+    for (let i = 0; i < INDIAN_CITIES.length; i++) {
+      if (INDIAN_CITIES[i].name.toLowerCase() === prefCity.name.toLowerCase()) {
+        prefCity.lat = INDIAN_CITIES[i].lat;
+        prefCity.lng = INDIAN_CITIES[i].lng;
+        if (!prefCity.state) prefCity.state = INDIAN_CITIES[i].state;
+        if (!prefCity.code) prefCity.code = INDIAN_CITIES[i].code;
+        break;
+      }
+    }
+  }
+  saveCityObject(prefCity);
+  const navBtn = document.getElementById("nav-location-btn");
+  const mobBtn = document.getElementById("mobile-location-btn");
+  if (navBtn) navBtn.querySelector(".loc-label").textContent = renderLocationTriggerText(prefCity);
+  if (mobBtn) mobBtn.querySelector(".loc-label").textContent = prefCity.name + (prefCity.state ? ", " + prefCity.state : "");
+  window.dispatchEvent(new CustomEvent("caresphere:citychange", { detail: prefCity }));
 }
 
 function initCitySelector() {
@@ -185,16 +217,32 @@ if (window.matchMedia) {
       }
     });
   }
+  if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
+    const sbUser = sbGetCurrentUser();
+    if (sbUser) {
+      const cachedPr = typeof sbGetCachedProfile === "function" ? sbGetCachedProfile() : null;
+      if (cachedPr && cachedPr.city) applyPreferredCityIfActive(cachedPr);
+      if (typeof sbEnsureProfile === "function") {
+        sbEnsureProfile(sbUser).then(function (pRes) {
+          if (pRes && pRes.ok && pRes.profile) {
+            if (pRes.profile.city) applyPreferredCityIfActive(pRes.profile);
+            if (typeof initProfileDropdown === "function") initProfileDropdown();
+          }
+        });
+      }
+    }
+  }
 }
 
 function getAuthenticatedDisplayUser() {
   if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbGetCurrentUser === "function") {
     const sbUser = sbGetCurrentUser();
     if (sbUser) {
+      const cachedPr = typeof sbGetCachedProfile === "function" ? sbGetCachedProfile() : null;
       const meta = sbUser.user_metadata || {};
-      const metaName = meta.full_name || meta.name || (sbUser.email ? sbUser.email.split("@")[0] : "Account");
-      const avatarUrl = meta.avatar_url || meta.picture || "";
-      return { name: metaName, email: sbUser.email || "", avatarUrl: avatarUrl };
+      const metaName = (cachedPr && cachedPr.full_name) || meta.full_name || meta.name || (sbUser.email ? sbUser.email.split("@")[0] : "Account");
+      const avatarUrl = (cachedPr && cachedPr.avatar_url) || meta.avatar_url || meta.picture || "";
+      return { name: metaName, email: (cachedPr && cachedPr.email) || sbUser.email || "", avatarUrl: avatarUrl };
     }
   }
   if (typeof getDemoSession === "function") {
