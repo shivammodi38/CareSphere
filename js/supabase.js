@@ -387,10 +387,37 @@ function sbUpdateProfile(userId, fields) {
   });
 }
 
+const sbPublicGetCache = {};
+const sbPublicInFlight = {};
+
+function sbCachedPublicGet(cacheKey, ttlMs, fetcher) {
+  const now = Date.now();
+  const cached = sbPublicGetCache[cacheKey];
+  if (cached && (now - cached.ts) < ttlMs) {
+    return Promise.resolve(cached.res);
+  }
+  if (sbPublicInFlight[cacheKey]) {
+    return sbPublicInFlight[cacheKey];
+  }
+  sbPublicInFlight[cacheKey] = fetcher()
+    .then(function (res) {
+      if (res && res.ok) {
+        sbPublicGetCache[cacheKey] = { ts: Date.now(), res: res };
+      }
+      return res;
+    })
+    .finally(function () {
+      delete sbPublicInFlight[cacheKey];
+    });
+  return sbPublicInFlight[cacheKey];
+}
+
 function sbFetchReviews(placeId) {
-  return sbRequest("/rest/v1/caresphere_reviews?place_id=eq." + encodeURIComponent(placeId) + "&status=eq.published&order=created_at.desc", {
-    method: "GET",
-    headers: sbHeaders(false)
+  return sbCachedPublicGet("rev:" + placeId, 30000, function () {
+    return sbRequest("/rest/v1/caresphere_reviews?place_id=eq." + encodeURIComponent(placeId) + "&status=eq.published&order=created_at.desc", {
+      method: "GET",
+      headers: sbHeaders(false)
+    });
   });
 }
 
@@ -456,14 +483,16 @@ function sbSubmitReport(row) {
 }
 
 function sbFetchEnrichment(placeId) {
-  return sbRequest("/rest/v1/providers_enrichment?place_id=eq." + encodeURIComponent(placeId) + "&select=*", {
-    method: "GET",
-    headers: sbHeaders(false)
-  }).then(function (res) {
-    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
-      return { ok: true, enrichment: res.data[0] };
-    }
-    return { ok: true, enrichment: null };
+  return sbCachedPublicGet("enr:" + placeId, 30000, function () {
+    return sbRequest("/rest/v1/providers_enrichment?place_id=eq." + encodeURIComponent(placeId) + "&select=*", {
+      method: "GET",
+      headers: sbHeaders(false)
+    }).then(function (res) {
+      if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+        return { ok: true, enrichment: res.data[0] };
+      }
+      return { ok: true, enrichment: null };
+    });
   });
 }
 

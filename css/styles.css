@@ -2834,3 +2834,40 @@ html[data-reduced-motion="true"] .cs-reveal {
   opacity: 1 !important;
   transform: none !important;
 }
+
+html[data-emergency-page="true"] *,
+html[data-emergency-page="true"] *::before,
+html[data-emergency-page="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.btn,
+button,
+a,
+select {
+  touch-action: manipulation;
+}
+
+.modal-body,
+.drawer-box,
+.table-wrap,
+.mobile-nav-drawer {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+.provider-card,
+.hospital-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 220px;
+}
+
+img.cs-img-fade {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+img.cs-img-fade.cs-img-loaded {
+  opacity: 1;
+}

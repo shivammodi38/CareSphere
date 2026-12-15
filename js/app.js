@@ -508,4 +508,36 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
   }
+  function polishImages(root) {
+    const imgs = (root || document).querySelectorAll(".provider-card-img, .hospital-card-img");
+    for (let i = 0; i < imgs.length; i++) {
+      const img = imgs[i];
+      if (img.dataset.csPolished) continue;
+      img.dataset.csPolished = "1";
+      if (!img.getAttribute("loading")) img.setAttribute("loading", "lazy");
+      if (!img.getAttribute("decoding")) img.setAttribute("decoding", "async");
+      if (img.complete && img.naturalWidth > 0) {
+        img.classList.add("cs-img-loaded");
+      } else {
+        img.classList.add("cs-img-fade");
+        img.addEventListener("load", function () {
+          this.classList.add("cs-img-loaded");
+        }, { once: true });
+        img.addEventListener("error", function () {
+          this.classList.add("cs-img-loaded");
+        }, { once: true });
+      }
+    }
+  }
+  polishImages(document);
+  if (typeof MutationObserver !== "undefined" && document.body) {
+    let imgTimer = null;
+    new MutationObserver(function () {
+      if (imgTimer) return;
+      imgTimer = setTimeout(function () {
+        imgTimer = null;
+        polishImages(document);
+      }, 80);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
 });
