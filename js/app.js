@@ -491,4 +491,21 @@ document.addEventListener("DOMContentLoaded", function () {
   initProfileDropdown();
   initSavedLanguageOnLoad();
   updateFloatingCompareBar();
+  if (typeof IntersectionObserver !== "undefined" && window.location.pathname.indexOf("emergency.html") === -1) {
+    const sections = document.querySelectorAll("main > section:not(:first-child)");
+    if (sections.length > 0) {
+      const obs = new IntersectionObserver(function (entries) {
+        for (let i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            entries[i].target.classList.add("cs-in-view");
+            obs.unobserve(entries[i].target);
+          }
+        }
+      }, { threshold: 0.06, rootMargin: "0px 0px -20px 0px" });
+      for (let i = 0; i < sections.length; i++) {
+        sections[i].classList.add("cs-reveal");
+        obs.observe(sections[i]);
+      }
+    }
+  }
 });

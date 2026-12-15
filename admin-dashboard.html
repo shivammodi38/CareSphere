@@ -497,12 +497,13 @@
           el.textContent = target;
           return;
         }
-        const duration = 260;
+        const duration = 480;
         const start = performance.now();
         function step(now) {
-          const progress = Math.min(1, (now - start) / duration);
-          el.textContent = Math.round(target * progress);
-          if (progress < 1) requestAnimationFrame(step);
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.round(target * eased);
+          if (t < 1) requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
       }

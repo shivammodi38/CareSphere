@@ -2596,7 +2596,7 @@ html[data-reduced-motion="true"] *::after {
 @keyframes csFadeIn {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -2607,7 +2607,7 @@ html[data-reduced-motion="true"] *::after {
 @keyframes csCardEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -2618,7 +2618,7 @@ html[data-reduced-motion="true"] *::after {
 @keyframes csDropdownOpen {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
@@ -2629,7 +2629,7 @@ html[data-reduced-motion="true"] *::after {
 @keyframes csModalEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -2650,17 +2650,50 @@ html[data-reduced-motion="true"] *::after {
   0% {
     transform: scale(1);
   }
-  50% {
-    transform: scale(1.06);
+  45% {
+    transform: scale(1.12);
   }
   100% {
     transform: scale(1);
   }
 }
 
+@keyframes csShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 main,
 .dash-main {
-  animation: csFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: csFadeIn 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-section h1,
+.hero-section p,
+.hero-section .search-bar,
+.hero-section .chip-row,
+.hero-section .hero-actions {
+  animation: csFadeIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-section p { animation-delay: 70ms; }
+.hero-section .search-bar { animation-delay: 140ms; }
+.hero-section .chip-row { animation-delay: 210ms; }
+.hero-section .hero-actions { animation-delay: 280ms; }
+
+.cs-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1), transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-reveal.cs-in-view {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .card,
@@ -2668,56 +2701,89 @@ main,
 .card-cream,
 .card-sky,
 .provider-card,
-.hospital-card {
-  animation: csCardEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.hospital-card,
+#cmp-cards-grid article,
+#med-candidates-list button {
+  animation: csCardEnter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background-color 220ms ease, border-color 220ms ease;
+}
+
+.provider-card:nth-child(2), .hospital-card:nth-child(2), #cmp-cards-grid article:nth-child(2), #med-candidates-list button:nth-child(2) { animation-delay: 70ms; }
+.provider-card:nth-child(3), .hospital-card:nth-child(3), #cmp-cards-grid article:nth-child(3), #med-candidates-list button:nth-child(3) { animation-delay: 140ms; }
+.provider-card:nth-child(4), .hospital-card:nth-child(4), #cmp-cards-grid article:nth-child(4), #med-candidates-list button:nth-child(4) { animation-delay: 210ms; }
+.provider-card:nth-child(5), .hospital-card:nth-child(5), #med-candidates-list button:nth-child(5) { animation-delay: 280ms; }
+.provider-card:nth-child(6), .hospital-card:nth-child(6), #med-candidates-list button:nth-child(6) { animation-delay: 350ms; }
+
+.provider-card:hover,
+.hospital-card:hover,
+.specialty-card:hover,
+#cmp-cards-grid article:hover {
+  transform: translateY(-4px);
 }
 
 .btn {
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.97);
 }
 
 .nav-link,
 .dash-nav-btn,
-.admin-tab-btn {
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+.admin-tab-btn,
+.chip {
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease, border-color 200ms ease, transform 160ms ease;
 }
 
 .profile-dropdown:not(.hidden) {
-  animation: csDropdownOpen 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: csDropdownOpen 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mobile-nav-drawer:not(.hidden) {
+  animation: csDropdownOpen 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .modal-overlay:not(.hidden),
 .drawer-overlay:not(.hidden) {
-  animation: csSoftFade 180ms ease both;
+  animation: csSoftFade 200ms ease both;
 }
 
 .modal-overlay:not(.hidden) .modal-box,
 .drawer-overlay:not(.hidden) .drawer-box {
-  animation: csModalEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: csModalEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-panel:not(.hidden),
+.dash-sec:not(.hidden) {
+  animation: csFadeIn 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .search-bar,
 .input-field,
 .select-field,
 .textarea-field {
-  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 200ms ease, color 200ms ease;
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 220ms ease, color 220ms ease;
 }
 
 details.faq-item[open] > *:not(summary) {
-  animation: csSoftFade 180ms ease both;
+  animation: csFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .alert-banner:not(.hidden),
 .location-toast {
-  animation: csSoftFade 200ms ease both;
+  animation: csFadeIn 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cs-bookmark-pulse {
-  animation: csBookmarkPulse 220ms ease;
+  animation: csBookmarkPulse 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-skeleton {
+  background: linear-gradient(90deg, var(--surface-container) 25%, var(--bg-soft) 50%, var(--surface-container) 75%);
+  background-size: 200% 100%;
+  animation: csShimmer 1.4s infinite linear;
+  border-radius: var(--radius-md);
 }
 
 #profile-menu-btn img,
@@ -2725,7 +2791,7 @@ details.faq-item[open] > *:not(summary) {
 #prof-avatar-preview img,
 #user-initials img,
 #admin-topbar-avatar img {
-  animation: csSoftFade 220ms ease both;
+  animation: csSoftFade 300ms ease both;
 }
 
 body,
@@ -2739,7 +2805,7 @@ body,
 .card-sky,
 .modal-box,
 .profile-dropdown {
-  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+  transition: background-color 240ms ease, color 240ms ease, border-color 240ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2750,6 +2816,10 @@ body,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .cs-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 html[data-reduced-motion="true"] *,
@@ -2758,4 +2828,9 @@ html[data-reduced-motion="true"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+html[data-reduced-motion="true"] .cs-reveal {
+  opacity: 1 !important;
+  transform: none !important;
 }
