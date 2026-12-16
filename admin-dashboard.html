@@ -484,6 +484,15 @@
         if (denied) denied.classList.remove("hidden");
       }
 
+      function escapeAdminHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
       function animateCountUp(el, targetVal) {
         if (!el) return;
         const target = Number(targetVal);
@@ -625,12 +634,12 @@
                     const nextStatus = (u.status === "suspended") ? "active" : "suspended";
                     const actionHtml = isSelf
                       ? '<span class="label-sm" style="color:var(--text-muted);">Current Admin</span>'
-                      : '<button type="button" data-user-id="' + u.id + '" data-next-status="' + nextStatus + '" class="btn btn-outline btn-sm sb-user-status-btn">' + (u.status === "suspended" ? "Reactivate" : "Suspend") + '</button>';
+                      : '<button type="button" data-user-id="' + escapeAdminHtml(u.id) + '" data-next-status="' + escapeAdminHtml(nextStatus) + '" class="btn btn-outline btn-sm sb-user-status-btn">' + (u.status === "suspended" ? "Reactivate" : "Suspend") + '</button>';
                     tr.innerHTML =
-                      '<td><strong>' + (u.full_name || "CareSphere User") + '</strong></td>' +
-                      '<td>' + (u.email || "") + '</td>' +
-                      '<td>' + (u.city || "—") + '</td>' +
-                      '<td><span class="badge ' + (u.role === "admin" ? "badge-success" : "badge-neutral") + '">' + (u.role || "user") + ' · ' + (u.status || "active") + '</span></td>' +
+                      '<td><strong>' + escapeAdminHtml(u.full_name || "CareSphere User") + '</strong></td>' +
+                      '<td>' + escapeAdminHtml(u.email || "") + '</td>' +
+                      '<td>' + escapeAdminHtml(u.city || "—") + '</td>' +
+                      '<td><span class="badge ' + (u.role === "admin" ? "badge-success" : "badge-neutral") + '">' + escapeAdminHtml(u.role || "user") + ' · ' + escapeAdminHtml(u.status || "active") + '</span></td>' +
                       '<td style="text-align:right;">' + actionHtml + '</td>';
                     uTbody.appendChild(tr);
                   }
@@ -675,11 +684,11 @@
                     const a = aRes.data[i];
                     const tr = document.createElement("tr");
                     tr.innerHTML =
-                      '<td><strong>' + (a.patient_name || "") + '</strong></td>' +
-                      '<td>' + (a.provider_name || "") + '</td>' +
-                      '<td>' + (a.preferred_date || "") + ' · ' + (a.preferred_slot || "") + '</td>' +
-                      '<td><span class="badge badge-info">' + (a.status || "Requested") + '</span></td>' +
-                      '<td style="text-align:right;"><button type="button" data-appt-id="' + a.id + '" class="btn btn-outline btn-sm">Manage</button></td>';
+                      '<td><strong>' + escapeAdminHtml(a.patient_name || "") + '</strong></td>' +
+                      '<td>' + escapeAdminHtml(a.provider_name || "") + '</td>' +
+                      '<td>' + escapeAdminHtml(a.preferred_date || "") + ' · ' + escapeAdminHtml(a.preferred_slot || "") + '</td>' +
+                      '<td><span class="badge badge-info">' + escapeAdminHtml(a.status || "Requested") + '</span></td>' +
+                      '<td style="text-align:right;"><button type="button" data-appt-id="' + escapeAdminHtml(a.id) + '" class="btn btn-outline btn-sm">Manage</button></td>';
                     aTbody.appendChild(tr);
                   }
                   const apptBtns = aTbody.querySelectorAll("[data-appt-id]");
@@ -689,7 +698,7 @@
                       const target = aRes.data.filter(function (x) { return x.id === aid; })[0];
                       if (!target) return;
                       openDrawer("Appointment Request",
-                        "<p><strong>Patient:</strong> " + target.patient_name + " (" + target.patient_phone + ")</p><p><strong>Provider:</strong> " + target.provider_name + "</p>",
+                        "<p><strong>Patient:</strong> " + escapeAdminHtml(target.patient_name) + " (" + escapeAdminHtml(target.patient_phone) + ")</p><p><strong>Provider:</strong> " + escapeAdminHtml(target.provider_name) + "</p>",
                         ["Requested", "Confirmed", "Completed", "Cancelled"],
                         target.status || "Requested",
                         function (newStatus) {
@@ -777,11 +786,11 @@
           const r = reports[i];
           const tr = document.createElement("tr");
           tr.innerHTML =
-            '<td class="tabular-nums"><strong>' + r.id + '</strong></td>' +
-            '<td>' + r.provider + '</td>' +
-            '<td>' + r.cat + '</td>' +
-            '<td class="tabular-nums">' + r.date + '</td>' +
-            '<td><span class="badge badge-peach">' + r.status + '</span></td>' +
+            '<td class="tabular-nums"><strong>' + escapeAdminHtml(r.id) + '</strong></td>' +
+            '<td>' + escapeAdminHtml(r.provider) + '</td>' +
+            '<td>' + escapeAdminHtml(r.cat) + '</td>' +
+            '<td class="tabular-nums">' + escapeAdminHtml(r.date) + '</td>' +
+            '<td><span class="badge badge-peach">' + escapeAdminHtml(r.status) + '</span></td>' +
             '<td style="text-align:right;"><button type="button" data-rep-idx="' + i + '" class="btn btn-outline btn-sm">Review Report</button></td>';
           tbody.appendChild(tr);
         }
@@ -790,8 +799,8 @@
         for (let i = 0; i < btns.length; i++) {
           btns[i].addEventListener("click", function () {
             const item = reports[Number(this.getAttribute("data-rep-idx"))];
-            openDrawer("Report " + item.id,
-              "<p><strong>Provider:</strong> " + item.provider + "</p><p><strong>Details:</strong> " + item.info + "</p>",
+            openDrawer("Report " + escapeAdminHtml(item.id),
+              "<p><strong>Provider:</strong> " + escapeAdminHtml(item.provider) + "</p><p><strong>Details:</strong> " + escapeAdminHtml(item.info) + "</p>",
               ["Open", "Under Review", "Resolved", "Dismissed"],
               item.status,
               function (newStatus) {
@@ -818,9 +827,9 @@
           card.className = "card flex-between";
           card.innerHTML =
             '<div>' +
-              '<div class="flex-row"><span class="title-md">' + rv.provider + '</span><span class="label-sm" style="color:var(--primary);">' + rv.rating + '</span></div>' +
-              '<p class="body-md mt-sm">' + rv.text + '</p>' +
-              '<span class="badge badge-success mt-sm">' + rv.status + '</span>' +
+              '<div class="flex-row"><span class="title-md">' + escapeAdminHtml(rv.provider) + '</span><span class="label-sm" style="color:var(--primary);">' + escapeAdminHtml(rv.rating) + '</span></div>' +
+              '<p class="body-md mt-sm">' + escapeAdminHtml(rv.text) + '</p>' +
+              '<span class="badge badge-success mt-sm">' + escapeAdminHtml(rv.status) + '</span>' +
             '</div>' +
             '<div class="flex-row">' +
               '<button type="button" data-app-idx="' + i + '" class="btn btn-primary btn-sm">Approve</button>' +
@@ -833,14 +842,22 @@
         for (let i = 0; i < appBtns.length; i++) {
           appBtns[i].addEventListener("click", function () {
             const rv = reviews[Number(this.getAttribute("data-app-idx"))];
-            rv.status = "published";
             if (rv.sbId && typeof sbAdminPatchRow === "function") {
-              sbAdminPatchRow("caresphere_reviews", rv.sbId, { status: "published" });
-              if (typeof sbAdminLogActivity === "function") {
-                sbAdminLogActivity("approve_review", "caresphere_reviews", rv.sbId, rv.provider);
-              }
+              sbAdminPatchRow("caresphere_reviews", rv.sbId, { status: "published" }).then(function (res) {
+                if (!res || !res.ok) {
+                  alert((res && res.error) ? res.error : "Unable to approve review.");
+                  return;
+                }
+                rv.status = "published";
+                if (typeof sbAdminLogActivity === "function") {
+                  sbAdminLogActivity("approve_review", "caresphere_reviews", rv.sbId, rv.provider);
+                }
+                renderAdminReviews();
+              });
+            } else {
+              rv.status = "published";
+              renderAdminReviews();
             }
-            renderAdminReviews();
           });
         }
         const hideBtns = container.querySelectorAll("[data-hide-idx]");

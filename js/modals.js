@@ -587,6 +587,11 @@ function openReportModal(providerName) {
         errEl.classList.remove("hidden");
         return;
       }
+      const repSubmitBtn = overlay.querySelector('#reusable-report-form button[type="submit"]');
+      if (repSubmitBtn) {
+        repSubmitBtn.disabled = true;
+        repSubmitBtn.textContent = "Submitting...";
+      }
       sbSubmitReport({
         user_id: curUser.id,
         place_id: getModalPlaceId(),
@@ -595,6 +600,10 @@ function openReportModal(providerName) {
         details: desc,
         status: "Open"
       }).then(function (res) {
+        if (repSubmitBtn) {
+          repSubmitBtn.disabled = false;
+          repSubmitBtn.textContent = "Submit Report";
+        }
         if (!res.ok) {
           const errEl = overlay.querySelector("#rep-desc-err");
           errEl.textContent = res.error || "Could not submit report.";

@@ -288,6 +288,23 @@ function getAuthenticatedDisplayUser() {
   return null;
 }
 
+function escapeHtmlSafe(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeAvatarUrl(url) {
+  const s = String(url || "").trim();
+  if (/^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s)) {
+    return escapeHtmlSafe(s);
+  }
+  return "";
+}
+
 function getUserInitials(name) {
   const parts = String(name || "").trim().split(/\s+/);
   if (!parts[0]) return "";
@@ -318,10 +335,13 @@ function initProfileDropdown() {
   const isLoggedIn = !!(activeUser && activeUser.name);
   const isAdmin = !!(isLoggedIn && activeUser.role === "admin");
   const viewMode = isAdmin ? getAdminViewMode() : "user";
-  const initials = isLoggedIn ? getUserInitials(activeUser.name) : "";
+  const initials = isLoggedIn ? escapeHtmlSafe(getUserInitials(activeUser.name)) : "";
+  const safeName = isLoggedIn ? escapeHtmlSafe(activeUser.name) : "";
+  const safeEmail = isLoggedIn ? escapeHtmlSafe(activeUser.email || "") : "";
+  const safeAvatar = isLoggedIn ? sanitizeAvatarUrl(activeUser.avatarUrl) : "";
 
-  const avatarImgHtml = (isLoggedIn && activeUser.avatarUrl)
-    ? '<img src="' + activeUser.avatarUrl + '" alt="' + activeUser.name + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline\';"><span style="display:none;">' + initials + '</span>'
+  const avatarImgHtml = (isLoggedIn && safeAvatar)
+    ? '<img src="' + safeAvatar + '" alt="' + safeName + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline\';"><span style="display:none;">' + initials + '</span>'
     : '<span>' + initials + '</span>';
 
   const btnContent = isLoggedIn
@@ -343,8 +363,8 @@ function initProfileDropdown() {
       '<div class="profile-dropdown-header">' +
         '<span class="profile-avatar-circle" style="overflow:hidden;">' + avatarImgHtml + '</span>' +
         '<div style="min-width:0;">' +
-          '<p class="title-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + activeUser.name + '</p>' +
-          '<p class="label-sm" style="color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (activeUser.email || "") + '</p>' +
+          '<p class="title-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + safeName + '</p>' +
+          '<p class="label-sm" style="color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + safeEmail + '</p>' +
           adminBadgeHtml +
         '</div>' +
       '</div>' +

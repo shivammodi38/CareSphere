@@ -6,7 +6,8 @@ function hasSupabaseConfig() {
     SUPABASE_URL &&
     SUPABASE_ANON_KEY &&
     SUPABASE_URL !== "PASTE_YOUR_SUPABASE_URL_HERE" &&
-    SUPABASE_ANON_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+    SUPABASE_ANON_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE" &&
+    SUPABASE_ANON_KEY !== "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
 }
 
 function sbReadSession() {
@@ -176,7 +177,10 @@ function sbRequest(path, options) {
           : resp.text().then(function (t) { return t ? { message: t } : {}; });
         return parseBody.then(function (data) {
           if (!resp.ok) {
-            const errMsg = (data && (data.msg || data.error_description || data.message || data.error)) || ("Request failed (" + resp.status + ")");
+            let errMsg = (data && (data.msg || data.error_description || data.message || data.error)) || ("Request failed (" + resp.status + ")");
+            if (resp.status === 429 || String(errMsg).toLowerCase().indexOf("rate limit") !== -1) {
+              errMsg = "Too many authentication emails sent right now. Please wait a few minutes or continue with Google instead.";
+            }
             return { ok: false, status: resp.status, error: errMsg, data: data };
           }
           return { ok: true, status: resp.status, data: data };
@@ -189,14 +193,14 @@ function sbRequest(path, options) {
 
   const preflight = isUserAuthReq && sbIsTokenExpired(session, 60)
     ? sbEnsureFreshSession(false).then(function (fRes) {
-        if (!fRes.ok) return { expiredAbort: true, res: fRes };
-        const fresh = sbReadSession();
-        const nextHeaders = Object.assign({}, headersObj);
-        if (fresh && fresh.access_token) {
-          nextHeaders["Authorization"] = "Bearer " + fresh.access_token;
-        }
-        return { expiredAbort: false, headers: nextHeaders };
-      })
+      if (!fRes.ok) return { expiredAbort: true, res: fRes };
+      const fresh = sbReadSession();
+      const nextHeaders = Object.assign({}, headersObj);
+      if (fresh && fresh.access_token) {
+        nextHeaders["Authorization"] = "Bearer " + fresh.access_token;
+      }
+      return { expiredAbort: false, headers: nextHeaders };
+    })
     : Promise.resolve({ expiredAbort: false, headers: headersObj });
 
   return preflight.then(function (prep) {
@@ -412,6 +416,15 @@ function sbCachedPublicGet(cacheKey, ttlMs, fetcher) {
   return sbPublicInFlight[cacheKey];
 }
 
+function sbInvalidatePublicCache(prefix) {
+  const keys = Object.keys(sbPublicGetCache);
+  for (let i = 0; i < keys.length; i++) {
+    if (!prefix || keys[i].indexOf(prefix) === 0) {
+      delete sbPublicGetCache[keys[i]];
+    }
+  }
+}
+
 function sbFetchReviews(placeId) {
   return sbCachedPublicGet("rev:" + placeId, 30000, function () {
     return sbRequest("/rest/v1/caresphere_reviews?place_id=eq." + encodeURIComponent(placeId) + "&status=eq.published&order=created_at.desc", {
@@ -428,6 +441,9 @@ function sbSubmitReview(reviewRow) {
     method: "POST",
     headers: headers,
     body: JSON.stringify(reviewRow)
+  }).then(function (res) {
+    if (res && res.ok) sbInvalidatePublicCache("rev:");
+    return res;
   });
 }
 
@@ -511,6 +527,9 @@ function sbAdminUpsertEnrichment(row) {
     method: "POST",
     headers: headers,
     body: JSON.stringify(row)
+  }).then(function (res) {
+    if (res && res.ok) sbInvalidatePublicCache("enr:");
+    return res;
   });
 }
 
@@ -521,6 +540,9 @@ function sbAdminPatchRow(tableName, id, patchObj) {
     method: "PATCH",
     headers: headers,
     body: JSON.stringify(patchObj)
+  }).then(function (res) {
+    if (res && res.ok && tableName === "caresphere_reviews") sbInvalidatePublicCache("rev:");
+    return res;
   });
 }
 
@@ -573,6 +595,9 @@ function sbUpdateReview(reviewId, fields) {
     method: "PATCH",
     headers: headers,
     body: JSON.stringify(fields)
+  }).then(function (res) {
+    if (res && res.ok) sbInvalidatePublicCache("rev:");
+    return res;
   });
 }
 
@@ -580,6 +605,9 @@ function sbDeleteReview(reviewId) {
   return sbRequest("/rest/v1/caresphere_reviews?id=eq." + encodeURIComponent(reviewId), {
     method: "DELETE",
     headers: sbHeaders(true)
+  }).then(function (res) {
+    if (res && res.ok) sbInvalidatePublicCache("rev:");
+    return res;
   });
 }
 
