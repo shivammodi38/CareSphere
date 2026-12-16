@@ -504,6 +504,9 @@ function updateFloatingCompareBar() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+  if (typeof sbHandleAuthHashRedirect === "function") {
+    sbHandleAuthHashRedirect();
+  }
   applyUserPreferences();
   initMobileMenu();
   initCitySelector();

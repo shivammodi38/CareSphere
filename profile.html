@@ -191,6 +191,16 @@
                 <span class="form-label">Email Address</span>
                 <input id="prof-email" type="email" value="" readonly class="input-field" style="opacity:0.85;">
               </label>
+              <label class="form-group">
+                <span class="form-label">Phone Number</span>
+                <input id="prof-phone" type="tel" value="" placeholder="10-digit mobile number" class="input-field">
+              </label>
+              <div class="form-group">
+                <span class="form-label">Account Status</span>
+                <div style="padding-top:8px;">
+                  <span id="prof-status-badge" class="badge badge-success">active</span>
+                </div>
+              </div>
             </div>
 
             <div class="flex-col" style="gap:8px;">
@@ -480,6 +490,14 @@
               loadedCity,
               pr.avatar_url || googleAvatarFallback
             );
+            const phoneEl = document.getElementById("prof-phone");
+            if (phoneEl && pr.phone) phoneEl.value = pr.phone;
+            const stEl = document.getElementById("prof-status-badge");
+            if (stEl) {
+              const st = pr.status || "active";
+              stEl.textContent = st;
+              stEl.className = "badge " + (st === "suspended" ? "badge-error" : "badge-success");
+            }
           }
         });
 
@@ -605,8 +623,10 @@
             errMsg.classList.remove("hidden");
             return;
           }
+          const phoneEl = document.getElementById("prof-phone");
           const payload = {
             full_name: name,
+            phone: phoneEl ? phoneEl.value.trim() : "",
             avatar_url: selectedAvatarUrl || ""
           };
           if (selectedPrefCityObj && selectedPrefCityObj.name) {
