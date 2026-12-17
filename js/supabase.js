@@ -272,7 +272,7 @@ function sbSignInWithGoogle(redirectPath) {
   const targetPath = redirectPath || "index.html";
   const redirectUrl = targetPath.indexOf("http") === 0
     ? targetPath
-    : (window.location.origin + "/" + targetPath.replace(/^\//, ""));
+    : new URL(targetPath.replace(/^\//, ""), window.location.href).href;
   window.location.href = SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirectUrl);
   return { ok: true };
 }
@@ -298,7 +298,7 @@ function sbSignOut() {
 }
 
 function sbRecoverPassword(email) {
-  const redirectUrl = window.location.origin + "/login.html";
+  const redirectUrl = new URL("login.html", window.location.href).href;
   return sbRequest("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectUrl), {
     method: "POST",
     headers: sbHeaders(false),
