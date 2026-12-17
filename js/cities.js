@@ -5216,6 +5216,17 @@ const CITY_ALIASES = {
   "uttaranchal": "uttarakhand"
 };
 
+function hasUserSelectedCity() {
+  try {
+    const raw = localStorage.getItem("caresphere_selected_city");
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return !!(parsed && parsed.name && parsed.state && typeof parsed.lat === "number" && typeof parsed.lng === "number");
+  } catch (e) {
+    return false;
+  }
+}
+
 function getSavedCityObject() {
   try {
     const raw = localStorage.getItem("caresphere_selected_city");

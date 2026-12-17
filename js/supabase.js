@@ -265,6 +265,18 @@ function sbSignIn(email, password) {
   });
 }
 
+function sbSignInWithGoogle(redirectPath) {
+  if (!hasSupabaseConfig()) {
+    return { ok: false, error: "Supabase is not configured yet in js/config.js." };
+  }
+  const targetPath = redirectPath || "index.html";
+  const redirectUrl = targetPath.indexOf("http") === 0
+    ? targetPath
+    : (window.location.origin + "/" + targetPath.replace(/^\//, ""));
+  window.location.href = SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirectUrl);
+  return { ok: true };
+}
+
 function sbSignOut() {
   const session = sbReadSession();
   try {
@@ -286,10 +298,11 @@ function sbSignOut() {
 }
 
 function sbRecoverPassword(email) {
-  return sbRequest("/auth/v1/recover", {
+  const redirectUrl = window.location.origin + "/login.html";
+  return sbRequest("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectUrl), {
     method: "POST",
     headers: sbHeaders(false),
-    body: JSON.stringify({ email: email })
+    body: JSON.stringify({ email: email, redirect_to: redirectUrl })
   });
 }
 
@@ -485,6 +498,16 @@ function sbCreateAppointment(row) {
     method: "POST",
     headers: headers,
     body: JSON.stringify(row)
+  });
+}
+
+function sbCancelAppointment(appointmentId) {
+  const headers = sbHeaders(true);
+  headers["Prefer"] = "return=representation";
+  return sbRequest("/rest/v1/appointment_requests?id=eq." + encodeURIComponent(appointmentId), {
+    method: "PATCH",
+    headers: headers,
+    body: JSON.stringify({ status: "Cancelled" })
   });
 }
 

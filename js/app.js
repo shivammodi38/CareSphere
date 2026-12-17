@@ -179,16 +179,19 @@ function applyPreferredCityIfActive(profile) {
 }
 
 function initCitySelector() {
-  const currentCity = typeof getSavedCityObject === "function"
+  const hasSaved = typeof hasUserSelectedCity === "function" ? hasUserSelectedCity() : false;
+  const currentCity = hasSaved && typeof getSavedCityObject === "function"
     ? getSavedCityObject()
-    : { name: "Pune", state: "Maharashtra", code: "MH" };
+    : null;
+  const navLabel = currentCity ? renderLocationTriggerText(currentCity) : "Select Your Location";
+  const mobLabel = currentCity ? (currentCity.name + ", " + currentCity.state) : "Select Your Location";
 
   const navWrap = document.querySelector(".location-wrap");
   if (navWrap) {
     navWrap.innerHTML =
       '<button type="button" id="nav-location-btn" class="location-trigger-btn" aria-label="Select Your Location">' +
         '<span class="material-symbols-outlined" style="position:static;font-size:18px;color:var(--primary);" aria-hidden="true">location_on</span>' +
-        '<span class="loc-label">' + renderLocationTriggerText(currentCity) + '</span>' +
+        '<span class="loc-label">' + navLabel + '</span>' +
         '<span class="material-symbols-outlined" style="position:static;font-size:16px;color:var(--text-muted);" aria-hidden="true">expand_more</span>' +
       '</button>';
     document.getElementById("nav-location-btn").addEventListener("click", function () {
@@ -209,7 +212,7 @@ function initCitySelector() {
     mobBtn.innerHTML =
       '<span class="flex-row" style="gap:6px;">' +
         '<span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">location_on</span>' +
-        '<span class="loc-label">' + currentCity.name + ', ' + currentCity.state + '</span>' +
+        '<span class="loc-label">' + mobLabel + '</span>' +
       '</span>' +
       '<span class="material-symbols-outlined" style="font-size:16px;color:var(--text-muted);" aria-hidden="true">expand_more</span>';
     mobLoc.parentNode.replaceChild(mobBtn, mobLoc);
@@ -218,6 +221,32 @@ function initCitySelector() {
         openLocationModal(handleCitySelected);
       }
     });
+  }
+
+  if (!hasSaved && navigator.permissions && navigator.geolocation) {
+    navigator.permissions.query({ name: "geolocation" }).then(function (perm) {
+      if (perm && perm.state === "granted") {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          if (typeof reverseGeocodeCityWithGoogle === "function" && typeof hasGoogleApiKey === "function" && hasGoogleApiKey()) {
+            reverseGeocodeCityWithGoogle(lat, lng, function (revCity) {
+              const detected = revCity || (typeof findNearestSupportedCity === "function" ? findNearestSupportedCity(lat, lng) : null);
+              if (detected && typeof saveCityObject === "function") {
+                saveCityObject(detected);
+                handleCitySelected(detected);
+              }
+            });
+          } else if (typeof findNearestSupportedCity === "function") {
+            const detected = findNearestSupportedCity(lat, lng);
+            if (detected && typeof saveCityObject === "function") {
+              saveCityObject(detected);
+              handleCitySelected(detected);
+            }
+          }
+        });
+      }
+    }).catch(function () { return; });
   }
 }
 
@@ -281,10 +310,6 @@ function getAuthenticatedDisplayUser() {
       return { name: metaName, email: (cachedPr && cachedPr.email) || sbUser.email || "", avatarUrl: avatarUrl, role: role, status: status };
     }
   }
-  if (typeof getDemoSession === "function") {
-    const demo = getDemoSession();
-    if (demo && demo.name) return demo;
-  }
   return null;
 }
 
@@ -333,7 +358,8 @@ function initProfileDropdown() {
   if (!authArea) return;
   const activeUser = getAuthenticatedDisplayUser();
   const isLoggedIn = !!(activeUser && activeUser.name);
-  const isAdmin = !!(isLoggedIn && activeUser.role === "admin");
+  const isSuspended = !!(isLoggedIn && activeUser.status === "suspended");
+  const isAdmin = !!(isLoggedIn && !isSuspended && activeUser.role === "admin");
   const viewMode = isAdmin ? getAdminViewMode() : "user";
   const initials = isLoggedIn ? escapeHtmlSafe(getUserInitials(activeUser.name)) : "";
   const safeName = isLoggedIn ? escapeHtmlSafe(activeUser.name) : "";
@@ -350,9 +376,11 @@ function initProfileDropdown() {
 
   let menuHtml = "";
   if (isLoggedIn) {
-    const adminBadgeHtml = isAdmin
-      ? '<span class="badge badge-success" style="font-size:11px;padding:2px 8px;margin-top:4px;display:inline-flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:13px;" aria-hidden="true">shield</span><span>' + (viewMode === "user" ? "Admin (User View)" : "Administrator") + '</span></span>'
-      : '';
+    const adminBadgeHtml = isSuspended
+      ? '<span class="badge badge-error" style="font-size:11px;padding:2px 8px;margin-top:4px;display:inline-flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:13px;" aria-hidden="true">block</span><span>Suspended</span></span>'
+      : (isAdmin
+        ? '<span class="badge badge-success" style="font-size:11px;padding:2px 8px;margin-top:4px;display:inline-flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:13px;" aria-hidden="true">shield</span><span>' + (viewMode === "user" ? "Admin (User View)" : "Administrator") + '</span></span>'
+        : '');
     const adminMenuHtml = isAdmin
       ? '<a href="admin-dashboard.html" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;color:var(--primary);" aria-hidden="true">admin_panel_settings</span><span>Admin Dashboard</span></a>' +
         '<button type="button" id="menu-toggle-user-mode" role="menuitem" class="profile-dropdown-item"><span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">swap_horiz</span><span>' + (viewMode === "user" ? "Switch to Admin Mode" : "Switch to User Mode") + '</span></button>' +
@@ -503,6 +531,48 @@ function updateFloatingCompareBar() {
   if (bar) bar.remove();
 }
 
+function toggleProviderBookmark(providerObj, callback) {
+  const pid = (providerObj && (providerObj.placeId || providerObj.id)) || "";
+  if (!pid) return;
+  if (typeof requireAuthenticatedUser === "function" && !requireAuthenticatedUser("saved providers")) {
+    return;
+  }
+  if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig()) {
+    const sbUser = typeof sbGetCurrentUser === "function" ? sbGetCurrentUser() : null;
+    if (!sbUser) {
+      if (typeof showLoginRequiredModal === "function") {
+        showLoginRequiredModal("saved providers");
+      }
+      return;
+    }
+    const list = typeof getSavedProviders === "function" ? getSavedProviders() : [];
+    const isSaved = list.indexOf(pid) !== -1;
+    const req = isSaved && typeof sbRemoveSavedProvider === "function"
+      ? sbRemoveSavedProvider(sbUser.id, pid)
+      : (typeof sbSaveProvider === "function"
+        ? sbSaveProvider({
+            user_id: sbUser.id,
+            place_id: pid,
+            provider_name: (providerObj && providerObj.name) || "Healthcare Provider",
+            provider_category: (providerObj && providerObj.category) || "doctors",
+            city: (providerObj && providerObj.city) || (typeof getActiveCityName === "function" ? getActiveCityName() : ""),
+            locality: (providerObj && providerObj.locality) || ""
+          })
+        : Promise.resolve({ ok: false }));
+    req.then(function (res) {
+      if (res && res.ok && typeof toggleSavedProvider === "function") {
+        toggleSavedProvider(pid);
+      }
+      if (typeof callback === "function") callback(res && res.ok);
+    });
+    return;
+  }
+  if (typeof toggleSavedProvider === "function") {
+    toggleSavedProvider(pid);
+    if (typeof callback === "function") callback(true);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   if (typeof sbHandleAuthHashRedirect === "function") {
     sbHandleAuthHashRedirect();
@@ -514,6 +584,28 @@ document.addEventListener("DOMContentLoaded", function () {
   initProfileDropdown();
   initSavedLanguageOnLoad();
   updateFloatingCompareBar();
+  document.addEventListener("click", function (e) {
+    const anchor = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!anchor) return;
+    const href = anchor.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#") return;
+    const onEmergencyPage = window.location.pathname.indexOf("emergency.html") !== -1;
+    if (!onEmergencyPage && (href.indexOf("google.com/maps/dir") !== -1 || href.indexOf("maps.google.com") !== -1)) {
+      if (typeof requireAuthenticatedUser === "function" && !requireAuthenticatedUser("directions to this provider")) {
+        e.preventDefault();
+        return;
+      }
+    }
+    const cleanHref = href.split("?")[0].split("#")[0].replace(/^\.\//, "");
+    let gatedLabel = "";
+    if (cleanHref === "finder.html") gatedLabel = "Find Care";
+    else if (cleanHref === "doctor.html" || cleanHref === "hospital.html" || cleanHref === "diagnostic.html") gatedLabel = "complete provider details";
+    else if (cleanHref === "profile.html") gatedLabel = "My Profile";
+    else if (cleanHref === "admin-dashboard.html") gatedLabel = "administrator features";
+    if (gatedLabel && typeof requireAuthenticatedUser === "function" && !requireAuthenticatedUser(gatedLabel, { redirectUrl: href })) {
+      e.preventDefault();
+    }
+  });
   if (typeof IntersectionObserver !== "undefined" && window.location.pathname.indexOf("emergency.html") === -1) {
     const sections = document.querySelectorAll("main > section:not(:first-child)");
     if (sections.length > 0) {

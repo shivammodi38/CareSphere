@@ -112,6 +112,11 @@
           </div>
 
           <button type="submit" class="btn btn-primary btn-rect btn-full">Sign in</button>
+
+          <button type="button" id="login-google-btn" class="btn btn-outline btn-rect btn-full" style="gap:8px;justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            <span>Continue with Google</span>
+          </button>
         </form>
 
         <div id="dashboard-cta" class="hidden mt-md">
@@ -124,6 +129,10 @@
             <div class="form-group">
               <label for="new-pw-input" class="form-label">New Password</label>
               <input id="new-pw-input" type="password" placeholder="At least 8 characters" class="input-field">
+            </div>
+            <div class="form-group">
+              <label for="confirm-new-pw-input" class="form-label">Confirm New Password</label>
+              <input id="confirm-new-pw-input" type="password" placeholder="Re-enter new password" class="input-field">
             </div>
             <button type="submit" class="btn btn-primary btn-sm btn-full">Update Password</button>
           </form>
@@ -143,17 +152,17 @@
 
       <footer class="flex-between mt-lg" style="width:100%;max-width:400px;margin-left:auto;margin-right:auto;">
         <span class="label-sm" style="color:var(--text-muted);">CareSphere Access</span>
-        <a href="admin-login.html" class="label-sm" style="color:var(--primary);">Admin Portal</a>
+        <a href="index.html" class="label-sm" style="color:var(--primary);">Public Site</a>
       </footer>
     </main>
   </div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=20261216"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
-  <script src="js/supabase.js"></script>
+  <script src="js/supabase.js?v=20261216"></script>
   <script src="js/i18n.js"></script>
-  <script src="js/modals.js"></script>
+  <script src="js/modals.js?v=20261216"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const pwInput = document.getElementById("login-pw");
@@ -186,35 +195,69 @@
       }
 
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      if (hashParams.get("access_token") && hashParams.get("type") === "recovery") {
+      const queryParams = new URLSearchParams(window.location.search);
+      const hashErr = hashParams.get("error_description") || queryParams.get("error_description");
+      if (hashErr) {
+        showError(hashErr.replace(/\+/g, " "));
+      } else if (hashParams.get("access_token") && hashParams.get("type") === "recovery") {
         sbSaveSession({
           access_token: hashParams.get("access_token"),
           refresh_token: hashParams.get("refresh_token") || "",
+          expires_in: hashParams.get("expires_in") ? Number(hashParams.get("expires_in")) : 3600,
           token_type: "bearer"
         });
         form.classList.add("hidden");
         resetBox.classList.remove("hidden");
+      } else if (hashParams.get("access_token") && typeof sbHandleAuthHashRedirect === "function") {
+        sbHandleAuthHashRedirect();
+        setTimeout(function () {
+          const u = typeof sbGetCurrentUser === "function" ? sbGetCurrentUser() : null;
+          if (u && u.id) {
+            sbGetProfile(u.id).then(function (pRes) {
+              const isSuspended = pRes.ok && pRes.profile && pRes.profile.status === "suspended";
+              if (isSuspended) {
+                showError("Your account has been suspended. Protected actions are blocked. Please contact CareSphere support.");
+                return;
+              }
+              const isAdmin = pRes.ok && pRes.profile && pRes.profile.role === "admin";
+              window.location.href = isAdmin ? "admin-dashboard.html" : getSafeRedirect();
+            });
+          }
+        }, 600);
       }
 
       if (resetForm) {
         resetForm.addEventListener("submit", function (e) {
           e.preventDefault();
           const newPw = document.getElementById("new-pw-input").value;
+          const confirmPw = document.getElementById("confirm-new-pw-input").value;
           if (!newPw || newPw.length < 8) {
             showError("Password must be at least 8 characters.");
             return;
           }
+          if (newPw !== confirmPw) {
+            showError("Passwords do not match.");
+            return;
+          }
+          const resetBtn = resetForm.querySelector('button[type="submit"]');
+          if (resetBtn) {
+            resetBtn.disabled = true;
+            resetBtn.textContent = "Updating...";
+          }
           sbUpdatePassword(newPw).then(function (res) {
+            if (resetBtn) {
+              resetBtn.disabled = false;
+              resetBtn.textContent = "Update Password";
+            }
             if (!res.ok) {
               showError(res.error || "Could not update password.");
               return;
             }
             alertBox.className = "alert-banner alert-success";
-            alertBox.textContent = "Password updated! Redirecting to login...";
+            alertBox.textContent = "Password updated! You can now sign in with your email and new password.";
             resetBox.classList.add("hidden");
-            setTimeout(function () {
-              window.location.href = "login.html";
-            }, 1200);
+            form.classList.remove("hidden");
+            try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (err) { }
           });
         });
       }
@@ -278,12 +321,18 @@
 
           const user = res.data.user;
           sbGetProfile(user.id).then(function (pRes) {
+            const isSuspended = pRes.ok && pRes.profile && pRes.profile.status === "suspended";
+            if (isSuspended) {
+              showError("Your account has been suspended. Protected actions are blocked. Please contact CareSphere support.");
+              return;
+            }
+            const isAdmin = pRes.ok && pRes.profile && pRes.profile.role === "admin";
             const fullName = (pRes.ok && pRes.profile && pRes.profile.full_name)
               ? pRes.profile.full_name
               : ((user.user_metadata && user.user_metadata.full_name) || email.split("@")[0]);
             showSuccess("Welcome back, " + fullName + "! Redirecting...", fullName, email, user.id);
             setTimeout(function () {
-              window.location.href = getSafeRedirect();
+              window.location.href = isAdmin ? "admin-dashboard.html" : getSafeRedirect();
             }, 800);
           });
         });
@@ -292,6 +341,19 @@
       document.getElementById("open-forgot").addEventListener("click", function () {
         openForgotModal();
       });
+
+      const googleLoginBtn = document.getElementById("login-google-btn");
+      if (googleLoginBtn) {
+        googleLoginBtn.addEventListener("click", function () {
+          if (!hasSupabaseConfig()) {
+            showError("Supabase is not configured yet in js/config.js.");
+            return;
+          }
+          if (typeof sbSignInWithGoogle === "function") {
+            sbSignInWithGoogle("login.html");
+          }
+        });
+      }
     });
   </script>
 </body>

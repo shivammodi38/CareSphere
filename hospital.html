@@ -238,16 +238,21 @@
     </footer>
   </div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=20261216"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
   <script src="js/places.js"></script>
-  <script src="js/modals.js"></script>
+  <script src="js/modals.js?v=20261216"></script>
   <script src="js/i18n.js"></script>
-  <script src="js/supabase.js"></script>
+  <script src="js/supabase.js?v=20261216"></script>
   <script src="js/app.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
+      if (typeof requireAuthenticatedUser === "function" && !requireAuthenticatedUser("complete provider details", { blocking: true, backUrl: "search.html?type=hospitals" })) {
+        const mainEl = document.querySelector("main");
+        if (mainEl) mainEl.classList.add("hidden");
+        return;
+      }
       const params = new URLSearchParams(window.location.search);
       const idParam = params.get("id");
       const srcParam = params.get("src");

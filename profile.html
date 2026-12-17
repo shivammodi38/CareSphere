@@ -226,6 +226,24 @@
 
         <section id="sec-settings" class="dash-sec hidden flex-col" style="gap:16px;max-width:640px;">
           <h1 class="headline-md">Account Settings</h1>
+          <div class="card flex-col" style="gap:12px;">
+            <h2 class="title-md">Password &amp; Security</h2>
+            <p class="body-sm" style="color:var(--text-muted);">Set or update a password for your CareSphere account (works for both email and Google-authenticated accounts).</p>
+            <form id="prof-set-pw-form" class="form-stack" novalidate>
+              <div class="grid-2">
+                <label class="form-group">
+                  <span class="form-label">New Password</span>
+                  <input id="prof-new-pw" type="password" placeholder="At least 8 characters" class="input-field">
+                </label>
+                <label class="form-group">
+                  <span class="form-label">Confirm Password</span>
+                  <input id="prof-confirm-pw" type="password" placeholder="Re-enter password" class="input-field">
+                </label>
+              </div>
+              <button type="submit" id="prof-pw-btn" class="btn btn-primary btn-sm" style="align-self:flex-start;">Update Password</button>
+              <div id="prof-pw-msg" class="alert-banner hidden" style="margin-bottom:0;"></div>
+            </form>
+          </div>
           <div class="card flex-col">
             <h2 class="title-md">Notifications &amp; Privacy</h2>
             <label class="flex-between body-md">
@@ -250,15 +268,20 @@
     </div>
   </div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=20261216"></script>
   <script src="js/cities.js"></script>
   <script src="js/data.js"></script>
   <script src="js/places.js"></script>
-  <script src="js/supabase.js"></script>
-  <script src="js/modals.js"></script>
+  <script src="js/supabase.js?v=20261216"></script>
+  <script src="js/modals.js?v=20261216"></script>
   <script src="js/i18n.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
+      if (typeof requireAuthenticatedUser === "function" && !requireAuthenticatedUser("My Profile", { blocking: true, backUrl: "index.html" })) {
+        const mainEl = document.querySelector("main");
+        if (mainEl) mainEl.classList.add("hidden");
+        return;
+      }
       const navBtns = document.querySelectorAll(".dash-nav-btn");
       const secs = document.querySelectorAll(".dash-sec");
       const mobSel = document.getElementById("mobile-sec-select");
@@ -322,12 +345,30 @@
               const a = appts[i];
               const card = document.createElement("article");
               card.className = "card flex-between";
+              const canCancel = a.status === "Requested" || a.status === "Confirmed";
+              const cancelHtml = canCancel
+                ? '<button type="button" data-cancel-appt="' + escapeHtmlText(a.id) + '" class="btn btn-outline btn-sm sb-cancel-appt-btn" style="color:var(--error);">Cancel Request</button>'
+                : '';
               card.innerHTML =
                 '<div>' +
                   '<div class="flex-row"><h3 class="title-md">' + escapeHtmlText(a.provider_name) + '</h3><span class="badge badge-success">' + escapeHtmlText(a.status) + '</span></div>' +
                   '<p class="body-sm mt-sm">' + escapeHtmlText(a.preferred_date + " · " + a.preferred_slot) + '</p>' +
-                '</div>';
+                '</div>' +
+                cancelHtml;
               apptList.appendChild(card);
+            }
+            const cancelBtns = apptList.querySelectorAll(".sb-cancel-appt-btn");
+            for (let i = 0; i < cancelBtns.length; i++) {
+              cancelBtns[i].addEventListener("click", function () {
+                const aid = this.getAttribute("data-cancel-appt");
+                if (typeof sbCancelAppointment === "function") {
+                  this.disabled = true;
+                  this.textContent = "Cancelling...";
+                  sbCancelAppointment(aid).then(function () {
+                    renderSupabaseUserDash(sbUser);
+                  });
+                }
+              });
             }
           }
 
@@ -797,6 +838,52 @@
           if (city) document.getElementById("user-top-city").textContent = city;
           document.getElementById("welcome-heading").textContent = "Welcome back, " + name.split(" ")[0];
           document.getElementById("profile-saved-msg").classList.remove("hidden");
+        });
+      }
+
+      const profPwForm = document.getElementById("prof-set-pw-form");
+      if (profPwForm) {
+        profPwForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const pw1 = document.getElementById("prof-new-pw").value;
+          const pw2 = document.getElementById("prof-confirm-pw").value;
+          const msgEl = document.getElementById("prof-pw-msg");
+          const btnEl = document.getElementById("prof-pw-btn");
+          msgEl.classList.add("hidden");
+          if (!pw1 || pw1.length < 8) {
+            msgEl.className = "alert-banner alert-error";
+            msgEl.textContent = "Password must be at least 8 characters.";
+            msgEl.classList.remove("hidden");
+            return;
+          }
+          if (pw1 !== pw2) {
+            msgEl.className = "alert-banner alert-error";
+            msgEl.textContent = "Passwords do not match.";
+            msgEl.classList.remove("hidden");
+            return;
+          }
+          if (typeof hasSupabaseConfig !== "function" || !hasSupabaseConfig() || typeof sbUpdatePassword !== "function") {
+            msgEl.className = "alert-banner alert-error";
+            msgEl.textContent = "Please sign in with an active Supabase session first.";
+            msgEl.classList.remove("hidden");
+            return;
+          }
+          btnEl.disabled = true;
+          btnEl.textContent = "Updating...";
+          sbUpdatePassword(pw1).then(function (res) {
+            btnEl.disabled = false;
+            btnEl.textContent = "Update Password";
+            if (!res || !res.ok) {
+              msgEl.className = "alert-banner alert-error";
+              msgEl.textContent = (res && res.error) ? res.error : "Could not update password.";
+              msgEl.classList.remove("hidden");
+              return;
+            }
+            profPwForm.reset();
+            msgEl.className = "alert-banner alert-success";
+            msgEl.textContent = "Password updated! You can now sign in with your email and password.";
+            msgEl.classList.remove("hidden");
+          });
         });
       }
 

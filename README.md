@@ -20,7 +20,7 @@ CareSphere helps people discover, explore and compare healthcare providers based
 - `medicine.html` — Medicine Lens (DailyMed search & local Tesseract.js OCR)
 - `doctor.html`, `hospital.html`, `diagnostic.html` — Provider Details & CareSphere Reviews
 - `login.html`, `signup.html`, `profile.html` — Authentication & User Dashboard
-- `admin-login.html`, `admin-dashboard.html` — Role-Protected Administration
+- `login.html`, `admin-dashboard.html` — Unified Role-Based Login & Administration
 
 ## Setup Instructions
 

@@ -45,7 +45,142 @@ function attachEscapeClose(overlay) {
   document.addEventListener("keydown", onKeyDown);
 }
 
+function isAuthenticatedUser() {
+  return typeof hasSupabaseConfig === "function" &&
+    hasSupabaseConfig() &&
+    typeof sbGetCurrentUser === "function" &&
+    !!sbGetCurrentUser();
+}
+
+function isSuspendedAccount() {
+  if (typeof sbGetCachedProfile !== "function") return false;
+  const pr = sbGetCachedProfile();
+  return !!(pr && pr.status === "suspended");
+}
+
+function getSafeLoginRedirect(targetUrl) {
+  const raw = String(targetUrl || "").trim();
+  const fallback = (window.location.pathname.split("/").pop() || "index.html") + window.location.search;
+  const candidate = raw || fallback;
+  if (!candidate || candidate.indexOf("://") !== -1 || candidate.indexOf("//") === 0 || /^javascript:/i.test(candidate) || /^data:/i.test(candidate)) {
+    return "index.html";
+  }
+  const clean = candidate.replace(/^\/+/, "");
+  if (!/^[a-zA-Z0-9_-]+\.html([?#].*)?$/.test(clean) || clean.indexOf("login.html") === 0 || clean.indexOf("signup.html") === 0) {
+    return "index.html";
+  }
+  return clean;
+}
+
+function showLoginRequiredModal(featureName, options) {
+  const opts = options || {};
+  const label = featureName || "this feature";
+  const redirectTarget = getSafeLoginRedirect(opts.redirectUrl);
+  const loginHref = "login.html?redirect=" + encodeURIComponent(redirectTarget);
+  const backUrl = opts.backUrl ? getSafeLoginRedirect(opts.backUrl) : "index.html";
+  const isBlocking = !!opts.blocking;
+
+  const existing = document.getElementById("login-required-modal");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "login-required-modal";
+  overlay.className = "modal-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "login-required-title");
+
+  overlay.innerHTML =
+    '<div class="modal-box" style="max-width:440px;">' +
+      '<div class="modal-header">' +
+        '<div class="flex-row" style="gap:10px;">' +
+          '<span class="icon-circle" style="width:38px;height:38px;background:var(--soft-mint);color:var(--primary);"><span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">lock</span></span>' +
+          '<div>' +
+            '<h2 id="login-required-title" class="headline-sm">Login Required</h2>' +
+            '<p class="body-sm">Sign in to your CareSphere account to continue.</p>' +
+          '</div>' +
+        '</div>' +
+        (isBlocking ? '' : '<button type="button" id="close-login-req-modal" class="close-circle" aria-label="Close login required modal"><span class="material-symbols-outlined">close</span></button>') +
+      '</div>' +
+      '<div class="modal-body" style="gap:14px;">' +
+        '<p class="body-md">You are browsing as a guest. Please log in or create a free account to access <strong>' + escapeHtmlText(label) + '</strong>.</p>' +
+        '<div class="alert-banner alert-info" style="margin-bottom:0;">Emergency care guidance and emergency hospital directions remain available without signing in.</div>' +
+      '</div>' +
+      '<div class="modal-footer" style="padding:14px 20px 18px;border-top:1px solid var(--border-light);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">' +
+        (isBlocking
+          ? '<a href="' + escapeHtmlText(backUrl) + '" class="btn btn-outline">Back</a>'
+          : '<button type="button" id="cancel-login-req-modal" class="btn btn-outline">Continue Browsing</button>') +
+        '<a href="signup.html" class="btn btn-soft">Create Account</a>' +
+        '<a href="' + escapeHtmlText(loginHref) + '" class="btn btn-primary">Log in</a>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  if (!isBlocking) {
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) overlay.remove();
+    });
+    const closeBtn = document.getElementById("close-login-req-modal");
+    const cancelBtn = document.getElementById("cancel-login-req-modal");
+    if (closeBtn) closeBtn.addEventListener("click", function () { overlay.remove(); });
+    if (cancelBtn) cancelBtn.addEventListener("click", function () { overlay.remove(); });
+    attachEscapeClose(overlay);
+  }
+}
+
+function showAccountSuspendedModal(actionName) {
+  const existing = document.getElementById("account-suspended-modal");
+  if (existing) existing.remove();
+
+  const overlay = createModalShell("account-suspended-modal", "suspended-modal-title");
+  overlay.innerHTML =
+    '<div class="modal-box" style="max-width:440px;">' +
+      '<div class="modal-header">' +
+        '<div class="flex-row" style="gap:10px;">' +
+          '<span class="icon-circle" style="width:38px;height:38px;background:rgba(198,40,40,0.12);color:var(--error);"><span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">block</span></span>' +
+          '<div>' +
+            '<h2 id="suspended-modal-title" class="headline-sm">Account Restricted</h2>' +
+            '<p class="body-sm">Your CareSphere account is currently suspended.</p>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" id="close-suspended-modal" class="close-circle" aria-label="Close restriction modal"><span class="material-symbols-outlined">close</span></button>' +
+      '</div>' +
+      '<div class="modal-body" style="gap:12px;">' +
+        '<p class="body-md">Protected actions including <strong>' + escapeHtmlText(actionName || "this feature") + '</strong> are disabled while your account is suspended. Please contact CareSphere support if you believe this is an error.</p>' +
+      '</div>' +
+      '<div class="modal-footer" style="padding:14px 20px 18px;border-top:1px solid var(--border-light);display:flex;gap:10px;justify-content:flex-end;">' +
+        '<button type="button" id="suspended-signout-btn" class="btn btn-outline">Log out</button>' +
+        '<button type="button" id="suspended-ok-btn" class="btn btn-primary">Understood</button>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  attachEscapeClose(overlay);
+  document.getElementById("close-suspended-modal").addEventListener("click", function () { overlay.remove(); });
+  document.getElementById("suspended-ok-btn").addEventListener("click", function () { overlay.remove(); });
+  document.getElementById("suspended-signout-btn").addEventListener("click", function () {
+    if (typeof sbSignOut === "function") {
+      sbSignOut().then(function () { window.location.href = "index.html"; });
+    } else {
+      window.location.href = "index.html";
+    }
+  });
+}
+
+function requireAuthenticatedUser(featureName, options) {
+  if (!isAuthenticatedUser()) {
+    showLoginRequiredModal(featureName, options);
+    return false;
+  }
+  if (isSuspendedAccount()) {
+    showAccountSuspendedModal(featureName);
+    return false;
+  }
+  return true;
+}
+
 function openReviewModal(providerName, providerSub, optionsOrCb) {
+  if (!requireAuthenticatedUser("review submissions")) return;
   const name = providerName || "Healthcare Provider";
   const sub = providerSub || "Healthcare Provider";
   const opts = (typeof optionsOrCb === "object" && optionsOrCb !== null) ? optionsOrCb : {};
@@ -242,6 +377,7 @@ function openReviewModal(providerName, providerSub, optionsOrCb) {
 }
 
 function openEditReviewModal(reviewObj, onUpdated) {
+  if (!requireAuthenticatedUser("editing your review")) return;
   if (!reviewObj || !reviewObj.id) return;
   const overlay = createModalShell("reusable-edit-review-modal", "edit-review-modal-title");
   let rating = Number(reviewObj.overall_rating || 5);
@@ -307,10 +443,17 @@ function openEditReviewModal(reviewObj, onUpdated) {
   });
 }
 
-function openAppointmentModal(providerName, providerSub, feeLabel) {
-  const name = providerName || "Dr. Ananya Deshmukh";
-  const sub = providerSub || "General Physician · Kothrud, Pune";
-  const fee = feeLabel || "₹600";
+function openAppointmentModal(providerName, providerSub, feeLabel, opts) {
+  if (!requireAuthenticatedUser("appointment requests")) return;
+  const name = providerName || "CareSphere Provider";
+  const sub = providerSub || "Healthcare Consultation";
+  const fee = feeLabel || "Information unavailable";
+  const providerPlaceId = (opts && opts.placeId) ? opts.placeId : getModalPlaceId();
+  const providerCategory = (opts && opts.category) ? opts.category : "healthcare";
+  const now = new Date();
+  const todayStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  const tmr = new Date(now.getTime() + 86400000);
+  const tmrStr = tmr.getFullYear() + "-" + String(tmr.getMonth() + 1).padStart(2, "0") + "-" + String(tmr.getDate()).padStart(2, "0");
   const overlay = createModalShell("reusable-appt-modal", "appt-modal-title");
   overlay.innerHTML =
     '<div class="modal-box">' +
@@ -328,18 +471,18 @@ function openAppointmentModal(providerName, providerSub, feeLabel) {
       '</div>' +
       '<div id="appt-step-1" class="modal-body">' +
         '<div class="card" style="padding:14px;box-shadow:none;">' +
-          '<span class="badge badge-success mb-md">Verified · Demo</span>' +
           '<h3 class="title-lg">' + name + '</h3>' +
           '<p class="body-sm">' + sub + '</p>' +
         '</div>' +
         '<div class="grid-2">' +
           '<div class="card-cream" style="padding:14px;"><span class="label-sm">Fee / Base</span><p class="title-lg tabular-nums">' + fee + '</p></div>' +
-          '<div class="card-mint" style="padding:14px;"><span class="label-sm">Demo Hours</span><p class="title-lg">10:00 AM – 7:00 PM</p></div>' +
+          '<div class="card-mint" style="padding:14px;"><span class="label-sm">Hours</span><p class="title-lg">10:00 AM – 7:00 PM</p></div>' +
         '</div>' +
-        '<p class="body-sm">This step-by-step form prepares a simulated appointment request for demonstration purposes.</p>' +
+        '<p class="body-sm">Submit an appointment request. Status remains Requested until confirmed by the provider.</p>' +
       '</div>' +
       '<div id="appt-step-2" class="modal-body hidden">' +
-        '<label class="form-group"><span class="form-label">Preferred date</span><input id="appt-date" type="date" value="2025-12-12" class="input-field"></label>' +
+        '<label class="form-group"><span class="form-label">Preferred date</span><input id="appt-date" type="date" min="' + todayStr + '" value="' + tmrStr + '" class="input-field"></label>' +
+        '<span id="appt-date-err" class="body-sm hidden" style="color:var(--error);">Please select today or a future date.</span>' +
         '<div class="form-group">' +
           '<span class="form-label">Available demonstration slots</span>' +
           '<div class="grid-2">' +
@@ -429,6 +572,15 @@ function openAppointmentModal(providerName, providerSub, feeLabel) {
   });
 
   overlay.querySelector("#appt-next-btn").addEventListener("click", function () {
+    if (step === 2) {
+      const dateInputVal = (overlay.querySelector("#appt-date").value || "").trim();
+      const dateErrEl = overlay.querySelector("#appt-date-err");
+      if (!dateInputVal || dateInputVal < todayStr) {
+        if (dateErrEl) dateErrEl.classList.remove("hidden");
+        return;
+      }
+      if (dateErrEl) dateErrEl.classList.add("hidden");
+    }
     if (step === 3) {
       const visitorName = overlay.querySelector("#appt-name").value.trim();
       const phone = overlay.querySelector("#appt-phone").value.replace(/\D/g, "");
@@ -472,9 +624,9 @@ function openAppointmentModal(providerName, providerSub, feeLabel) {
         }
         sbCreateAppointment({
           user_id: curUser.id,
-          place_id: getModalPlaceId(),
+          place_id: providerPlaceId,
           provider_name: name,
-          provider_category: "healthcare",
+          provider_category: providerCategory,
           patient_name: overlay.querySelector("#appt-name").value.trim(),
           patient_phone: overlay.querySelector("#appt-phone").value.replace(/\D/g, ""),
           preferred_date: overlay.querySelector("#appt-date").value,
@@ -509,6 +661,7 @@ function openAppointmentModal(providerName, providerSub, feeLabel) {
 }
 
 function openReportModal(providerName) {
+  if (!requireAuthenticatedUser("reporting a concern")) return;
   const name = providerName || "Healthcare Listing";
   const overlay = createModalShell("reusable-report-modal", "report-modal-title");
   overlay.innerHTML =
@@ -668,7 +821,7 @@ function openForgotModal() {
       return;
     }
     err.classList.add("hidden");
-    if (typeof hasGoogleApiKey === "function" && typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbRecoverPassword === "function") {
+    if (typeof hasSupabaseConfig === "function" && hasSupabaseConfig() && typeof sbRecoverPassword === "function") {
       submitBtn.disabled = true;
       submitBtn.textContent = "Sending...";
       sbRecoverPassword(val).then(function (res) {
