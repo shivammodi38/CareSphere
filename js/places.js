@@ -65,9 +65,6 @@ function buildDirectionsUrl(lat, lng, placeId, name) {
   } else if (name) {
     url += "&destination=" + encodeURIComponent(name);
   }
-  if (placeId && placeId.indexOf("ChIJ") === 0) {
-    url += "&destination_place_id=" + encodeURIComponent(placeId);
-  }
   return url;
 }
 
@@ -154,6 +151,8 @@ function mapGeoapifyFeatureToProvider(feature, requestedCategory, cityObj) {
     distanceKm: dist,
     price: null,
     priceLabel: "Information unavailable",
+    priceVerified: false,
+    liveStockAvailable: null,
     rating: null,
     reviewCount: 0,
     ratingLabel: "Information unavailable",
@@ -172,12 +171,6 @@ function mapGeoapifyFeatureToProvider(feature, requestedCategory, cityObj) {
     detailPage: getDetailPageForCategory(cat, pid) + "&src=geoapify",
     image: getCategoryDefaultImage(cat)
   };
-}
-
-function getPlacePhotoUrl(photoName, maxWidth) {
-  if (!photoName || !hasGoogleApiKey()) return null;
-  const w = maxWidth || 600;
-  return "https://places.googleapis.com/v1/" + photoName + "/media?maxWidthPx=" + w + "&key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY);
 }
 
 function getCategorySearchPhrase(category) {
@@ -289,72 +282,13 @@ function searchIndiaLocations(query, callback) {
     }
   }
 
-  if (hasGeoapifyApiKey()) {
-    const geoLocUrl = "https://api.geoapify.com/v1/geocode/search?text=" + encodeURIComponent(textQuery) +
-      "&filter=countrycode:in&limit=8&apiKey=" + encodeURIComponent(GEOAPIFY_API_KEY);
-    fetch(geoLocUrl)
-      .then(function (resp) {
-        if (!resp.ok) {
-          const err = new Error("Location lookup status " + resp.status);
-          err.httpStatus = resp.status;
-          throw err;
-        }
-        return resp.json();
-      })
-      .then(function (data) {
-        const feats = data.features || [];
-        const locs = [];
-        for (let i = 0; i < feats.length; i++) {
-          const p = feats[i].properties || {};
-          if (typeof p.lat !== "number" || typeof p.lon !== "number") continue;
-          const disp = p.city || p.town || p.village || p.name || p.address_line1 || cleanQuery;
-          const stateName = p.state || "";
-          locs.push({
-            name: disp,
-            state: stateName || "India",
-            code: getStateAbbreviation(stateName),
-            district: p.county || p.state_district || "",
-            popular: false,
-            hasDemoData: false,
-            isDynamicLocation: true,
-            formattedAddress: p.formatted || disp,
-            localities: [],
-            pincodes: [],
-            lat: p.lat,
-            lng: p.lon
-          });
-        }
-        const locResObj = { ok: true, locations: locs };
-        GOOGLE_LOCATION_CACHE[locKey] = locResObj;
-        try {
-          sessionStorage.setItem("caresphere_loc_" + locKey, JSON.stringify(locResObj));
-        } catch (e) {
-
-        }
-        finishLocationLookup(locResObj);
-      })
-      .catch(function (err) {
-        if (err && (err.httpStatus === 429 || err.httpStatus === 403 || err.httpStatus === 401)) {
-          setPlacesCooldown(classifyPlacesApiError(err.httpStatus, err.message), err.message, 60000);
-        }
-        finishLocationLookup({ ok: false, error: err.message, locations: [] });
-      });
+  if (!hasGeoapifyApiKey()) {
+    finishLocationLookup({ ok: false, error: "Geoapify API key is not configured in js/config.js.", locations: [] });
     return;
   }
-
-  fetch("https://places.googleapis.com/v1/places:searchText", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
-      "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.addressComponents"
-    },
-    body: JSON.stringify({
-      textQuery: textQuery,
-      regionCode: "IN",
-      maxResultCount: 8
-    })
-  })
+  const geoLocUrl = "https://api.geoapify.com/v1/geocode/search?text=" + encodeURIComponent(textQuery) +
+    "&filter=countrycode:in&limit=8&apiKey=" + encodeURIComponent(GEOAPIFY_API_KEY);
+  fetch(geoLocUrl)
     .then(function (resp) {
       if (!resp.ok) {
         const err = new Error("Location lookup status " + resp.status);
@@ -364,37 +298,26 @@ function searchIndiaLocations(query, callback) {
       return resp.json();
     })
     .then(function (data) {
-      const raw = data.places || [];
+      const feats = data.features || [];
       const locs = [];
-      for (let i = 0; i < raw.length; i++) {
-        const p = raw[i];
-        if (!p.location) continue;
-        let stateName = "";
-        let districtName = "";
-        const comps = p.addressComponents || [];
-        for (let j = 0; j < comps.length; j++) {
-          const types = comps[j].types || [];
-          if (types.indexOf("administrative_area_level_1") !== -1) {
-            stateName = comps[j].longText || "";
-          }
-          if (types.indexOf("administrative_area_level_2") !== -1 || types.indexOf("administrative_area_level_3") !== -1) {
-            if (!districtName) districtName = comps[j].longText || "";
-          }
-        }
-        const disp = (p.displayName && p.displayName.text) ? p.displayName.text : cleanQuery;
+      for (let i = 0; i < feats.length; i++) {
+        const p = feats[i].properties || {};
+        if (typeof p.lat !== "number" || typeof p.lon !== "number") continue;
+        const disp = p.city || p.town || p.village || p.name || p.address_line1 || cleanQuery;
+        const stateName = p.state || "";
         locs.push({
           name: disp,
           state: stateName || "India",
           code: getStateAbbreviation(stateName),
-          district: districtName || "",
+          district: p.county || p.state_district || "",
           popular: false,
           hasDemoData: false,
           isDynamicLocation: true,
-          formattedAddress: p.formattedAddress || disp,
+          formattedAddress: p.formatted || disp,
           localities: [],
           pincodes: [],
-          lat: p.location.latitude,
-          lng: p.location.longitude
+          lat: p.lat,
+          lng: p.lon
         });
       }
       const locResObj = { ok: true, locations: locs };
@@ -407,8 +330,8 @@ function searchIndiaLocations(query, callback) {
       finishLocationLookup(locResObj);
     })
     .catch(function (err) {
-      if (err && (err.httpStatus === 429 || err.httpStatus === 403)) {
-        setPlacesCooldown(classifyPlacesApiError(err.httpStatus, err.message), err.message, 60000);
+      if (err && (err.httpStatus === 429 || err.httpStatus === 403 || err.httpStatus === 401)) {
+        setPlacesCooldown(classifyPlacesApiError(err.httpStatus, err.message), err.message, 300000);
       }
       finishLocationLookup({ ok: false, error: err.message, locations: [] });
     });
@@ -701,95 +624,6 @@ function inferCategoryFromPlaceTypes(place, requestedCategory) {
   return "doctors";
 }
 
-function mapGooglePlaceToProvider(place, requestedCategory, cityObj) {
-  const nameText = (place.displayName && place.displayName.text) ? place.displayName.text : "Healthcare Provider";
-  const cat = inferCategoryFromPlaceTypes(place, requestedCategory);
-  const lat = place.location ? place.location.latitude : cityObj.lat;
-  const lng = place.location ? place.location.longitude : cityObj.lng;
-  const dist = typeof calculateStraightLineKm === "function"
-    ? calculateStraightLineKm(cityObj.lat, cityObj.lng, lat, lng)
-    : 0;
-
-  let photoUrl = getCategoryDefaultImage(cat);
-  if (place.photos && place.photos.length > 0 && place.photos[0].name) {
-    const u = getPlacePhotoUrl(place.photos[0].name, 600);
-    if (u) photoUrl = u;
-  }
-
-  const hasRating = typeof place.rating === "number";
-  const revCount = typeof place.userRatingCount === "number" ? place.userRatingCount : 0;
-  let hoursText = "Information unavailable";
-  if (place.regularOpeningHours && place.regularOpeningHours.weekdayDescriptions && place.regularOpeningHours.weekdayDescriptions.length > 0) {
-    hoursText = place.regularOpeningHours.weekdayDescriptions[0];
-  }
-
-  const catLabels = {
-    doctors: "Doctor",
-    clinics: "Clinic",
-    hospitals: "Hospital",
-    diagnostics: "Diagnostic Centre / Lab"
-  };
-
-  const rawReviews = place.reviews || [];
-  const normalizedReviews = [];
-  for (let i = 0; i < rawReviews.length; i++) {
-    const rv = rawReviews[i];
-    const rvAuthor = (rv.authorAttribution && rv.authorAttribution.displayName) ? rv.authorAttribution.displayName : (rv.author || "Patient");
-    const rvText = (rv.text && typeof rv.text === "object") ? (rv.text.text || "") : (rv.text || "");
-    const rvTime = rv.relativePublishTimeDescription || rv.time || "";
-    normalizedReviews.push({
-      author: rvAuthor,
-      rating: rv.rating || null,
-      time: rvTime,
-      text: rvText
-    });
-  }
-
-  const addrLower = (place.formattedAddress || "").toLowerCase();
-  const cityLower = (cityObj.name || "").toLowerCase();
-  const isOutsideCity = !!(cityLower && addrLower && addrLower.indexOf(cityLower) === -1 && dist > 15);
-
-  return {
-    id: place.id,
-    placeId: place.id,
-    city: cityObj.name,
-    isGooglePlace: true,
-    isRealData: true,
-    isFictionalDemo: false,
-    isOutsideCity: isOutsideCity,
-    category: cat,
-    categoryLabel: catLabels[cat] || "Healthcare",
-    name: nameText,
-    subtitle: (catLabels[cat] || "Healthcare") + " · Google Places",
-    specialization: catLabels[cat] || "Healthcare",
-    treatmentTypes: [catLabels[cat] || "Healthcare"],
-    locality: place.formattedAddress || cityObj.name,
-    areaKey: cityObj.name.toLowerCase(),
-    lat: lat,
-    lng: lng,
-    distanceKm: dist,
-    price: null,
-    priceLabel: "Information unavailable",
-    rating: hasRating ? place.rating : null,
-    reviewCount: revCount,
-    ratingLabel: hasRating ? place.rating + " ★ (" + revCount + ")" : "Information unavailable",
-    waitMinutes: null,
-    waitLabel: "Information unavailable",
-    verified: false,
-    verificationLabel: "",
-    regNumber: "Information unavailable",
-    regSource: "Google Places API",
-    availableToday: false,
-    facilities: [],
-    hours: hoursText,
-    phone: place.nationalPhoneNumber || "Information unavailable",
-    website: place.websiteUri || "Information unavailable",
-    reviews: normalizedReviews,
-    detailPage: getDetailPageForCategory(cat, place.id) + "&src=google",
-    image: photoUrl
-  };
-}
-
 function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, maybeCallback) {
   let options = {};
   let callback = optionsOrCallback;
@@ -798,8 +632,8 @@ function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, may
     callback = maybeCallback;
   }
 
-  if (!hasGoogleApiKey()) {
-    callback({ ok: false, reason: "no_key", message: "Google Maps API key is not configured in js/config.js.", providers: [], nextPageToken: null });
+  if (!hasGeoapifyApiKey()) {
+    callback({ ok: false, reason: "no_key", message: "Geoapify API key is not configured in js/config.js.", providers: [], nextPageToken: null });
     return;
   }
 
@@ -852,7 +686,8 @@ function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, may
         const cachedRaw = sessionStorage.getItem("caresphere_gp5_" + cacheKey);
         if (cachedRaw) {
           const parsed = JSON.parse(cachedRaw);
-          if (parsed && Array.isArray(parsed.providers)) {
+          const isFresh = parsed && (!parsed._cachedAt || (Date.now() - parsed._cachedAt) < 900000);
+          if (parsed && isFresh && Array.isArray(parsed.providers)) {
             GOOGLE_SEARCH_CACHE[cacheKey] = parsed;
             callback(parsed);
             return;
@@ -945,6 +780,7 @@ function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, may
             targetCityObj: targetCityObj
           };
           if (!pageToken) {
+            resultObj._cachedAt = Date.now();
             GOOGLE_SEARCH_CACHE[cacheKey] = resultObj;
             try {
               sessionStorage.setItem("caresphere_gp5_" + cacheKey, JSON.stringify(resultObj));
@@ -958,150 +794,12 @@ function searchGooglePlaces(category, queryText, cityObj, optionsOrCallback, may
           const reason = err.httpStatus ? classifyPlacesApiError(err.httpStatus, err.message) : "network_error";
           const errResult = { ok: false, reason: reason, message: err.message, providers: [], nextPageToken: null };
           if (err.httpStatus === 429 || err.httpStatus === 403 || err.httpStatus === 401) {
-            setPlacesCooldown(reason, err.message, 60000);
+            setPlacesCooldown(reason, err.message, 300000);
           }
           finishSearch(errResult);
         });
       return;
     }
-
-    const reqBody = {
-      textQuery: fullQuery,
-      regionCode: "IN",
-      languageCode: langCode,
-      maxResultCount: 20,
-      locationBias: {
-        circle: {
-          center: { latitude: targetCityObj.lat, longitude: targetCityObj.lng },
-          radius: biasRadiusMeters
-        }
-      }
-    };
-    if (category === "hospitals") {
-      reqBody.includedType = "hospital";
-    } else if (category === "diagnostics") {
-      reqBody.includedType = "medical_lab";
-    } else if (category === "doctors" && (!rawTrimmed || isLocationOnly)) {
-      reqBody.includedType = "doctor";
-    }
-    if (pageToken) {
-      reqBody.pageToken = pageToken;
-    }
-
-    if (hasGeoapifyApiKey()) {
-    const geoLocUrl = "https://api.geoapify.com/v1/geocode/search?text=" + encodeURIComponent(textQuery) +
-      "&filter=countrycode:in&limit=8&apiKey=" + encodeURIComponent(GEOAPIFY_API_KEY);
-    fetch(geoLocUrl)
-      .then(function (resp) {
-        if (!resp.ok) {
-          const err = new Error("Location lookup status " + resp.status);
-          err.httpStatus = resp.status;
-          throw err;
-        }
-        return resp.json();
-      })
-      .then(function (data) {
-        const feats = data.features || [];
-        const locs = [];
-        for (let i = 0; i < feats.length; i++) {
-          const p = feats[i].properties || {};
-          if (typeof p.lat !== "number" || typeof p.lon !== "number") continue;
-          const disp = p.city || p.town || p.village || p.name || p.address_line1 || cleanQuery;
-          const stateName = p.state || "";
-          locs.push({
-            name: disp,
-            state: stateName || "India",
-            code: getStateAbbreviation(stateName),
-            district: p.county || p.state_district || "",
-            popular: false,
-            hasDemoData: false,
-            isDynamicLocation: true,
-            formattedAddress: p.formatted || disp,
-            localities: [],
-            pincodes: [],
-            lat: p.lat,
-            lng: p.lon
-          });
-        }
-        const locResObj = { ok: true, locations: locs };
-        GOOGLE_LOCATION_CACHE[locKey] = locResObj;
-        try {
-          sessionStorage.setItem("caresphere_loc_" + locKey, JSON.stringify(locResObj));
-        } catch (e) {
-
-        }
-        finishLocationLookup(locResObj);
-      })
-      .catch(function (err) {
-        if (err && (err.httpStatus === 429 || err.httpStatus === 403 || err.httpStatus === 401)) {
-          setPlacesCooldown(classifyPlacesApiError(err.httpStatus, err.message), err.message, 60000);
-        }
-        finishLocationLookup({ ok: false, error: err.message, locations: [] });
-      });
-    return;
-  }
-
-  fetch("https://places.googleapis.com/v1/places:searchText", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.primaryType,places.types,places.photos,nextPageToken"
-      },
-      body: JSON.stringify(reqBody)
-    })
-      .then(function (resp) {
-        if (!resp.ok) {
-          return resp.json().then(function (errData) {
-            const msg = (errData && errData.error && errData.error.message) ? errData.error.message : ("Places API status " + resp.status);
-            const err = new Error(msg);
-            err.httpStatus = resp.status;
-            throw err;
-          }).catch(function (innerErr) {
-            if (innerErr && innerErr.httpStatus) throw innerErr;
-            const err = new Error("Places API status " + resp.status);
-            err.httpStatus = resp.status;
-            throw err;
-          });
-        }
-        return resp.json();
-      })
-      .then(function (data) {
-        const rawPlaces = data.places || [];
-        const mapped = [];
-        const seen = {};
-        for (let i = 0; i < rawPlaces.length; i++) {
-          const pid = rawPlaces[i].id;
-          if (!pid || seen[pid]) continue;
-          if (!isValidHealthcarePlace(rawPlaces[i], category)) continue;
-          seen[pid] = true;
-          mapped.push(mapGooglePlaceToProvider(rawPlaces[i], category, targetCityObj));
-        }
-        const resultObj = {
-          ok: true,
-          providers: mapped,
-          nextPageToken: data.nextPageToken || null,
-          queryUsed: fullQuery,
-          targetCityObj: targetCityObj
-        };
-        if (!pageToken) {
-          GOOGLE_SEARCH_CACHE[cacheKey] = resultObj;
-          try {
-            sessionStorage.setItem("caresphere_gp5_" + cacheKey, JSON.stringify(resultObj));
-          } catch (e) {
-
-          }
-        }
-        finishSearch(resultObj);
-      })
-      .catch(function (err) {
-        const reason = err.httpStatus ? classifyPlacesApiError(err.httpStatus, err.message) : "network_error";
-        const errResult = { ok: false, reason: reason, message: err.message, providers: [], nextPageToken: null };
-        if (err.httpStatus === 429 || err.httpStatus === 403) {
-          setPlacesCooldown(reason, err.message, 60000);
-        }
-        finishSearch(errResult);
-      });
   }
 }
 
@@ -1226,7 +924,7 @@ function loadMoreAllHealthcareCategories(queryText, targetCityObj, options, toke
 }
 
 function fetchGooglePlaceDetails(placeId, category, callback) {
-  if (!hasGoogleApiKey() || !placeId) {
+  if (!hasGeoapifyApiKey() || !placeId) {
     callback(null);
     return;
   }
@@ -1242,56 +940,28 @@ function fetchGooglePlaceDetails(placeId, category, callback) {
       return;
     }
   } catch (e) {
-    
+
   }
 
-  if (hasGeoapifyApiKey() && placeId.indexOf("ChIJ") !== 0) {
-    const detUrl = "https://api.geoapify.com/v2/place-details?id=" + encodeURIComponent(placeId) +
-      "&apiKey=" + encodeURIComponent(GEOAPIFY_API_KEY);
-    fetch(detUrl)
-      .then(function (resp) {
-        if (!resp.ok) throw new Error("Geoapify Place Details status " + resp.status);
-        return resp.json();
-      })
-      .then(function (data) {
-        const feat = (data && Array.isArray(data.features) && data.features.length > 0) ? data.features[0] : null;
-        if (!feat) {
-          callback(null);
-          return;
-        }
-        const cityObj = getActiveCityObject();
-        const mapped = mapGeoapifyFeatureToProvider(feat, category, cityObj);
-        try {
-          sessionStorage.setItem("caresphere_gp2_detail_" + placeId, JSON.stringify(mapped));
-        } catch (e) {
-
-        }
-        callback(mapped);
-      })
-      .catch(function () {
-        callback(null);
-      });
-    return;
-  }
-
-  fetch("https://places.googleapis.com/v1/places/" + encodeURIComponent(placeId), {
-    method: "GET",
-    headers: {
-      "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
-      "X-Goog-FieldMask": "id,displayName,formattedAddress,location,nationalPhoneNumber,websiteUri,regularOpeningHours,rating,userRatingCount,reviews,photos,types"
-    }
-  })
+  const detUrl = "https://api.geoapify.com/v2/place-details?id=" + encodeURIComponent(placeId) +
+    "&apiKey=" + encodeURIComponent(GEOAPIFY_API_KEY);
+  fetch(detUrl)
     .then(function (resp) {
-      if (!resp.ok) throw new Error("Place Details status " + resp.status);
+      if (!resp.ok) throw new Error("Geoapify Place Details status " + resp.status);
       return resp.json();
     })
-    .then(function (place) {
+    .then(function (data) {
+      const feat = (data && Array.isArray(data.features) && data.features.length > 0) ? data.features[0] : null;
+      if (!feat) {
+        callback(null);
+        return;
+      }
       const cityObj = getActiveCityObject();
-      const mapped = mapGooglePlaceToProvider(place, category, cityObj);
+      const mapped = mapGeoapifyFeatureToProvider(feat, category, cityObj);
       try {
         sessionStorage.setItem("caresphere_gp2_detail_" + placeId, JSON.stringify(mapped));
       } catch (e) {
-        
+
       }
       callback(mapped);
     })
@@ -1439,4 +1109,17 @@ function renderInteractiveMap(containerId, centerLat, centerLng, providersList) 
       map.setZoom(14);
     }
   });
+}
+
+if (typeof window !== "undefined") {
+  window.CareSpherePlaces = {
+    searchHealthcareProviders: searchGooglePlaces,
+    getGeoapifyPlaceDetails: fetchGooglePlaceDetails,
+    searchIndiaLocations: searchIndiaLocations,
+    searchAllHealthcareCategories: searchAllHealthcareCategories,
+    loadMoreAllHealthcareCategories: loadMoreAllHealthcareCategories,
+    buildDirectionsUrl: buildDirectionsUrl,
+    renderInteractiveMap: renderInteractiveMap,
+    hasGeoapifyApiKey: hasGeoapifyApiKey
+  };
 }
