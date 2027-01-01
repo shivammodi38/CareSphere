@@ -233,7 +233,8 @@ function sbRequest(path, options) {
 }
 
 function sbSignUp(fullName, email, password) {
-  return sbRequest("/auth/v1/signup", {
+  const redirectUrl = new URL("login.html", window.location.href).href;
+  return sbRequest("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectUrl), {
     method: "POST",
     headers: sbHeaders(false),
     body: JSON.stringify({
@@ -570,7 +571,8 @@ function sbAdminPatchRow(tableName, id, patchObj) {
 }
 
 function sbResendConfirmation(email) {
-  return sbRequest("/auth/v1/resend", {
+  const redirectUrl = new URL("login.html", window.location.href).href;
+  return sbRequest("/auth/v1/resend?redirect_to=" + encodeURIComponent(redirectUrl), {
     method: "POST",
     headers: sbHeaders(false),
     body: JSON.stringify({
