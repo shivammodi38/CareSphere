@@ -459,7 +459,7 @@
       }
 
       function initDoctorPage() {
-        if (idParam && (srcParam === "google" || (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && idParam.indexOf("ChIJ") === 0)) && typeof fetchGooglePlaceDetails === "function") {
+        if (idParam && (srcParam === "google" || srcParam === "geoapify" || (typeof hasGoogleApiKey === "function" && hasGoogleApiKey() && (idParam.indexOf("ChIJ") === 0 || (typeof hasGeoapifyApiKey === "function" && hasGeoapifyApiKey())))) && typeof fetchGooglePlaceDetails === "function") {
           fetchGooglePlaceDetails(idParam, "doctors", function (mapped) {
             if (mapped) {
               renderDoctor(mapped);
