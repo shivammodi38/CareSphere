@@ -479,6 +479,17 @@
           fetchGooglePlaceDetails(idParam, "diagnostics", function (mapped) {
             if (mapped) {
               renderDiagnostic(mapped);
+              if (typeof enrichProviderWithGoogleDetails === "function") {
+                enrichProviderWithGoogleDetails({ name: mapped.name, address: mapped.locality, lat: mapped.lat, lon: mapped.lng }).then(function (enr) {
+                  if (enr && enr.rating !== null) {
+                    mapped.rating = enr.rating;
+                    mapped.reviewCount = enr.userRatingCount || 0;
+                    document.getElementById("diag-rating").textContent = enr.rating + " ★ (" + (enr.userRatingCount || 0) + " reviews)";
+                  } else if (mapped.rating === null || mapped.rating === undefined) {
+                    document.getElementById("diag-rating").textContent = "No ratings available";
+                  }
+                });
+              }
             } else {
               loadActiveCityProviders(function (list) {
                 const diags = list.filter(function (p) { return p.category === "diagnostics"; });

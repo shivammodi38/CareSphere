@@ -1111,10 +1111,137 @@ function renderInteractiveMap(containerId, centerLat, centerLng, providersList) 
   });
 }
 
+const GOOGLE_ENRICH_CACHE = {};
+const GOOGLE_ENRICH_IN_FLIGHT = {};
+
+function getGoogleEnrichCooldown() {
+  try {
+    const raw = sessionStorage.getItem("caresphere_gplaces_enrich_cooldown");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.until > Date.now()) {
+        return true;
+      }
+      sessionStorage.removeItem("caresphere_gplaces_enrich_cooldown");
+    }
+  } catch (e) {
+
+  }
+  return false;
+}
+
+function setGoogleEnrichCooldown() {
+  try {
+    sessionStorage.setItem("caresphere_gplaces_enrich_cooldown", JSON.stringify({ until: Date.now() + 300000 }));
+  } catch (e) {
+
+  }
+}
+
+function enrichProviderWithGoogleDetails(params) {
+  const emptyRes = { rating: null, userRatingCount: null, photoUrl: null, googlePlaceId: null };
+  if (!params || !hasRealGoogleKey()) {
+    return Promise.resolve(emptyRes);
+  }
+  const name = String(params.name || "").trim();
+  const address = String(params.address || "").trim();
+  const lat = Number(params.lat);
+  const lon = Number(params.lon);
+  if (!name || !isFinite(lat) || !isFinite(lon)) {
+    return Promise.resolve(emptyRes);
+  }
+
+  const normName = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  const cacheKey = "caresphere_gplaces_enrich_" + normName + "_" + lat.toFixed(4) + "_" + lon.toFixed(4);
+
+  if (GOOGLE_ENRICH_CACHE[cacheKey]) {
+    return Promise.resolve(GOOGLE_ENRICH_CACHE[cacheKey]);
+  }
+  try {
+    const cachedRaw = sessionStorage.getItem(cacheKey);
+    if (cachedRaw) {
+      const parsed = JSON.parse(cachedRaw);
+      if (parsed && (!parsed._cachedAt || (Date.now() - parsed._cachedAt) < 900000)) {
+        GOOGLE_ENRICH_CACHE[cacheKey] = parsed;
+        return Promise.resolve(parsed);
+      }
+    }
+  } catch (e) {
+
+  }
+
+  if (getGoogleEnrichCooldown()) {
+    return Promise.resolve(emptyRes);
+  }
+
+  if (GOOGLE_ENRICH_IN_FLIGHT[cacheKey]) {
+    return GOOGLE_ENRICH_IN_FLIGHT[cacheKey];
+  }
+
+  const textQuery = (name + " " + address).trim();
+  const reqPromise = fetch("https://places.googleapis.com/v1/places:searchText", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+      "X-Goog-FieldMask": "places.id,places.rating,places.userRatingCount,places.photos"
+    },
+    body: JSON.stringify({
+      textQuery: textQuery,
+      maxResultCount: 1,
+      locationBias: {
+        circle: {
+          center: { latitude: lat, longitude: lon },
+          radius: 500
+        }
+      }
+    })
+  })
+    .then(function (resp) {
+      if (resp.status === 403 || resp.status === 429) {
+        setGoogleEnrichCooldown();
+        return null;
+      }
+      if (!resp.ok) return null;
+      return resp.json();
+    })
+    .then(function (data) {
+      delete GOOGLE_ENRICH_IN_FLIGHT[cacheKey];
+      const place = (data && Array.isArray(data.places) && data.places.length > 0) ? data.places[0] : null;
+      if (!place) return emptyRes;
+      let photoUrl = null;
+      if (Array.isArray(place.photos) && place.photos.length > 0 && place.photos[0].name) {
+        photoUrl = "https://places.googleapis.com/v1/" + place.photos[0].name + "/media?maxWidthPx=800&key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY);
+      }
+      const resObj = {
+        rating: typeof place.rating === "number" ? place.rating : null,
+        userRatingCount: typeof place.userRatingCount === "number" ? place.userRatingCount : null,
+        photoUrl: photoUrl,
+        googlePlaceId: place.id || null,
+        _cachedAt: Date.now()
+      };
+      GOOGLE_ENRICH_CACHE[cacheKey] = resObj;
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify(resObj));
+      } catch (e) {
+
+      }
+      return resObj;
+    })
+    .catch(function () {
+      delete GOOGLE_ENRICH_IN_FLIGHT[cacheKey];
+      return emptyRes;
+    });
+
+  GOOGLE_ENRICH_IN_FLIGHT[cacheKey] = reqPromise;
+  return reqPromise;
+}
+
 if (typeof window !== "undefined") {
   window.CareSpherePlaces = {
     searchHealthcareProviders: searchGooglePlaces,
     getGeoapifyPlaceDetails: fetchGooglePlaceDetails,
+    enrichProviderWithGoogleDetails: enrichProviderWithGoogleDetails,
     searchIndiaLocations: searchIndiaLocations,
     searchAllHealthcareCategories: searchAllHealthcareCategories,
     loadMoreAllHealthcareCategories: loadMoreAllHealthcareCategories,

@@ -463,6 +463,23 @@
           fetchGooglePlaceDetails(idParam, "doctors", function (mapped) {
             if (mapped) {
               renderDoctor(mapped);
+              if (typeof enrichProviderWithGoogleDetails === "function") {
+                enrichProviderWithGoogleDetails({ name: mapped.name, address: mapped.locality, lat: mapped.lat, lon: mapped.lng }).then(function (enr) {
+                  if (enr && enr.rating !== null) {
+                    mapped.rating = enr.rating;
+                    mapped.reviewCount = enr.userRatingCount || 0;
+                    document.getElementById("doc-rating-text").textContent = enr.rating + " ★ (" + (enr.userRatingCount || 0) + " Google reviews)";
+                    document.getElementById("doc-big-rating").textContent = Number(enr.rating).toFixed(1);
+                  } else if (mapped.rating === null || mapped.rating === undefined) {
+                    document.getElementById("doc-rating-text").textContent = "No ratings available";
+                    document.getElementById("doc-big-rating").textContent = "N/A";
+                  }
+                  if (enr && enr.photoUrl) {
+                    mapped.image = enr.photoUrl;
+                    document.getElementById("doc-img").src = enr.photoUrl;
+                  }
+                });
+              }
             } else {
               loadActiveCityProviders(function (list) {
                 const docs = list.filter(function (p) { return p.category === "doctors"; });

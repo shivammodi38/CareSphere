@@ -445,6 +445,21 @@
           fetchGooglePlaceDetails(idParam, "hospitals", function (mapped) {
             if (mapped) {
               renderHospital(mapped);
+              if (typeof enrichProviderWithGoogleDetails === "function") {
+                enrichProviderWithGoogleDetails({ name: mapped.name, address: mapped.locality, lat: mapped.lat, lon: mapped.lng }).then(function (enr) {
+                  if (enr && enr.rating !== null) {
+                    mapped.rating = enr.rating;
+                    mapped.reviewCount = enr.userRatingCount || 0;
+                    document.getElementById("hosp-rating").textContent = enr.rating + " ★ (" + (enr.userRatingCount || 0) + " reviews)";
+                  } else if (mapped.rating === null || mapped.rating === undefined) {
+                    document.getElementById("hosp-rating").textContent = "No ratings available";
+                  }
+                  if (enr && enr.photoUrl) {
+                    mapped.image = enr.photoUrl;
+                    document.getElementById("hosp-main-img").src = enr.photoUrl;
+                  }
+                });
+              }
             } else {
               loadActiveCityProviders(function (list) {
                 const hosps = list.filter(function (p) { return p.category === "hospitals"; });
