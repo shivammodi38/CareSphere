@@ -958,6 +958,8 @@ function fetchGooglePlaceDetails(placeId, category, callback) {
       }
       const cityObj = getActiveCityObject();
       const mapped = mapGeoapifyFeatureToProvider(feat, category, cityObj);
+      mapped.id = placeId;
+      mapped.placeId = placeId;
       try {
         sessionStorage.setItem("caresphere_gp2_detail_" + placeId, JSON.stringify(mapped));
       } catch (e) {

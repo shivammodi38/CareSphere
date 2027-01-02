@@ -481,10 +481,23 @@
                 });
               }
             } else {
-              loadActiveCityProviders(function (list) {
-                const docs = list.filter(function (p) { return p.category === "doctors"; });
-                renderDoctor(docs[0] || getProviderById("pune-doc-1"));
-              });
+              let handedOff = null;
+              try {
+                const rawH = sessionStorage.getItem("caresphere_selected_provider");
+                if (rawH) {
+                  const parsedH = JSON.parse(rawH);
+                  if (parsedH && (parsedH.id === idParam || parsedH.placeId === idParam)) handedOff = parsedH;
+                }
+              } catch (e) {}
+              if (handedOff) {
+                renderDoctor(handedOff);
+              } else {
+                const nameParam = params.get("name");
+                document.getElementById("doc-name").textContent = nameParam || "Provider details unavailable";
+                document.getElementById("doc-rating-text").textContent = "No ratings available";
+                document.getElementById("doc-big-rating").textContent = "N/A";
+                document.getElementById("doc-reviews-list").innerHTML = '<p class="body-sm" style="color:var(--text-muted);">No reviews yet.</p>';
+              }
             }
           });
           return;
@@ -496,11 +509,19 @@
               if (list[i].id === idParam) { found = list[i]; break; }
             }
           }
-          if (!found) {
+          if (!found && !idParam) {
             const docs = list.filter(function (p) { return p.category === "doctors"; });
-            found = idParam ? getProviderById(idParam) : (docs[0] || getProviderById("pune-doc-1"));
+            found = docs[0] || getProviderById("pune-doc-1");
           }
-          renderDoctor(found);
+          if (found) {
+            renderDoctor(found);
+          } else {
+            const nameParam = params.get("name");
+            document.getElementById("doc-name").textContent = nameParam || "Provider details unavailable";
+            document.getElementById("doc-rating-text").textContent = "No ratings available";
+            document.getElementById("doc-big-rating").textContent = "N/A";
+            document.getElementById("doc-reviews-list").innerHTML = '<p class="body-sm" style="color:var(--text-muted);">No reviews yet.</p>';
+          }
         });
       }
 

@@ -491,10 +491,21 @@
                 });
               }
             } else {
-              loadActiveCityProviders(function (list) {
-                const diags = list.filter(function (p) { return p.category === "diagnostics"; });
-                renderDiagnostic(diags[0] || getProviderById("pune-diag-1"));
-              });
+              let handedOff = null;
+              try {
+                const rawH = sessionStorage.getItem("caresphere_selected_provider");
+                if (rawH) {
+                  const parsedH = JSON.parse(rawH);
+                  if (parsedH && (parsedH.id === idParam || parsedH.placeId === idParam)) handedOff = parsedH;
+                }
+              } catch (e) {}
+              if (handedOff) {
+                renderDiagnostic(handedOff);
+              } else {
+                const nameParam = params.get("name");
+                document.getElementById("diag-name").textContent = nameParam || "Provider details unavailable";
+                document.getElementById("diag-rating").textContent = "No ratings available";
+              }
             }
           });
           return;
@@ -506,11 +517,17 @@
               if (list[i].id === idParam) { found = list[i]; break; }
             }
           }
-          if (!found) {
+          if (!found && !idParam) {
             const diags = list.filter(function (p) { return p.category === "diagnostics"; });
-            found = idParam ? getProviderById(idParam) : (diags[0] || getProviderById("pune-diag-1"));
+            found = diags[0] || getProviderById("pune-diag-1");
           }
-          renderDiagnostic(found);
+          if (found) {
+            renderDiagnostic(found);
+          } else {
+            const nameParam = params.get("name");
+            document.getElementById("diag-name").textContent = nameParam || "Provider details unavailable";
+            document.getElementById("diag-rating").textContent = "No ratings available";
+          }
         });
       }
 

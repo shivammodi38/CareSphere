@@ -645,9 +645,19 @@
               '</button>' +
               '<a href="' + dirUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Directions</a>' +
               '<button type="button" data-cmp-id="' + p.id + '" class="btn ' + (inCompare ? "btn-soft" : "btn-outline") + ' btn-sm cmp-prov-btn">' + (inCompare ? "In Compare" : "Add to Compare") + '</button>' +
-              '<a href="' + p.detailPage + '" class="btn btn-primary btn-sm">View Profile</a>' +
+              '<a href="' + p.detailPage + '&name=' + encodeURIComponent(p.name || "") + '" class="btn btn-primary btn-sm view-prof-btn" data-prov-id="' + p.id + '">View Profile</a>' +
             '</div>';
           resultsList.appendChild(card);
+          const vpLink = card.querySelector(".view-prof-btn");
+          if (vpLink) {
+            vpLink.addEventListener("click", function () {
+              try {
+                sessionStorage.setItem("caresphere_selected_provider", JSON.stringify(p));
+              } catch (e) {
+
+              }
+            });
+          }
         }
 
         if (fromGoogleApi && hasMoreForCurrentTab()) {

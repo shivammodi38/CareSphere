@@ -457,14 +457,35 @@
                   if (enr && enr.photoUrl) {
                     mapped.image = enr.photoUrl;
                     document.getElementById("hosp-main-img").src = enr.photoUrl;
+                  } else {
+                    const imgEl = document.getElementById("hosp-main-img");
+                    if (imgEl && !imgEl.getAttribute("data-photo-note")) {
+                      imgEl.setAttribute("data-photo-note", "1");
+                      const note = document.createElement("p");
+                      note.className = "label-sm mt-xs";
+                      note.style.color = "var(--text-muted)";
+                      note.textContent = "Photo unavailable";
+                      imgEl.parentNode.appendChild(note);
+                    }
                   }
                 });
               }
             } else {
-              loadActiveCityProviders(function (list) {
-                const hosps = list.filter(function (p) { return p.category === "hospitals"; });
-                renderHospital(hosps[0] || getProviderById("pune-hosp-1"));
-              });
+              let handedOff = null;
+              try {
+                const rawH = sessionStorage.getItem("caresphere_selected_provider");
+                if (rawH) {
+                  const parsedH = JSON.parse(rawH);
+                  if (parsedH && (parsedH.id === idParam || parsedH.placeId === idParam)) handedOff = parsedH;
+                }
+              } catch (e) {}
+              if (handedOff) {
+                renderHospital(handedOff);
+              } else {
+                const nameParam = params.get("name");
+                document.getElementById("hosp-name").textContent = nameParam || "Provider details unavailable";
+                document.getElementById("hosp-rating").textContent = "No ratings available";
+              }
             }
           });
           return;
@@ -476,11 +497,17 @@
               if (list[i].id === idParam) { found = list[i]; break; }
             }
           }
-          if (!found) {
+          if (!found && !idParam) {
             const hosps = list.filter(function (p) { return p.category === "hospitals"; });
-            found = idParam ? getProviderById(idParam) : (hosps[0] || getProviderById("pune-hosp-1"));
+            found = hosps[0] || getProviderById("pune-hosp-1");
           }
-          renderHospital(found);
+          if (found) {
+            renderHospital(found);
+          } else {
+            const nameParam = params.get("name");
+            document.getElementById("hosp-name").textContent = nameParam || "Provider details unavailable";
+            document.getElementById("hosp-rating").textContent = "No ratings available";
+          }
         });
       }
 
